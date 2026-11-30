@@ -566,6 +566,28 @@ class TestWebDriverWebDriver:
         assert driver.execute(MobileCommand.GET_CAPABILITIES)['value'] == capabilities
 
     @httpretty.activate
+    @pytest.mark.parametrize('value', [None, {}, [], {'capabilities': []}])
+    def test_invalid_session_capabilities_response(self, value):
+        driver = ios_w3c_driver()
+        register_removed_session_endpoint()
+        httpretty.register_uri(
+            httpretty.GET, appium_command('/session/1234567890/appium/capabilities'), body=json.dumps({'value': value})
+        )
+        with pytest.raises(WebDriverException, match='Expected a capabilities dictionary'):
+            driver.execute(MobileCommand.GET_CAPABILITIES)
+
+    @httpretty.activate
+    def test_events_logs_unexpected_error(self):
+        driver = ios_w3c_driver()
+        error = Exception('Connection lost')
+        with (
+            patch.object(driver, 'execute', side_effect=error),
+            patch('appium.webdriver.extensions.session.logger.warning') as warn,
+        ):
+            assert driver.events == {}
+        warn.assert_called_once_with('Could not find events information in the session. Error: %s', error)
+
+    @httpretty.activate
     def test_get_events(self):
         driver = ios_w3c_driver()
         register_removed_session_endpoint()
@@ -575,6 +597,9 @@ class TestWebDriverWebDriver:
             body=json.dumps({'value': {'simStarted': [1234567890]}}),
         )
         assert driver.events == {'simStarted': [1234567890]}
+        assert driver.events == {'simStarted': [1234567890]}
+        requests = [request.path for request in httpretty.latest_requests() if request.method == 'GET']
+        assert requests == ['/session/1234567890']
 
     @httpretty.activate
     @pytest.mark.parametrize('body', [{'value': {}}, {}])

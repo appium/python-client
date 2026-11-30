@@ -22,6 +22,8 @@ from ..mobilecommand import MobileCommand as Command
 
 
 class Session(CanExecuteCommands):
+    _supports_get_session = True
+
     @property
     def events(self) -> dict:
         """Retrieves events information from the current session
@@ -33,11 +35,13 @@ class Session(CanExecuteCommands):
             `dict`:  containing events timing information from the current session
         """
         try:
-            try:
-                details = self.execute(Command.GET_SESSION)['value']
-            except UnknownMethodException:
-                return self.execute(Command.GET_EVENTS)['value'] or {}
-            return details.get('events', {})
+            if self._supports_get_session:
+                try:
+                    details = self.execute(Command.GET_SESSION)['value']
+                    return details.get('events', {})
+                except UnknownMethodException:
+                    self._supports_get_session = False
+            return self.execute(Command.GET_EVENTS)['value'] or {}
         except Exception as e:
             logger.warning('Could not find events information in the session. Error: %s', e)
             return {}

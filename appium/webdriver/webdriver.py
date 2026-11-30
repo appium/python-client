@@ -402,6 +402,7 @@ class WebDriver(
              for more details.
             browser_profile: Browser profile
         """
+        self._supports_get_session = True
         if self._existing_session is not None:
             self.session_id, self.caps = self._existing_session
             self._existing_session = None
@@ -442,14 +443,22 @@ class WebDriver(
         self.caps = get_response_value('capabilities') or {}
 
     def execute(self, driver_command: str | Generator[dict[str, Any], Any, Any], params: dict[str, Any] | None = None) -> Any:
-        if driver_command != Command.GET_CAPABILITIES:
-            return super().execute(driver_command, params)
-        try:
-            return super().execute(driver_command, params)
-        except UnknownMethodException:
-            # Appium 4 removed Get Session and wraps capabilities in an extra object.
-            response = super().execute(Command.GET_APPIUM_SESSION_CAPABILITIES, params)
-            return {**response, 'value': response['value']['capabilities']}
+        if driver_command == Command.GET_CAPABILITIES:
+            return self._get_session_capabilities(params)
+        return super().execute(driver_command, params)
+
+    def _get_session_capabilities(self, params: dict[str, Any] | None) -> dict:
+        if self._supports_get_session:
+            try:
+                return super().execute(Command.GET_CAPABILITIES, params)
+            except UnknownMethodException:
+                self._supports_get_session = False
+
+        response = super().execute(Command.GET_APPIUM_SESSION_CAPABILITIES, params)
+        value = response.get('value') if isinstance(response, dict) else None
+        if not isinstance(value, dict) or not isinstance(value.get('capabilities'), dict):
+            raise WebDriverException('Expected a capabilities dictionary in the Appium session capabilities response')
+        return {**response, 'value': value['capabilities']}
 
     def get_status(self) -> dict:
         """

@@ -13,10 +13,7 @@
 # limitations under the License.
 
 
-from typing import Any
-
-from selenium.common.exceptions import UnknownMethodException
-from typing_extensions import Self
+from typing_extensions import Self, deprecated
 
 from appium.protocols.webdriver.can_execute_commands import CanExecuteCommands
 from appium.protocols.webdriver.can_execute_scripts import CanExecuteScripts
@@ -25,8 +22,6 @@ from ..mobilecommand import MobileCommand as Command
 
 
 class Location(CanExecuteCommands, CanExecuteScripts):
-    caps: dict[str, Any]
-
     def toggle_location_services(self) -> Self:
         """Toggle the location services on the device.
         This API only reliably since Android 12 (API level 31)
@@ -39,6 +34,10 @@ class Location(CanExecuteCommands, CanExecuteScripts):
         self.execute_script('mobile: toggleGps')
         return self
 
+    @deprecated(
+        'Use mobile: setGeolocation on UiAutomator2 or Espresso, '
+        'or mobile: setSimulatedLocation for simulated locations on XCUITest.'
+    )
     def set_location(
         self,
         latitude: float | str,
@@ -47,11 +46,7 @@ class Location(CanExecuteCommands, CanExecuteScripts):
         speed: float | str | None = None,
         satellites: float | str | None = None,
     ) -> Self:
-        """Set the location of the device.
-
-        On Appium 4, UiAutomator2, Espresso and XCUITest still implement the
-        POST location endpoint. The Android execute-method fallback is only
-        needed for reading the location.
+        """Set the location of the device
 
         Args:
             latitude: String or numeric value between -90.0 and 90.00
@@ -79,6 +74,10 @@ class Location(CanExecuteCommands, CanExecuteScripts):
         return self
 
     @property
+    @deprecated(
+        'Use mobile: getGeolocation on UiAutomator2 or Espresso, '
+        'or mobile: getSimulatedLocation for simulated locations on XCUITest.'
+    )
     def location(self) -> dict[str, float]:
         """Retrieves the current location
 
@@ -88,19 +87,7 @@ class Location(CanExecuteCommands, CanExecuteScripts):
                 - longitude (float)
                 - altitude (float)
         """
-        try:
-            return self.execute(Command.GET_LOCATION)['value']
-        except UnknownMethodException as endpoint_error:
-            platform = self.caps.get('platformName')
-            if platform and str(platform).lower() != 'android':
-                raise
-            # Appium 4 delegates the location endpoint to drivers. Android
-            # drivers expose the getter through this execute method.
-            try:
-                return self.execute_script('mobile: getGeolocation')
-            except UnknownMethodException:
-                # Attached sessions can lack platform capabilities.
-                raise endpoint_error from None
+        return self.execute(Command.GET_LOCATION)['value']
 
     def _add_commands(self) -> None:
         """Add location endpoints. They are not int w3c spec."""

@@ -18,7 +18,7 @@
 
 from .supports_capabilities import SupportsCapabilities
 
-AUTO_WEB_VIEW = 'autoWebView'
+AUTO_WEB_VIEW = 'autoWebview'
 
 
 class AutoWebViewOption(SupportsCapabilities):

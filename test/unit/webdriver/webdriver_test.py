@@ -551,7 +551,12 @@ class TestWebDriverWebDriver:
         driver = ios_w3c_driver()
         httpretty.register_uri(httpretty.GET, appium_command('/session/1234567890'), body=json.dumps({'value': details}))
         assert driver.execute(MobileCommand.GET_CAPABILITIES)['value'] == details
-        assert driver.events == details.get('events', {})
+        with patch('appium.webdriver.extensions.session.logger.warning') as warn:
+            assert driver.events == details.get('events', {})
+        if 'events' in details:
+            warn.assert_not_called()
+        else:
+            warn.assert_called_once()
 
     @httpretty.activate
     def test_get_session_capabilities(self):
@@ -564,6 +569,11 @@ class TestWebDriverWebDriver:
             body=json.dumps({'value': {'capabilities': capabilities}}),
         )
         assert driver.execute(MobileCommand.GET_CAPABILITIES)['value'] == capabilities
+        httpretty.register_uri(
+            httpretty.POST, appium_command('/session/1234567890/appium/events'), body=json.dumps({'value': {'started': [1]}})
+        )
+        assert driver.events == {'started': [1]}
+        assert sum(request.path == '/session/1234567890' for request in httpretty.latest_requests()) == 1
 
     @httpretty.activate
     @pytest.mark.parametrize('value', [None, {}, [], {'capabilities': []}])

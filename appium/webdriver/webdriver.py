@@ -19,7 +19,6 @@ from typing import TYPE_CHECKING, Any
 from selenium.common.exceptions import (
     InvalidArgumentException,
     SessionNotCreatedException,
-    UnknownMethodException,
     WebDriverException,
 )
 from selenium.webdriver.remote.command import Command as RemoteCommand
@@ -448,11 +447,9 @@ class WebDriver(
         return super().execute(driver_command, params)
 
     def _get_session_capabilities(self, params: dict[str, Any] | None) -> dict:
-        if self._supports_get_session:
-            try:
-                return super().execute(Command.GET_CAPABILITIES, params)
-            except UnknownMethodException:
-                self._supports_get_session = False
+        response = self._get_session_details(params)
+        if response is not None:
+            return response
 
         response = super().execute(Command.GET_APPIUM_SESSION_CAPABILITIES, params)
         value = response.get('value') if isinstance(response, dict) else None

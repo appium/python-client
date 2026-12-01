@@ -22,7 +22,17 @@ from ..mobilecommand import MobileCommand as Command
 
 
 class Session(CanExecuteCommands):
-    _supports_get_session = True
+    _supports_get_session: bool
+
+    def _get_session_details(self, params: dict | None = None) -> dict | None:
+        """Return the legacy Get Session response, or None if the endpoint is unsupported."""
+        if not self._supports_get_session:
+            return None
+        try:
+            return self.execute(Command.GET_SESSION, params)
+        except UnknownMethodException:
+            self._supports_get_session = False
+            return None
 
     @property
     def events(self) -> dict:
@@ -35,12 +45,9 @@ class Session(CanExecuteCommands):
             `dict`:  containing events timing information from the current session
         """
         try:
-            if self._supports_get_session:
-                try:
-                    details = self.execute(Command.GET_SESSION)['value']
-                    return details.get('events', {})
-                except UnknownMethodException:
-                    self._supports_get_session = False
+            response = self._get_session_details()
+            if response is not None:
+                return response['value']['events']
             return self.execute(Command.GET_EVENTS)['value'] or {}
         except Exception as e:
             logger.warning('Could not find events information in the session. Error: %s', e)

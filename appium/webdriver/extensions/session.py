@@ -13,6 +13,8 @@
 # limitations under the License.
 
 
+from selenium.common.exceptions import UnknownMethodException
+
 from appium.common.logger import logger
 from appium.protocols.webdriver.can_execute_commands import CanExecuteCommands
 
@@ -20,6 +22,18 @@ from ..mobilecommand import MobileCommand as Command
 
 
 class Session(CanExecuteCommands):
+    _supports_get_session: bool
+
+    def _get_session_details(self, params: dict | None = None) -> dict | None:
+        """Return the legacy Get Session response, or None if the endpoint is unsupported."""
+        if not self._supports_get_session:
+            return None
+        try:
+            return self.execute(Command.GET_SESSION, params)
+        except UnknownMethodException:
+            self._supports_get_session = False
+            return None
+
     @property
     def events(self) -> dict:
         """Retrieves events information from the current session
@@ -31,7 +45,10 @@ class Session(CanExecuteCommands):
             `dict`:  containing events timing information from the current session
         """
         try:
-            return self.execute(Command.GET_SESSION)['value']['events']
+            response = self._get_session_details()
+            if response is not None:
+                return response['value']['events']
+            return self.execute(Command.GET_EVENTS)['value'] or {}
         except Exception as e:
             logger.warning('Could not find events information in the session. Error: %s', e)
             return {}

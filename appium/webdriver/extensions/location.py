@@ -13,7 +13,7 @@
 # limitations under the License.
 
 
-from typing_extensions import Self
+from typing_extensions import Self, deprecated
 
 from appium.protocols.webdriver.can_execute_commands import CanExecuteCommands
 from appium.protocols.webdriver.can_execute_scripts import CanExecuteScripts
@@ -34,6 +34,10 @@ class Location(CanExecuteCommands, CanExecuteScripts):
         self.execute_script('mobile: toggleGps')
         return self
 
+    @deprecated(
+        'Use mobile: setGeolocation on UiAutomator2 or Espresso, '
+        'or mobile: setSimulatedLocation for simulated locations on XCUITest.'
+    )
     def set_location(
         self,
         latitude: float | str,
@@ -70,6 +74,10 @@ class Location(CanExecuteCommands, CanExecuteScripts):
         return self
 
     @property
+    @deprecated(
+        'Use mobile: getGeolocation on UiAutomator2 or Espresso, '
+        'or mobile: getSimulatedLocation for simulated locations on XCUITest.'
+    )
     def location(self) -> dict[str, float]:
         """Retrieves the current location
 

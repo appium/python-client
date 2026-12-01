@@ -13,7 +13,7 @@
 # limitations under the License.
 
 import copy
-from collections.abc import Callable
+from collections.abc import Callable, Generator
 from typing import TYPE_CHECKING, Any
 
 from selenium.common.exceptions import (
@@ -401,6 +401,7 @@ class WebDriver(
              for more details.
             browser_profile: Browser profile
         """
+        self._supports_get_session = True
         if self._existing_session is not None:
             self.session_id, self.caps = self._existing_session
             self._existing_session = None
@@ -439,6 +440,22 @@ class WebDriver(
             )
         self.session_id = session_id
         self.caps = get_response_value('capabilities') or {}
+
+    def execute(self, driver_command: str | Generator[dict[str, Any], Any, Any], params: dict[str, Any] | None = None) -> Any:
+        if driver_command == Command.GET_CAPABILITIES:
+            return self._get_session_capabilities(params)
+        return super().execute(driver_command, params)
+
+    def _get_session_capabilities(self, params: dict[str, Any] | None) -> dict:
+        response = self._get_session_details(params)
+        if response is not None:
+            return response
+
+        response = super().execute(Command.GET_APPIUM_SESSION_CAPABILITIES, params)
+        value = response.get('value') if isinstance(response, dict) else None
+        if not isinstance(value, dict) or not isinstance(value.get('capabilities'), dict):
+            raise WebDriverException('Expected a capabilities dictionary in the Appium session capabilities response')
+        return {**response, 'value': value['capabilities']}
 
     def get_status(self) -> dict:
         """
@@ -535,9 +552,13 @@ class WebDriver(
             '/session/$sessionId/element/$id/location_in_view',
         )
 
+        self.command_executor.add_command(
+            Command.GET_APPIUM_SESSION_CAPABILITIES, 'GET', '/session/$sessionId/appium/capabilities'
+        )
+        self.command_executor.add_command(Command.GET_CAPABILITIES, 'GET', '/session/$sessionId')
+
         # MJSONWP for Selenium v4
         self.command_executor.add_command(Command.IS_ELEMENT_DISPLAYED, 'GET', '/session/$sessionId/element/$id/displayed')
-        self.command_executor.add_command(Command.GET_CAPABILITIES, 'GET', '/session/$sessionId')
 
         self.command_executor.add_command(Command.GET_SCREEN_ORIENTATION, 'GET', '/session/$sessionId/orientation')
         self.command_executor.add_command(Command.SET_SCREEN_ORIENTATION, 'POST', '/session/$sessionId/orientation')

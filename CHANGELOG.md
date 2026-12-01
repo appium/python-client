@@ -2,6 +2,30 @@
 
 <!-- version list -->
 
+## v6.7.0 (2026-12-01)
+
+### Bug Fixes
+
+- Preserve driver errors and reuse session endpoint detection
+  ([#1388](https://github.com/appium/python-client/pull/1388),
+  [`a1a057a`](https://github.com/appium/python-client/commit/a1a057ac6bae33e290dba081ab74e3cec2224a55))
+
+### Features
+
+- Add appium 4 support ([#1388](https://github.com/appium/python-client/pull/1388),
+  [`a1a057a`](https://github.com/appium/python-client/commit/a1a057ac6bae33e290dba081ab74e3cec2224a55))
+
+### Refactoring
+
+- Deprecate location helpers in favor of mobile extensions
+  ([#1388](https://github.com/appium/python-client/pull/1388),
+  [`a1a057a`](https://github.com/appium/python-client/commit/a1a057ac6bae33e290dba081ab74e3cec2224a55))
+
+- Share legacy session lookup for events and capabilities
+  ([#1388](https://github.com/appium/python-client/pull/1388),
+  [`a1a057a`](https://github.com/appium/python-client/commit/a1a057ac6bae33e290dba081ab74e3cec2224a55))
+
+
 ## v6.6.0 (2026-11-28)
 
 ### Features

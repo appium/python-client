@@ -1,7 +1,6 @@
 name: Functional Tests
 
 on:
-  # Run by manual at this time
   workflow_dispatch:
   pull_request:
     branches: [ master ]
@@ -23,7 +22,8 @@ jobs:
       fail-fast: false
       matrix:
         appium: &appium_versions
-          - version: 3
+          - &appium3
+            version: 3
             wincore: appium-wincore-driver@3
             xcuitest: xcuitest@12
             uiautomator2: uiautomator2@8
@@ -40,19 +40,17 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
-    - uses: actions/setup-node@v7
+    - uses: ./.github/actions/install-appium
       with:
-        node-version: 'lts/*'
+        version: ${{ matrix.appium.version }}
 
     - uses: astral-sh/setup-uv@v10.4.0
       with:
         python-version: '3.14'
 
-    - name: Install Appium and WinCore
+    - name: Install WinCore
       shell: bash
-      run: |
-        npm install -g appium@${{ matrix.appium.version }}
-        appium driver install --source=npm ${{ matrix.appium.wincore }}
+      run: appium driver install --source=npm ${{ matrix.appium.wincore }}
 
     - name: Run WinCore locator test
       shell: bash
@@ -73,15 +71,12 @@ jobs:
           junit/
 
   ios_test:
-    name: iOS ${{ matrix.test_targets.name }} (Appium ${{ matrix.appium.version }})
+    name: iOS func_test_ios1 (Appium ${{ matrix.appium.version }})
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         appium: *appium_versions
-        test_targets:
-          - target: test/functional/ios/safari_tests.py
-            name: func_test_ios1
 
     runs-on: macos-15
 
@@ -96,21 +91,19 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
-    - name: Install Node.js
-      uses: actions/setup-node@v7
+    - uses: ./.github/actions/install-appium
       with:
-        node-version: 'lts/*'
+        version: ${{ matrix.appium.version }}
 
     - name: Select Xcode
       uses: maxim-lobanov/setup-xcode@v1
       with:
         xcode-version: ${{ env.XCODE_VERSION }}
 
-    - name: Install Appium and drivers
-      run: |
-        npm install -g appium@${{ matrix.appium.version }}
+    - name: Install drivers
+      run: &install_xcuitest |
         appium driver install ${{ matrix.appium.xcuitest }}
-        appium driver run xcuitest download-wda-sim  --platform=ios --outdir=$(dirname "$PREBUILT_WDA_PATH")
+        appium driver run xcuitest download-wda-sim --platform=ios --outdir="$(dirname "$PREBUILT_WDA_PATH")"
 
     - name: Start Appium server
       uses: ./.github/actions/setup-appium-server
@@ -119,40 +112,16 @@ jobs:
         host: ${{ env.APPIUM_TEST_SERVER_HOST }}
         server_args: '--relaxed-security'
 
-    - name: Start iOS Simulator UI
-      run: |
-        defaults write com.apple.iphonesimulator PasteboardAutomaticSync -bool false
-        open -Fn "$(xcode-select --print-path)/Applications/Simulator.app"
-    - name: Prepare iOS simulator
-      uses: futureware-tech/simulator-action@v6
+    - name: Boot iOS simulator
+      uses: ./.github/actions/boot-ios-simulator
       with:
         model: ${{ env.IPHONE_MODEL }}
-        os_version: ${{ env.IOS_VERSION }}
-        wait_for_boot: true
-        shutdown_after_job: false
+        os-version: ${{ env.IOS_VERSION }}
 
-    - name: Finalize iOS simulator boot
-      run: xcrun --sdk iphonesimulator --show-sdk-version
+    - uses: ./.github/actions/setup-test-python
 
-    - name: Set up Python
-      uses: actions/setup-python@v7
-      with:
-        python-version: 3.14
-
-    - name: Set up uv
-      uses: astral-sh/setup-uv@v10.4.0
-      with:
-        enable-cache: true
-        python-version: '3.14'
-
-    - name: Run Tests
-      run: |
-        uv run pytest -v ${{ matrix.test_targets.target}} \
-          --doctest-modules \
-          --junitxml=junit/test-results.xml \
-          --cov=appium \
-          --cov-report=xml \
-          --cov-report=html
+    - name: Run tests
+      run: bash .github/scripts/run-functional-tests.sh test/functional/ios/safari_tests.py
       env:
         LOCAL_PREBUILT_WDA: ${{ env.PREBUILT_WDA_PATH }}
 
@@ -160,24 +129,20 @@ jobs:
       if: ${{ always() }}
       uses: actions/upload-artifact@master
       with:
-        name: appium-${{ matrix.appium.version }}-ios-${{matrix.test_targets.name}}-diagnostics
+        name: appium-${{ matrix.appium.version }}-ios-func_test_ios1-diagnostics
         path: |
           appium.log
           junit/
           coverage.xml
           htmlcov/
 
-
   android_test:
-    name: Android ${{ matrix.test_targets.name }} (Appium ${{ matrix.appium.version }})
+    name: Android func_test_android1 (Appium ${{ matrix.appium.version }})
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         appium: *appium_versions
-        test_targets:
-          - target: test/functional/android/appium_service_tests.py test/functional/android/chrome_tests.py test/functional/android/bidi_tests.py
-            name: func_test_android1
 
     runs-on: ubuntu-latest
 
@@ -198,14 +163,12 @@ jobs:
         sudo apt-get update
         sudo apt-get install -y ffmpeg
 
-    - name: Install Node.js
-      uses: actions/setup-node@v7
+    - uses: ./.github/actions/install-appium
       with:
-        node-version: 'lts/*'
+        version: ${{ matrix.appium.version }}
 
-    - name: Install Appium and drivers
+    - name: Install drivers
       run: |
-        npm install -g appium@${{ matrix.appium.version }}
         appium driver install ${{ matrix.appium.uiautomator2 }}
         appium driver install ${{ matrix.appium.espresso }}
         appium plugin install ${{ matrix.appium.execute_driver }}
@@ -218,7 +181,7 @@ jobs:
         server_args: '--relaxed-security --use-plugins=execute-driver'
 
     - name: Enable KVM group perms
-      run: |
+      run: &enable_kvm |
         echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
         sudo udevadm control --reload-rules
         sudo udevadm trigger --name-match=kvm
@@ -243,16 +206,7 @@ jobs:
         disable-animations: false
         script: echo "Generated AVD snapshot for caching."
 
-    - name: Set up Python 3.14
-      uses: actions/setup-python@v7
-      with:
-        python-version: 3.14
-
-    - name: Set up uv
-      uses: astral-sh/setup-uv@v10.4.0
-      with:
-        enable-cache: true
-        python-version: '3.14'
+    - uses: ./.github/actions/setup-test-python
 
     - name: Run tests
       uses: reactivecircus/android-emulator-runner@v2
@@ -260,7 +214,7 @@ jobs:
         api-level: ${{ env.API_LEVEL }}
         arch: ${{ env.ARCH }}
         script: |
-          uv run pytest -v ${{ matrix.test_targets.target}} --doctest-modules --junitxml=junit/test-results.xml --cov=appium --cov-report=xml --cov-report=html
+          bash .github/scripts/run-functional-tests.sh test/functional/android/appium_service_tests.py test/functional/android/chrome_tests.py test/functional/android/bidi_tests.py
         target: google_apis
         profile: Nexus 5X
         disable-spellchecker: true
@@ -268,7 +222,6 @@ jobs:
 
       env:
         ANDROID_SDK_VERSION: ${{ env.API_LEVEL }}
-        APPIUM_DRIVER: ${{matrix.test_targets.automation_name}}
         IGNORE_VERSION_SKIP: true
         CI: true
 
@@ -276,7 +229,7 @@ jobs:
       if: ${{ always() }}
       uses: actions/upload-artifact@master
       with:
-        name: appium-${{ matrix.appium.version }}-android-${{matrix.test_targets.name}}-diagnostics
+        name: appium-${{ matrix.appium.version }}-android-func_test_android1-diagnostics
         path: |
           appium.log
           junit/
@@ -284,6 +237,7 @@ jobs:
           htmlcov/
 
   flutter_e2e_test:
+    name: flutter_e2e_test (${{ matrix.platform }}, ${{ matrix.e2e-tests }})
     # appium-flutter-integration-driver@2 requires Appium 3.
     timeout-minutes: 60
     # These flutter integration driver tests are maintained by: MummanaSubramanya
@@ -293,8 +247,10 @@ jobs:
         include:
           - platform: macos-15
             e2e-tests: flutter-ios
+            appium: *appium3
           - platform: ubuntu-latest
             e2e-tests: flutter-android
+            appium: *appium3
 
     runs-on: ${{ matrix.platform }}
 
@@ -310,7 +266,6 @@ jobs:
       PREBUILT_WDA_PATH: ${{ github.workspace }}/wda/WebDriverAgentRunner-Runner.app
 
     steps:
-
     - uses: actions/checkout@v7
 
     - uses: actions/setup-java@v6.3.0
@@ -321,20 +276,11 @@ jobs:
 
     - name: Enable KVM group perms
       if: matrix.e2e-tests == 'flutter-android'
-      run: |
-        echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-        sudo udevadm control --reload-rules
-        sudo udevadm trigger --name-match=kvm
+      run: *enable_kvm
 
-    - name: Set up Python 3.14
-      uses: actions/setup-python@v7
+    - uses: ./.github/actions/install-appium
       with:
-        python-version: 3.14
-
-    - name: Install Node.js
-      uses: actions/setup-node@v7
-      with:
-        node-version: 'lts/*'
+        version: ${{ matrix.appium.version }}
 
     - name: Select Xcode
       if: matrix.e2e-tests == 'flutter-ios'
@@ -342,20 +288,16 @@ jobs:
       with:
         xcode-version: ${{ env.XCODE_VERSION }}
 
-    - name: Install Appium and drivers
+    - name: Install drivers
       if: matrix.e2e-tests == 'flutter-android'
-      run: |
-        npm install -g appium@3
-        appium driver install uiautomator2@8
-        appium driver install --source=npm appium-flutter-integration-driver@2
+      run: appium driver install ${{ matrix.appium.uiautomator2 }}
 
-    - name: Install Appium and drivers
+    - name: Install drivers
       if: matrix.e2e-tests == 'flutter-ios'
-      run: |
-        npm install -g appium@3
-        appium driver install xcuitest@12
-        appium driver run xcuitest download-wda-sim  --platform=ios --outdir=$(dirname "$PREBUILT_WDA_PATH")
-        appium driver install --source=npm appium-flutter-integration-driver@2
+      run: *install_xcuitest
+
+    - name: Install Flutter integration driver
+      run: appium driver install --source=npm appium-flutter-integration-driver@2
 
     - name: Start Appium server
       uses: ./.github/actions/setup-appium-server
@@ -365,11 +307,7 @@ jobs:
         server_args: '--relaxed-security'
         log_file: appium-${{ matrix.e2e-tests }}.log
 
-    - name: Set up uv
-      uses: astral-sh/setup-uv@v10.4.0
-      with:
-        enable-cache: true
-        python-version: '3.14'
+    - uses: ./.github/actions/setup-test-python
 
     - name: Run Android tests
       if: matrix.e2e-tests == 'flutter-android'
@@ -377,41 +315,23 @@ jobs:
       with:
         api-level: ${{ env.API_LEVEL }}
         script: |
-          uv run pytest -v test/functional/flutter_integration/*_test.py --doctest-modules --junitxml=junit/test-results.xml --cov=appium --cov-report=xml --cov-report=html
+          bash .github/scripts/run-functional-tests.sh test/functional/flutter_integration/*_test.py
         target: default
         disable-spellchecker: true
         disable-animations: true
 
-    - name: Start iOS Simulator UI
+    - name: Boot iOS simulator
       if: matrix.e2e-tests == 'flutter-ios'
-      run: |
-        defaults write com.apple.iphonesimulator PasteboardAutomaticSync -bool false
-        open -Fn "$(xcode-select --print-path)/Applications/Simulator.app"
-
-    - uses: futureware-tech/simulator-action@v6
-      if: matrix.e2e-tests == 'flutter-ios'
+      uses: ./.github/actions/boot-ios-simulator
       with:
-        # https://github.com/actions/runner-images/blob/main/images/macos/macos-14-arm64-Readme.md
         model: ${{ env.IPHONE_MODEL }}
-        os_version: ${{ env.IOS_VERSION }}
-        wait_for_boot: true
-        shutdown_after_job: false
+        os-version: ${{ env.IOS_VERSION }}
 
-    - name: Finalize iOS simulator boot
+    - name: Run iOS tests
       if: matrix.e2e-tests == 'flutter-ios'
-      run: xcrun --sdk iphonesimulator --show-sdk-version
-
-    - name: Run IOS tests
-      if: matrix.e2e-tests == 'flutter-ios'
-      run: |
-        export PLATFORM=ios
-        uv run pytest -v test/functional/flutter_integration/*_test.py \
-          --doctest-modules \
-          --junitxml=junit/test-results.xml \
-          --cov=appium \
-          --cov-report=xml \
-          --cov-report=html
+      run: bash .github/scripts/run-functional-tests.sh test/functional/flutter_integration/*_test.py
       env:
+        PLATFORM: ios
         LOCAL_PREBUILT_WDA: ${{ env.PREBUILT_WDA_PATH }}
 
     - name: Save test diagnostics

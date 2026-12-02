@@ -1,0 +1,16 @@
+name: Install Appium
+description: Install the Appium server with Node.js LTS
+inputs:
+  version:
+    description: Appium version to install
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 'lts/*'
+    - shell: bash
+      env:
+        APPIUM_VERSION: ${{ inputs.version }}
+      run: npm install -g "appium@$APPIUM_VERSION"

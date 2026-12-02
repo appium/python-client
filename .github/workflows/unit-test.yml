@@ -15,6 +15,30 @@ env:
   UV_LOCKED: 'true'
 
 jobs:
+  package-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@v7
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v10.4.0
+      with:
+        python-version: '3.14'
+    - name: Build wheel
+      run: uv build --wheel --out-dir "$RUNNER_TEMP/wheels"
+    - name: Check installed wheel
+      working-directory: ${{ runner.temp }}
+      run: |
+        uv venv wheel-venv
+        uv pip install --python wheel-venv/bin/python wheels/*.whl
+        wheel-venv/bin/python -I - <<'PY'
+        from importlib.resources import files
+        from appium import webdriver
+
+        assert callable(webdriver.Remote), "Missing webdriver.Remote"
+        assert files("appium").joinpath("py.typed").is_file(), "Missing appium/py.typed"
+        PY
+
   lint:
     runs-on: ubuntu-latest
     timeout-minutes: 15

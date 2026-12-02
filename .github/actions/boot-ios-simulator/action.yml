@@ -1,0 +1,24 @@
+name: Boot iOS simulator
+description: Open Simulator and wait for the requested iPhone to boot
+inputs:
+  model:
+    description: iPhone model
+    required: true
+  os-version:
+    description: iOS version
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        defaults write com.apple.iphonesimulator PasteboardAutomaticSync -bool false
+        open -Fn "$(xcode-select --print-path)/Applications/Simulator.app"
+    - uses: futureware-tech/simulator-action@v6
+      with:
+        model: ${{ inputs.model }}
+        os_version: ${{ inputs.os-version }}
+        wait_for_boot: true
+        shutdown_after_job: false
+    - shell: bash
+      run: xcrun --sdk iphonesimulator --show-sdk-version

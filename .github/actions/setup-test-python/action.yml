@@ -1,0 +1,17 @@
+name: Set up test Python
+description: Install Python and uv with dependency caching
+inputs:
+  python-version:
+    description: Python version to install
+    required: false
+    default: '3.14'
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v7
+      with:
+        python-version: ${{ inputs.python-version }}
+    - uses: astral-sh/setup-uv@v10.4.0
+      with:
+        enable-cache: true
+        python-version: ${{ inputs.python-version }}

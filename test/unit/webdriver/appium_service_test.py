@@ -246,3 +246,31 @@ class TestAppiumService:
         assert service._cmd is None
         assert service.stop() is False
         process.terminate.assert_called_once()
+
+    def test_start_with_explicit_main_script_does_not_require_npm(self, monkeypatch):
+        process = Mock()
+        process.poll.return_value = None
+        monkeypatch.setattr(appium_service.sp, 'Popen', Mock(return_value=process))
+        monkeypatch.setattr(
+            appium_service,
+            'get_npm',
+            Mock(side_effect=AppiumServiceError('Node Package Manager executable cannot be found')),
+        )
+        service = AppiumService()
+        service.start(node='node', main_script='appium.js', timeout_ms=0)
+        assert service.is_running
+        appium_service.get_npm.assert_not_called()
+
+    @pytest.mark.parametrize(
+        ('args', 'expected_url'),
+        [
+            (['--address', '0.0.0.0', '--port', '4723'], 'http://127.0.0.1:4723/status'),
+            (['--address', '::', '--port', '4723'], 'http://[::1]:4723/status'),
+            (['--address', '::1', '--port', '4723'], 'http://[::1]:4723/status'),
+            (['--base-path', 'wd/hub', '--port', '4723'], 'http://127.0.0.1:4723/wd/hub/status'),
+            (['--base-path', 'wd/hub/', '--port', '4723'], 'http://127.0.0.1:4723/wd/hub/status'),
+            (['--base-path', '///', '--port', '4723'], 'http://127.0.0.1:4723/status'),
+        ],
+    )
+    def test_make_server_url_normalizes_wildcard_address_and_base_path(self, args, expected_url):
+        assert appium_service._make_server_url(args) == expected_url

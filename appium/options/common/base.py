@@ -72,18 +72,34 @@ class AppiumOptions(
         # FIXME: https://github.com/SeleniumHQ/selenium/issues/10755
         self._ignore_local_proxy = False
 
+    @classmethod
+    def _unprefixed_appium_name(cls, name: str) -> str | None:
+        if not name.startswith(APPIUM_PREFIX):
+            return None
+        unprefixed = name[len(APPIUM_PREFIX) :]
+        if unprefixed in cls.W3C_CAPABILITY_NAMES or ':' in unprefixed:
+            return None
+        return unprefixed
+
     def set_capability(self: T, name: str, value: Any) -> T:  # type: ignore[override]
         w3c_name = name if name in self.W3C_CAPABILITY_NAMES or ':' in name else f'{APPIUM_PREFIX}{name}'
+        unprefixed = self._unprefixed_appium_name(w3c_name)
+        if unprefixed is not None:
+            self._caps.pop(unprefixed, None)
         if value is None:
-            if w3c_name in self._caps:
-                del self._caps[w3c_name]
+            self._caps.pop(w3c_name, None)
         else:
             self._caps[w3c_name] = value
         return self
 
     def get_capability(self, name: str) -> Any:
         """Fetches capability value or None if the capability is not set"""
-        return self._caps[name] if name in self._caps else self._caps.get(f'{APPIUM_PREFIX}{name}')
+        if name in self._caps:
+            return self._caps[name]
+        unprefixed = self._unprefixed_appium_name(name)
+        if unprefixed is not None:
+            return self._caps.get(unprefixed)
+        return None if ':' in name else self._caps.get(f'{APPIUM_PREFIX}{name}')
 
     def load_capabilities(self: T, caps: dict[str, Any]) -> T:
         """Sets multiple capabilities"""

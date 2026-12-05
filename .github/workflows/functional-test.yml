@@ -44,7 +44,7 @@ jobs:
       with:
         version: ${{ matrix.appium.version }}
 
-    - uses: astral-sh/setup-uv@v10.4.0
+    - uses: astral-sh/setup-uv@v10.4.2
       with:
         python-version: '3.14'
 

@@ -19,7 +19,7 @@ import subprocess as sp
 import sys
 import time
 from collections.abc import Callable
-from ipaddress import AddressValueError, IPv6Address
+from ipaddress import AddressValueError, IPv4Address, IPv6Address
 from typing import Any
 
 from selenium.webdriver.remote.remote_connection import urllib3
@@ -88,8 +88,11 @@ class AppiumService:
 
         env = kwargs.get('env')
         node: str = kwargs.get('node') or get_node()
-        npm: str = kwargs.get('npm') or get_npm()
-        main_script: str = kwargs.get('main_script') or get_main_script(node, npm)
+        npm: str | None = kwargs.get('npm')
+        main_script: str | None = kwargs.get('main_script')
+        if not main_script:
+            npm = npm or get_npm()
+            main_script = get_main_script(node, npm)
         # A workaround for https://github.com/appium/python-client/issues/534
         default_std = sp.DEVNULL if sys.platform == 'win32' else sp.PIPE
         stdout = kwargs.get('stdout', default_std)
@@ -316,17 +319,30 @@ def _parse_protocol(args: list[str]) -> str:
 
 def _make_status_path(args: list[str]) -> str:
     base_path = _parse_base_path(args)
-    return STATUS_URL if base_path == DEFAULT_BASE_PATH else f'{re.sub(r"/+$", "", base_path)}{STATUS_URL}'
+    if not base_path or base_path == DEFAULT_BASE_PATH:
+        return STATUS_URL
+    if not base_path.startswith('/'):
+        base_path = f'/{base_path}'
+    return f'{re.sub(r"/+$", "", base_path)}{STATUS_URL}'
 
 
-def _make_server_url(args: list[str]) -> str:
-    host = _parse_host(args)
+def _normalize_connect_host(host: str) -> str:
     try:
-        IPv6Address(host)
+        ipv4 = IPv4Address(host)
     except AddressValueError:
         pass
     else:
-        host = f'[{host}]'
+        return DEFAULT_HOST if ipv4.is_unspecified else host
+    try:
+        ipv6 = IPv6Address(host)
+    except AddressValueError:
+        return host
+    else:
+        return '[::1]' if ipv6.is_unspecified else f'[{host}]'
+
+
+def _make_server_url(args: list[str]) -> str:
+    host = _normalize_connect_host(_parse_host(args))
     return f'{_parse_protocol(args)}://{host}:{_parse_port(args)}{_make_status_path(args)}'
 
 

@@ -1,0 +1,148 @@
+#!/usr/bin/env python
+
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+import base64
+import json
+
+import httpretty
+import pytest
+
+from test.unit.helper.test_helper import android_w3c_driver, appium_command, get_httpretty_request_body
+
+
+class TestWebDriverImagesComparison:
+    @httpretty.activate
+    def test_match_images_features_with_str_and_options(self):
+        driver = android_w3c_driver()
+        expected = {
+            'count': 5,
+            'totalCount': 10,
+            'points1': [{'x': 1, 'y': 2}],
+            'rect1': {'x': 0, 'y': 0, 'width': 10, 'height': 10},
+            'points2': [{'x': 3, 'y': 4}],
+            'rect2': {'x': 2, 'y': 2, 'width': 10, 'height': 10},
+            'visualization': 'cG5n',
+        }
+        httpretty.register_uri(
+            httpretty.POST,
+            appium_command('/session/1234567890/appium/compare_images'),
+            body=json.dumps({'value': expected}),
+        )
+
+        img1 = base64.b64encode(b'image-one').decode('ascii')
+        img2 = base64.b64encode(b'image-two').decode('ascii')
+        result = driver.match_images_features(
+            img1,
+            img2,
+            visualize=True,
+            detectorName='ORB',
+            matchFunc='BruteForce',
+            goodMatchesFactor=40,
+        )
+
+        assert result == expected
+        assert get_httpretty_request_body(httpretty.last_request()) == {
+            'mode': 'matchFeatures',
+            'firstImage': img1,
+            'secondImage': img2,
+            'options': {
+                'visualize': True,
+                'detectorName': 'ORB',
+                'matchFunc': 'BruteForce',
+                'goodMatchesFactor': 40,
+            },
+        }
+
+    @httpretty.activate
+    def test_match_images_features_accepts_bytes_payload(self):
+        driver = android_w3c_driver()
+        httpretty.register_uri(
+            httpretty.POST,
+            appium_command('/session/1234567890/appium/compare_images'),
+            body=json.dumps({'value': {'count': 0, 'totalCount': 0}}),
+        )
+
+        img1 = base64.b64encode(b'first')
+        img2 = base64.b64encode(b'second')
+        result = driver.match_images_features(img1, img2)
+
+        assert result == {'count': 0, 'totalCount': 0}
+        assert get_httpretty_request_body(httpretty.last_request()) == {
+            'mode': 'matchFeatures',
+            'firstImage': img1.decode('utf-8'),
+            'secondImage': img2.decode('utf-8'),
+            'options': {},
+        }
+
+    @httpretty.activate
+    def test_find_image_occurrence_single_and_multiple(self):
+        driver = android_w3c_driver()
+        single_resp = {'rect': {'x': 10, 'y': 20, 'width': 30, 'height': 40}, 'score': 0.95}
+        httpretty.register_uri(
+            httpretty.POST,
+            appium_command('/session/1234567890/appium/compare_images'),
+            responses=[
+                httpretty.Response(body=json.dumps({'value': single_resp})),
+                httpretty.Response(body=json.dumps({'value': [single_resp, single_resp]})),
+            ],
+        )
+
+        full_img = base64.b64encode(b'full-image').decode('ascii')
+        part_img = base64.b64encode(b'partial-image')
+
+        result_single = driver.find_image_occurrence(full_img, part_img, visualize=False)
+        assert result_single == single_resp
+        assert get_httpretty_request_body(httpretty.last_request()) == {
+            'mode': 'matchTemplate',
+            'firstImage': full_img,
+            'secondImage': part_img.decode('utf-8'),
+            'options': {'visualize': False},
+        }
+
+        result_multi = driver.find_image_occurrence(full_img, part_img, multiple=True, threshold=0.8)
+        assert result_multi == [single_resp, single_resp]
+        assert get_httpretty_request_body(httpretty.last_request()) == {
+            'mode': 'matchTemplate',
+            'firstImage': full_img,
+            'secondImage': part_img.decode('utf-8'),
+            'options': {'multiple': True, 'threshold': 0.8},
+        }
+
+    @httpretty.activate
+    def test_get_images_similarity(self):
+        driver = android_w3c_driver()
+        expected = {'score': 0.99, 'visualization': 'dmFsaWQ='}
+        httpretty.register_uri(
+            httpretty.POST,
+            appium_command('/session/1234567890/appium/compare_images'),
+            body=json.dumps({'value': expected}),
+        )
+
+        img1 = base64.b64encode(b'a')
+        img2 = base64.b64encode(b'b').decode('ascii')
+        result = driver.get_images_similarity(img1, img2, visualize=True)
+
+        assert result == expected
+        assert get_httpretty_request_body(httpretty.last_request()) == {
+            'mode': 'getSimilarity',
+            'firstImage': img1.decode('utf-8'),
+            'secondImage': img2,
+            'options': {'visualize': True},
+        }
+
+    @httpretty.activate
+    def test_invalid_non_utf8_bytes_raises_value_error(self):
+        driver = android_w3c_driver()
+        with pytest.raises(ValueError, match='base64-encode'):
+            driver.get_images_similarity(b'\xff\xfe\xfd', 'YWJj')

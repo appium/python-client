@@ -75,6 +75,8 @@ class TestWebDriverActionHelpers:
         body = get_httpretty_request_body(httpretty.last_request())
         mouse_actions = [entry for entry in body['actions'] if entry['id'] == 'mouse'][0]['actions']
         assert [a['type'] for a in mouse_actions] == ['pointerMove', 'pointerDown', 'pointerMove', 'pointerUp']
+        assert mouse_actions[0]['origin'] == {'element-6066-11e4-a52e-4f735466cecf': 'el-1'}
+        assert mouse_actions[2]['origin'] == {'element-6066-11e4-a52e-4f735466cecf': 'el-2'}
 
         with warnings.catch_warnings():
             warnings.simplefilter('ignore', DeprecationWarning)
@@ -83,7 +85,9 @@ class TestWebDriverActionHelpers:
         body = get_httpretty_request_body(httpretty.last_request())
         mouse_actions = [entry for entry in body['actions'] if entry['id'] == 'mouse'][0]['actions']
         assert [a['type'] for a in mouse_actions] == ['pointerMove', 'pointerDown', 'pause', 'pointerMove', 'pointerUp']
+        assert mouse_actions[0]['origin'] == {'element-6066-11e4-a52e-4f735466cecf': 'el-1'}
         assert mouse_actions[2]['duration'] == 500
+        assert mouse_actions[3]['origin'] == {'element-6066-11e4-a52e-4f735466cecf': 'el-2'}
 
     @httpretty.activate
     def test_tap_single_finger_default_and_custom_duration(self):

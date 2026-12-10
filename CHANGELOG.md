@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v6.7.3 (2026-12-10)
+
+### Bug Fixes
+
+- **webdriver**: Bracket an IPv6 direct connect host in the endpoint URL
+  ([#1402](https://github.com/appium/python-client/pull/1402),
+  [`b5bbf49`](https://github.com/appium/python-client/commit/b5bbf49cc473db7212ab5bce148077e595b87c8b))
+
+
 ## v6.7.2 (2026-12-10)
 
 ### Bug Fixes

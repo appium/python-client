@@ -37,6 +37,11 @@ from appium.webdriver.appium_service import _make_server_url
         (['-p', '1234', '--base-path=/wd/hub'], 'http://127.0.0.1:1234/wd/hub/status'),
         (['--base-path=/value=with=equals/'], 'http://127.0.0.1:4723/value=with=equals/status'),
         (['--port-extra=1234', '--address-extra=appium.test'], 'http://127.0.0.1:4723/status'),
+        # The server adds the missing leading slash to a base path
+        (['--base-path', 'wd/hub'], 'http://127.0.0.1:4723/wd/hub/status'),
+        (['--base-path=wd/hub/'], 'http://127.0.0.1:4723/wd/hub/status'),
+        (['-pa', 'wd'], 'http://127.0.0.1:4723/wd/status'),
+        (['--base-path=/'], 'http://127.0.0.1:4723/status'),
     ],
 )
 def test_status_url_uses_cli_argument_values(args, expected_url):

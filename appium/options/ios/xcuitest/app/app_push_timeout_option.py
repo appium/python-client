@@ -17,7 +17,7 @@
 
 from datetime import timedelta
 
-from appium.options.common.supports_capabilities import SupportsCapabilities
+from appium.options.common.supports_capabilities import SupportsCapabilities, timedelta_to_ms
 
 APP_PUSH_TIMEOUT = 'appPushTimeout'
 
@@ -38,4 +38,4 @@ class AppPushTimeoutOption(SupportsCapabilities):
         Works for real devices only.
         The default value is 30000ms.
         """
-        self.set_capability(APP_PUSH_TIMEOUT, round(value.total_seconds() * 1000) if isinstance(value, timedelta) else value)
+        self.set_capability(APP_PUSH_TIMEOUT, timedelta_to_ms(value) if isinstance(value, timedelta) else value)

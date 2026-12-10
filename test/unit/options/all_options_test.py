@@ -25,6 +25,7 @@ import pytest
 import appium.options as options_pkg
 from appium.options.android import EspressoOptions
 from appium.options.common.base import APPIUM_PREFIX, AppiumOptions
+from appium.options.common.supports_capabilities import timedelta_to_ms
 from appium.options.gecko import GeckoOptions
 from appium.options.ios import SafariOptions, XCUITestOptions
 from appium.options.mac import Mac2Options
@@ -249,6 +250,22 @@ def test_option_mixin_keeps_the_milliseconds_of_a_timedelta(mixin_cls: type, pro
     setattr(options, prop_name, value)
     assert getattr(options, prop_name) == value
     assert getattr(_SingleOption().load_capabilities(options.to_capabilities()), prop_name) == value
+
+
+def test_command_timeouts_keeps_the_milliseconds_of_each_timedelta_of_a_dict():
+    # The scalar form is covered above; the dict form converts each value on its own
+    value = {'default': timedelta(seconds=2), 'findElement': timedelta(milliseconds=32300)}
+    options = XCUITestOptions()
+    options.command_timeouts = value
+    assert options.to_capabilities()['appium:commandTimeouts'] == {'default': 2000, 'findElement': 32300}
+    assert options.command_timeouts == value
+    assert XCUITestOptions().load_capabilities(options.to_capabilities()).command_timeouts == value
+
+
+def test_timedelta_to_ms_rounds_to_the_nearest_millisecond():
+    assert timedelta_to_ms(timedelta(milliseconds=32300)) == 32300
+    assert timedelta_to_ms(timedelta(seconds=1, microseconds=600)) == 1001
+    assert timedelta_to_ms(timedelta(microseconds=400)) == 0
 
 
 @pytest.mark.parametrize(

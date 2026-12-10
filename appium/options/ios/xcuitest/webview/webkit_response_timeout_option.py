@@ -17,7 +17,7 @@
 
 from datetime import timedelta
 
-from appium.options.common.supports_capabilities import SupportsCapabilities
+from appium.options.common.supports_capabilities import SupportsCapabilities, timedelta_to_ms
 
 WEBKIT_RESPONSE_TIMEOUT = 'webkitResponseTimeout'
 
@@ -37,6 +37,4 @@ class WebkitResponseTimeoutOption(SupportsCapabilities):
         (Real device only) Set the time to wait for a response from
         WebKit in a Safari session. Defaults to 5000ms.
         """
-        self.set_capability(
-            WEBKIT_RESPONSE_TIMEOUT, round(value.total_seconds() * 1000) if isinstance(value, timedelta) else value
-        )
+        self.set_capability(WEBKIT_RESPONSE_TIMEOUT, timedelta_to_ms(value) if isinstance(value, timedelta) else value)

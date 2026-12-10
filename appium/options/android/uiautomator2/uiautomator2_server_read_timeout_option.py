@@ -17,7 +17,7 @@
 
 from datetime import timedelta
 
-from appium.options.common.supports_capabilities import SupportsCapabilities
+from appium.options.common.supports_capabilities import SupportsCapabilities, timedelta_to_ms
 
 UIAUTOMATOR2_SERVER_READ_TIMEOUT = 'uiautomator2ServerReadTimeout'
 
@@ -41,5 +41,5 @@ class Uiautomator2ServerReadTimeoutOption(SupportsCapabilities):
         """
         self.set_capability(
             UIAUTOMATOR2_SERVER_READ_TIMEOUT,
-            round(value.total_seconds() * 1000) if isinstance(value, timedelta) else value,
+            timedelta_to_ms(value) if isinstance(value, timedelta) else value,
         )

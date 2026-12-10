@@ -17,7 +17,7 @@
 
 from datetime import timedelta
 
-from appium.options.common.supports_capabilities import SupportsCapabilities
+from appium.options.common.supports_capabilities import SupportsCapabilities, timedelta_to_ms
 
 ANDROID_INSTALL_TIMEOUT = 'androidInstallTimeout'
 
@@ -37,6 +37,4 @@ class AndroidInstallTimeoutOption(SupportsCapabilities):
         Maximum amount of time to wait until the application under test is installed.
         90000 ms by default
         """
-        self.set_capability(
-            ANDROID_INSTALL_TIMEOUT, round(value.total_seconds() * 1000) if isinstance(value, timedelta) else value
-        )
+        self.set_capability(ANDROID_INSTALL_TIMEOUT, timedelta_to_ms(value) if isinstance(value, timedelta) else value)

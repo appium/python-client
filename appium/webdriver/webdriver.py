@@ -14,6 +14,7 @@
 
 import copy
 from collections.abc import Callable, Generator
+from ipaddress import AddressValueError, IPv6Address
 from typing import TYPE_CHECKING, Any
 
 from selenium.common.exceptions import (
@@ -214,6 +215,16 @@ def _get_remote_connection_and_client_config(
     return (AppiumConnection(client_config=new_client_config), new_client_config)
 
 
+def _format_url_host(host: Any) -> str:
+    """Wraps an IPv6 address in brackets, as a URL requires, and leaves other hosts as they are."""
+    host = str(host)
+    try:
+        IPv6Address(host)
+    except AddressValueError:
+        return host
+    return f'[{host}]'
+
+
 def _get_direct_connect_value(caps: dict[str, Any], key: str) -> Any:
     for candidate in (f'{APPIUM_PREFIX}{key}', key):
         value = caps.get(candidate)
@@ -366,7 +377,7 @@ class WebDriver(
             return
 
         protocol = values[direct_protocol]
-        hostname = values[direct_host]
+        hostname = _format_url_host(values[direct_host])
         port = values[direct_port]
         path = values[direct_path]
         executor = f'{protocol}://{hostname}:{port}{path}'

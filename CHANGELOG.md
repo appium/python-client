@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v6.7.2 (2026-12-10)
+
+### Bug Fixes
+
+- **options**: Initialise _proxy so reading options.proxy works
+  ([#1400](https://github.com/appium/python-client/pull/1400),
+  [`5ca97ef`](https://github.com/appium/python-client/commit/5ca97efb8520e031916f3f6e671209a5d1fd4578))
+
+
 ## v6.7.1 (2026-12-10)
 
 ### Bug Fixes

@@ -2,6 +2,60 @@
 
 <!-- version list -->
 
+## v6.7.1 (2026-12-10)
+
+### Bug Fixes
+
+- **android**: Add AndroidKey.ZOOM_IN, ZOOM_OUT and PASTE
+  ([#1399](https://github.com/appium/python-client/pull/1399),
+  [`b3bed88`](https://github.com/appium/python-client/commit/b3bed88935d0afca6aad455265ba57a860aa3ca6))
+
+### Continuous Integration
+
+- Share setup and test commands across workflows
+  ([#1392](https://github.com/appium/python-client/pull/1392),
+  [`815baa1`](https://github.com/appium/python-client/commit/815baa10d3f84080b3b538be437518d48365ec5a))
+
+- Smoke test the installed distribution wheel
+  ([#1391](https://github.com/appium/python-client/pull/1391),
+  [`b25daf4`](https://github.com/appium/python-client/commit/b25daf4fd7240e069eab6401aeccab38c10b1095))
+
+- **deps**: Bump astral-sh/setup-uv from 10.4.0 to 10.4.2
+  ([#1395](https://github.com/appium/python-client/pull/1395),
+  [`fca31bf`](https://github.com/appium/python-client/commit/fca31bf747608a3e732d3e2ce7f78ae9b4586ba0))
+
+- **deps**: Bump gitpython from 3.1.59 to 3.2.1
+  ([#1340](https://github.com/appium/python-client/pull/1340),
+  [`a790700`](https://github.com/appium/python-client/commit/a7907008448ffa5eba0672409af3385d93116082))
+
+- **deps-dev**: Bump types-python-dateutil
+  ([#1377](https://github.com/appium/python-client/pull/1377),
+  [`719ae0f`](https://github.com/appium/python-client/commit/719ae0f940f73ccb60b4362c4443f536e91baf0e))
+
+### Refactoring
+
+- Move element command definitions to WebElement
+  ([#1393](https://github.com/appium/python-client/pull/1393),
+  [`0e877b1`](https://github.com/appium/python-client/commit/0e877b15a4f1921cc2a35767a08943cd99d97103))
+
+### Testing
+
+- Add unit tests for all Options classes and missing extension modules
+  ([#1398](https://github.com/appium/python-client/pull/1398),
+  [`fe06ebb`](https://github.com/appium/python-client/commit/fe06ebbcdd1fbba0832d25e91a7cb98184cdad66))
+
+- Make the terminate fallback test platform independent
+  ([#1389](https://github.com/appium/python-client/pull/1389),
+  [`bc9ba14`](https://github.com/appium/python-client/commit/bc9ba147b201d9aab5c6270674875822a24ef917))
+
+- Pin expected option wire keys, cover concrete overridden setters, and assert drag_and_drop targets
+  ([#1398](https://github.com/appium/python-client/pull/1398),
+  [`fe06ebb`](https://github.com/appium/python-client/commit/fe06ebbcdd1fbba0832d25e91a7cb98184cdad66))
+
+- Simplify expected option wire keys ([#1403](https://github.com/appium/python-client/pull/1403),
+  [`a172eb5`](https://github.com/appium/python-client/commit/a172eb58e60a406431e96b4630b9ae3dc1c62aa6))
+
+
 ## v6.7.0 (2026-12-01)
 
 ### Bug Fixes

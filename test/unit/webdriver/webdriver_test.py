@@ -756,6 +756,37 @@ class TestWebDriverWebDriver:
         driver.delete_extensions()
 
     @httpretty.activate
+    def test_add_command_to_each_driver_on_its_own(self):
+        class CustomURLCommand(ExtensionBase):
+            def method_name(self):
+                return 'test_command'
+
+            def test_command(self):
+                return self.execute()['value']
+
+            def add_command(self):
+                return 'get', '/session/$sessionId/path/to/custom/url'
+
+        for session_id in ('first', 'second'):
+            httpretty.register_uri(
+                httpretty.GET,
+                appium_command(f'/session/{session_id}/path/to/custom/url'),
+                body=json.dumps({'value': session_id}),
+            )
+        first = WebDriver.attach_to('first', SERVER_URL_BASE, extensions=[CustomURLCommand])
+        second = WebDriver.attach_to('second', SERVER_URL_BASE, extensions=[CustomURLCommand])
+        without_extensions = WebDriver.attach_to('third', SERVER_URL_BASE)
+
+        assert first.test_command() == 'first'
+        assert second.test_command() == 'second'
+        assert not hasattr(without_extensions, 'test_command')
+
+        second.delete_extensions()
+        assert not hasattr(second, 'test_command')
+        assert first.test_command() == 'first'
+        first.delete_extensions()
+
+    @httpretty.activate
     def test_create_session_with_custom_connection(self):
         httpretty.register_uri(
             httpretty.POST,

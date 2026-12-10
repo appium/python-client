@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import inspect
 import json
 from unittest.mock import patch
 
@@ -785,6 +786,60 @@ class TestWebDriverWebDriver:
         assert not hasattr(second, 'test_command')
         assert first.test_command() == 'first'
         first.delete_extensions()
+
+    @httpretty.activate
+    def test_delete_extensions_restores_the_class_method_for_that_driver_only(self):
+        class StatusCommand(ExtensionBase):
+            def method_name(self):
+                return 'get_status'
+
+            def get_status(self):
+                return self.execute()['value']
+
+            def add_command(self):
+                return 'get', '/session/$sessionId/custom/status'
+
+        for session_id in ('first', 'second'):
+            httpretty.register_uri(
+                httpretty.GET,
+                appium_command(f'/session/{session_id}/custom/status'),
+                body=json.dumps({'value': f'extension {session_id}'}),
+            )
+        httpretty.register_uri(httpretty.GET, appium_command('/status'), body=json.dumps({'value': {'ready': True}}))
+        first = WebDriver.attach_to('first', SERVER_URL_BASE, extensions=[StatusCommand])
+        second = WebDriver.attach_to('second', SERVER_URL_BASE, extensions=[StatusCommand])
+        assert first.get_status() == 'extension first'
+
+        first.delete_extensions()
+        assert first.get_status() == {'ready': True}
+        assert second.get_status() == 'extension second'
+        second.delete_extensions()
+
+    @httpretty.activate
+    def test_add_command_named_after_a_property_replaces_it_on_the_class(self):
+        class ContextsCommand(ExtensionBase):
+            def method_name(self):
+                return 'contexts'
+
+            def contexts(self):
+                return self.execute()['value']
+
+            def add_command(self):
+                return 'get', '/session/$sessionId/custom/contexts'
+
+        httpretty.register_uri(
+            httpretty.GET,
+            appium_command('/session/first/custom/contexts'),
+            body=json.dumps({'value': ['NATIVE_APP']}),
+        )
+        # An instance attribute cannot shadow the property, so the extension replaces it on the class
+        driver = WebDriver.attach_to('first', SERVER_URL_BASE, extensions=[ContextsCommand])
+        try:
+            assert driver.contexts() == ['NATIVE_APP']
+            assert WebDriver.attach_to('other', SERVER_URL_BASE).contexts() == ['NATIVE_APP']
+        finally:
+            driver.delete_extensions()
+        assert isinstance(inspect.getattr_static(WebDriver, 'contexts'), property)
 
     @httpretty.activate
     def test_create_session_with_custom_connection(self):

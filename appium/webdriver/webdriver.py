@@ -13,6 +13,7 @@
 # limitations under the License.
 
 import copy
+import inspect
 from collections.abc import Callable, Generator
 from ipaddress import AddressValueError, IPv6Address
 from typing import TYPE_CHECKING, Any
@@ -117,7 +118,9 @@ class ExtensionBase:
             .. code-block:: python
 
                 # New commands are added to this driver only. This removes them
-                # from it.
+                # from it. A command named after a property of the driver, such as
+                # 'orientation', replaces it on the class for every driver, so delete
+                # it to get the property back.
                 driver.delete_extensions()
 
 
@@ -306,15 +309,23 @@ class WebDriver(
         self._absent_extensions: set[str] = set()
 
         self._extensions = extensions or []
+        # Extensions named after a property, which only the class can replace
+        self._class_extension_names: set[str] = set()
         for extension in self._extensions:
             instance = extension(self.execute)
             method_name = instance.method_name()
-            if hasattr(WebDriver, method_name):
+            if hasattr(type(self), method_name):
                 logger.debug(f"Overriding the method '{method_name}'")
 
-            # Add the method to this driver only: on the class, it would call the session of the
-            # driver created last, from every driver
-            setattr(self, method_name, getattr(instance, method_name))
+            if isinstance(inspect.getattr_static(type(self), method_name, None), property):
+                # An instance attribute cannot shadow a property, so replace it on the class, as
+                # before. That replaces it for every driver, until delete_extensions().
+                setattr(WebDriver, method_name, getattr(instance, method_name))
+                self._class_extension_names.add(method_name)
+            else:
+                # Add the method to this driver only: on the class, it would call the session of
+                # the driver created last, from every driver
+                setattr(self, method_name, getattr(instance, method_name))
             method, url_cmd = instance.add_command()
             self.command_executor.add_command(method_name, method.upper(), url_cmd)
 
@@ -353,11 +364,15 @@ class WebDriver(
         ) -> list['MobileWebElement']: ...
 
     def delete_extensions(self) -> None:
-        """Delete the extension methods added to this driver"""
+        """Delete the extension methods added to this driver, and give back the properties that
+        extensions named after them replaced on the class"""
         for extension in self._extensions:
             instance = extension(self.execute)
             method_name = instance.method_name()
-            if method_name in vars(self):
+            if method_name in self._class_extension_names:
+                if method_name in vars(WebDriver):
+                    delattr(WebDriver, method_name)
+            elif method_name in vars(self):
                 delattr(self, method_name)
 
     def _update_command_executor(self, keep_alive: bool) -> None:

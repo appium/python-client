@@ -39,5 +39,5 @@ class Uiautomator2ServerLaunchTimeoutOption(SupportsCapabilities):
         """
         self.set_capability(
             UIAUTOMATOR2_SERVER_LAUNCH_TIMEOUT,
-            int(value.total_seconds() * 1000) if isinstance(value, timedelta) else value,
+            round(value.total_seconds() * 1000) if isinstance(value, timedelta) else value,
         )

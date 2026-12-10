@@ -221,6 +221,36 @@ def test_option_mixin_default_prefix_and_roundtrip(mixin_cls: type, prop_name: s
     assert expected_wire_key not in options.to_capabilities()
 
 
+def _setter_accepts_timedelta(mixin_cls: type, prop_name: str) -> bool:
+    fset = getattr(mixin_cls, prop_name).fset
+    param_name = list(inspect.signature(fset).parameters.keys())[1]
+    annotation = get_type_hints(fset)[param_name]
+    members = get_args(annotation) if get_origin(annotation) in (Union, types.UnionType) else (annotation,)
+    return timedelta in members
+
+
+TIMEDELTA_OPTION_ENTRIES = [
+    (cls, prop_name) for cls, prop_name, _ in OPTION_MIXIN_ENTRIES if _setter_accepts_timedelta(cls, prop_name)
+]
+
+
+@pytest.mark.parametrize(
+    'mixin_cls,prop_name',
+    TIMEDELTA_OPTION_ENTRIES,
+    ids=[f'{cls.__module__}.{cls.__name__}' for cls, _ in TIMEDELTA_OPTION_ENTRIES],
+)
+def test_option_mixin_keeps_the_milliseconds_of_a_timedelta(mixin_cls: type, prop_name: str):
+    class _SingleOption(AppiumOptions, mixin_cls):  # type: ignore[misc,valid-type]
+        pass
+
+    # 32.3 seconds is 32.299999999999997 as a float, so int(total_seconds() * 1000) gives 32299
+    value = timedelta(milliseconds=32300)
+    options = _SingleOption()
+    setattr(options, prop_name, value)
+    assert getattr(options, prop_name) == value
+    assert getattr(_SingleOption().load_capabilities(options.to_capabilities()), prop_name) == value
+
+
 @pytest.mark.parametrize(
     'options_cls,prop_name,sample_value,expected_wire_key',
     CONCRETE_OVERRIDDEN_SETTERS,

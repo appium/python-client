@@ -68,13 +68,16 @@ class AppiumOptions(
 
     # noinspection PyMissingConstructor
     def __init__(self) -> None:
-        self._caps = {}
-        self.load_capabilities(self.default_capabilities)
+        self._caps = self.default_capabilities
         # FIXME: https://github.com/SeleniumHQ/selenium/issues/10755
         self._ignore_local_proxy = False
 
     def set_capability(self: T, name: str, value: Any) -> T:  # type: ignore[override]
         w3c_name = name if name in self.W3C_CAPABILITY_NAMES or ':' in name else f'{APPIUM_PREFIX}{name}'
+        if w3c_name.startswith(APPIUM_PREFIX):
+            # Default capabilities are stored under their bare names, e.g. 'automationName'.
+            # Drop the bare entry, otherwise get_capability keeps returning the default.
+            self._caps.pop(w3c_name[len(APPIUM_PREFIX) :], None)
         if value is None:
             if w3c_name in self._caps:
                 del self._caps[w3c_name]

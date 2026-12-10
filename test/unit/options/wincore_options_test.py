@@ -17,7 +17,7 @@ def test_wincore_default_capabilities():
     assert options.platform_name == 'windows'
     assert options.automation_name == 'Wincore'
     assert options.to_capabilities() == {
-        'appium:automationName': 'Wincore',
+        'automationName': 'Wincore',
         'platformName': 'windows',
     }
     assert options.to_w3c() == {

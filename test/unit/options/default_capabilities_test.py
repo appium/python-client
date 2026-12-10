@@ -34,24 +34,27 @@ OPTIONS_WITH_DEFAULTS = [
 
 
 @pytest.mark.parametrize('options_class, automation_name, platform_name', OPTIONS_WITH_DEFAULTS)
-def test_default_capabilities_are_stored_with_w3c_names(options_class, automation_name, platform_name):
-    expected = {'appium:automationName': automation_name}
+def test_default_capabilities_are_unchanged(options_class, automation_name, platform_name):
+    expected = {'automationName': automation_name}
     if platform_name is not None:
         expected['platformName'] = platform_name
+    expected_w3c = {f'appium:{name}' if name == 'automationName' else name: value for name, value in expected.items()}
 
     options = options_class()
 
     assert options.to_capabilities() == expected
     assert options.automation_name == automation_name
-    assert options.to_w3c() == {'capabilities': {'firstMatch': [{}], 'alwaysMatch': expected}}
+    assert options.to_w3c() == {'capabilities': {'firstMatch': [{}], 'alwaysMatch': expected_w3c}}
 
 
-def test_automation_name_setter_replaces_default():
-    options = UiAutomator2Options()
-    options.automation_name = 'Espresso'
+@pytest.mark.parametrize('options_class, automation_name, platform_name', OPTIONS_WITH_DEFAULTS)
+def test_automation_name_setter_replaces_default(options_class, automation_name, platform_name):
+    options = options_class()
+    options.automation_name = 'Custom'
 
-    assert options.automation_name == 'Espresso'
-    assert options.to_capabilities() == {'appium:automationName': 'Espresso', 'platformName': 'Android'}
+    assert options.automation_name == 'Custom'
+    assert 'automationName' not in options.to_capabilities()
+    assert options.to_w3c()['capabilities']['alwaysMatch']['appium:automationName'] == 'Custom'
 
 
 def test_automation_name_can_be_removed():
@@ -60,3 +63,10 @@ def test_automation_name_can_be_removed():
 
     assert options.automation_name is None
     assert options.to_capabilities() == {'platformName': 'Android'}
+
+
+def test_loaded_prefixed_capability_replaces_default():
+    options = XCUITestOptions().load_capabilities({'appium:automationName': 'Safari'})
+
+    assert options.automation_name == 'Safari'
+    assert options.to_capabilities() == {'appium:automationName': 'Safari', 'platformName': 'iOS'}

@@ -16,6 +16,6 @@ CI runs the tests a change can affect, not always all of them (the same idea as 
   Lint and the wheel check run unless the change is documentation only.
 - To run what CI would run: `git diff --name-only <base> HEAD | python script/affected.py`.
 - A new e2e job needs an entry in `ci-scopes.json` (a test checks that it names a real module and a real job).
-- `unit-gate` and `functional-gate` are the required checks: the jobs they wait for are skipped when a change cannot affect them, and a
-  skipped required job would block the merge, so the gates always report and fail only when a job failed or was cancelled. A new job must
-  be added to the `needs` of its gate (a test checks it).
+- `unit-gate` is the required check: the unit jobs are skipped when a change cannot affect them, and a skipped required job would block
+  the merge, so the gate always reports and fails only when a job failed or was cancelled. A new unit job must be added to its `needs` (a
+  test checks it). The e2e jobs are not required checks.

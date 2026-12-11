@@ -92,8 +92,7 @@ def test_the_e2e_scopes_name_real_modules_and_real_workflow_jobs():
             assert f'\n  {job}:\n' in workflow, f'{job} is not a job of functional-test.yml'
 
 
-@pytest.mark.parametrize(('workflow', 'gate'), [('functional-test.yml', 'functional-gate'), ('unit-test.yml', 'unit-gate')])
-def test_the_gate_waits_for_every_other_job(workflow, gate):
-    jobs = yaml.safe_load((ROOT / '.github' / 'workflows' / workflow).read_text())['jobs']
+def test_the_unit_gate_waits_for_every_other_job():
+    jobs = yaml.safe_load((ROOT / '.github' / 'workflows' / 'unit-test.yml').read_text())['jobs']
 
-    assert set(jobs[gate]['needs']) == set(jobs) - {gate}
+    assert set(jobs['unit-gate']['needs']) == set(jobs) - {'unit-gate'}

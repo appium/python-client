@@ -1,7 +1,7 @@
 """List the public methods of every module that no unit test of that module asserts on the wire (a work list, not a gate yet).
 
 Heuristic, by name: a member counts as covered when some test function of the module calls `.<member>(` (or reads `.<member>`) and
-the same test asserts a request (`assert_last_wire`, request body/`last_request`, `assert_called`). Option mixins are skipped: the
+the same test asserts a request (a method that sends no request only has to be called by a test) (`assert_last_wire`, request body/`last_request`, `assert_called`). Option mixins are skipped: the
 reflective `test/integration/all_options_test.py` covers them.
 
 Usage: python script/audit_unit_tests.py [--summary]
@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 WIRE_MARKERS = (
-    'assert_last_wire',
+    'last_wire',
     'get_httpretty_request_body',
     'last_request',
     'latest_requests',
@@ -22,6 +22,8 @@ WIRE_MARKERS = (
 )
 SKIP_DIRS = {'options', 'protocols'}  # capability mixins, protocol stubs
 PLUMBING = {'command_executor', 'execute'}
+# a method whose body sends no request is covered by any test that calls it
+REQUEST_MARKERS = ('execute(', 'execute_script(', '_execute(', 'command_executor', 'self.driver')
 # (name, source dirs, test dirs); the core tests also cover the cross-module integration tests
 UNITS = [('core', [ROOT / 'src' / 'appium'], [ROOT / 'test' / 'unit', ROOT / 'test' / 'integration'])]
 UNITS += [
@@ -38,7 +40,8 @@ def public_members(source_dirs: list[Path], skip: set[str]):
             parts = path.relative_to(base).parts
             if skip & set(parts) or 'drivers' in parts or 'plugins' in parts:
                 continue
-            for cls in (n for n in ast.walk(ast.parse(path.read_text(encoding='utf-8'))) if isinstance(n, ast.ClassDef)):
+            source = path.read_text(encoding='utf-8')
+            for cls in (n for n in ast.walk(ast.parse(source)) if isinstance(n, ast.ClassDef)):
                 if cls.name.startswith('_') or cls.name.endswith('Option') or cls.name.endswith('Options'):
                     continue
                 for fn in cls.body:
@@ -48,7 +51,9 @@ def public_members(source_dirs: list[Path], skip: set[str]):
                     # pure helpers have no request to assert; the plugin classes only forward to the wrapped driver
                     if decorators & {'staticmethod', 'classmethod'} or fn.name in PLUMBING:
                         continue
-                    yield path.relative_to(ROOT).as_posix(), cls.name, fn.name
+                    body = ast.get_source_segment(source, fn) or ''
+                    pure = not any(marker in body for marker in REQUEST_MARKERS)
+                    yield path.relative_to(ROOT).as_posix(), cls.name, fn.name, pure
 
 
 def contract_attributes() -> set[str]:
@@ -100,11 +105,11 @@ def main() -> None:
             referenced |= attrs
             if asserts:
                 wire |= attrs
-        gaps = [m for m in members if m[2] not in wire]
+        gaps = [m for m in members if m[2] not in wire and not (m[3] and m[2] in referenced)]
         total_gaps += len(gaps)
         print(f'{name}: {len(members) - len(gaps)}/{len(members)} public methods asserted on the wire')
         if not summary:
-            for path, cls, fn in gaps:
+            for path, cls, fn, _ in gaps:
                 print(f'    {cls}.{fn}  ({path})' + ('' if fn in referenced else '  [not referenced]'))
     print(f'gaps: {total_gaps}')
 

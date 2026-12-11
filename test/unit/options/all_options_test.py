@@ -22,6 +22,7 @@ from typing import Any, Union, get_args, get_origin, get_type_hints
 
 import pytest
 
+import appium.drivers.chromium.options as chromium_options_pkg
 import appium.drivers.gecko.options as gecko_options_pkg
 import appium.drivers.mac2.options as mac2_options_pkg
 import appium.drivers.safari.options as safari_options_pkg
@@ -57,7 +58,13 @@ _WIRE_KEY_EXCEPTIONS = {
 }
 
 
+# Chromium vendor caps; the same property name in the Android options is appium-prefixed
+_CHROMIUM_VENDOR_KEYS = {'chrome_options': 'goog:chromeOptions', 'edge_options': 'ms:edgeOptions'}
+
+
 def _expected_wire_key(mixin: type, prop_name: str) -> str:
+    if mixin.__module__.startswith('appium.drivers.chromium.options.') and prop_name in _CHROMIUM_VENDOR_KEYS:
+        return _CHROMIUM_VENDOR_KEYS[prop_name]
     if prop_name in _WIRE_KEY_EXCEPTIONS:
         return _WIRE_KEY_EXCEPTIONS[prop_name]
     first, *rest = prop_name.split('_')
@@ -89,6 +96,7 @@ def _discover_options_classes() -> tuple[list[type[AppiumOptions]], list[tuple[t
         options_pkg,
         mac2_options_pkg,
         gecko_options_pkg,
+        chromium_options_pkg,
         safari_options_pkg,
     ]  # driver option packages are added as drivers move out of appium.options
     walked = [m for pkg in packages for m in pkgutil.walk_packages(pkg.__path__, pkg.__name__ + '.')]

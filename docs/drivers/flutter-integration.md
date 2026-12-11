@@ -13,7 +13,6 @@ Automates Flutter apps by talking to the Flutter engine, on Android and on iOS w
 | Locators | [`FlutterBy`][appium.drivers.flutter_integration.by.FlutterBy], [`AppiumBy`][appium.webdriver.common.appiumby.AppiumBy] |
 | `automationName` | `FlutterIntegration` |
 | Platform | Android and iOS Flutter apps (`platformName` is set by you) |
-| Core | `appium-python-client>=7.0.0b0,<8` |
 
 ## Installation
 

@@ -11,7 +11,6 @@ client of the [Appium storage plugin](https://github.com/appium/appium/tree/mast
 | Import package | `appium.plugins.storage` |
 | Client class | [`StorageClient`][appium.plugins.storage.client.StorageClient] |
 | Item class | [`StorageItem`][appium.plugins.storage.item.StorageItem] (`name`, `path`, `size`) |
-| Core | `appium-python-client>=7.0.0b0,<8` |
 | Needs a session | No |
 
 ## Installation

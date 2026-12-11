@@ -13,7 +13,6 @@ Automates native macOS apps through Apple XCTest and WebDriverAgentMac. It is th
 | Locators | [`Mac2By`][appium.drivers.mac2.by.Mac2By], [`AppiumBy`][appium.webdriver.common.appiumby.AppiumBy] |
 | `automationName` | `Mac2` |
 | Platform | macOS (`platformName` is `Mac`) |
-| Core | `appium-python-client>=7.0.0b0,<8` |
 
 ## Installation
 

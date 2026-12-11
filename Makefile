@@ -88,6 +88,11 @@ docs-build: ## Build the documentation site the way CI does (strict)
 	@cat build/docs-build.log
 	@! grep -q '^griffe: \(src\|drivers\|plugins\)/' build/docs-build.log || { echo 'The docstrings of the client above have warnings (not fatal for Zensical): fix them'; exit 1; }
 
+.PHONY: docs-default
+docs-default: ## Make a docs version the one the site root redirects to (CI only): make docs-default VERSION=latest
+	$(DOCS_GENERATE)
+	$(DOCS_RUN) mike set-default --push --branch docs-site --config-file mkdocs.build.yml $(VERSION)
+
 .PHONY: docs-deploy
 docs-deploy: ## Publish a docs version with mike (CI only): make docs-deploy VERSION=dev [ALIAS=latest]
 	$(DOCS_GENERATE)

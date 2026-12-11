@@ -12,7 +12,6 @@ client of the [Appium execute-driver plugin](https://github.com/appium/appium/tr
 | Plugin class | [`ExecuteDriverPlugin`][appium.plugins.execute_driver.plugin.ExecuteDriverPlugin] wraps a driver |
 | Mixin | [`ExecuteDriverMixin`][appium.plugins.execute_driver.mixin.ExecuteDriverMixin] adds the method to your own driver class |
 | Result class | [`ExecuteDriverResult`][appium.plugins.execute_driver.mixin.ExecuteDriverResult] (`result`, `logs`) |
-| Core | `appium-python-client>=7.0.0b0,<8` |
 
 ## Installation
 

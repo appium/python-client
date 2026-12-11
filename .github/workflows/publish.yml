@@ -32,6 +32,9 @@ env:
 
 jobs:
   release:
+    outputs:
+      docs_version: ${{ steps.docs.outputs.docs_version }}
+      tag: ${{ steps.version.outputs.tag }}
     runs-on: ubuntu-latest
     # Manual runs: Appium TC members and the python-client maintainers, keep in sync with GOVERNANCE.md in appium/appium
     if: >-
@@ -138,9 +141,27 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: script/release.sh publish
 
-      - name: Build documentation for the published release
-        if: steps.version.outputs.released == 'true'
+      # <major>.<minor> of a stable core release: patch releases update the same docs version; prereleases and dry runs publish none
+      - name: Docs version of the release
+        id: docs
+        if: steps.version.outputs.released == 'true' && steps.plan.outputs.noop != 'true'
         env:
-          GH_TOKEN: ${{ secrets.DOCS_DISPATCH_TOKEN }}
-          RELEASE_TAG: ${{ steps.version.outputs.tag }}
-        run: gh workflow run pythonpackage.yml --repo appium/python-client-sphinx --ref master --field "ref=$RELEASE_TAG"
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          case "$VERSION" in
+            ''|*-*) ;;
+            *) echo "docs_version=$(echo "$VERSION" | cut -d. -f1,2)" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+  # Only after the tag is pushed and the distributions are published (skipped if `release` fails);
+  # a failed run can be repeated with "Re-run failed jobs"
+  docs:
+    needs: release
+    if: needs.release.outputs.docs_version != ''
+    uses: ./.github/workflows/docs.yml
+    permissions:
+      contents: write
+    with:
+      version: ${{ needs.release.outputs.docs_version }}
+      alias: latest
+      ref: refs/tags/${{ needs.release.outputs.tag }}

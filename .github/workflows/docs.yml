@@ -27,6 +27,23 @@ on:
       alias:
         description: 'Optional alias for the version (e.g. latest)'
         required: false
+  # Called by publish.yml to publish the docs of a core release
+  workflow_call:
+    inputs:
+      version:
+        description: 'Docs version to publish (e.g. 7.0)'
+        required: true
+        type: string
+      alias:
+        description: 'Optional alias for the version (e.g. latest)'
+        required: false
+        type: string
+        default: ''
+      ref:
+        description: 'Git ref to build the docs from (default: the triggering ref)'
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -41,6 +58,7 @@ jobs:
     steps:
     - uses: actions/checkout@v7
       with:
+        ref: ${{ inputs.ref }}
         fetch-depth: 0
     - uses: ./.github/actions/setup-test-python
     - name: Check the samples and build the docs (strict)
@@ -61,6 +79,7 @@ jobs:
     steps:
     - uses: actions/checkout@v7
       with:
+        ref: ${{ inputs.ref }}
         fetch-depth: 0
     - uses: astral-sh/setup-uv@v10.4.2
     - name: Configure git identity for mike
@@ -72,3 +91,7 @@ jobs:
         VERSION: ${{ inputs.version || (github.ref == 'refs/heads/beta' && 'beta' || 'dev') }}
         ALIAS: ${{ inputs.alias }}
       run: make docs-deploy VERSION="$VERSION" ALIAS="$ALIAS"
+    # The site root redirects to the latest release
+    - name: Make the latest release the default
+      if: inputs.alias == 'latest'
+      run: make docs-default VERSION=latest

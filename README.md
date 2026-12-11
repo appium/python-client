@@ -21,7 +21,8 @@ The Selenium and Python versions each client release supports are in [Compatibil
 
 ## Documentation
 
-The guides live in [`docs/`](docs/index.md) (built with Zensical, `make docs-serve` to preview):
+The documentation is at https://appium.github.io/python-client/. The sources are in [`docs/`](docs/index.md), built with Zensical
+(`make docs-serve` to preview):
 
 - [First session](docs/getting-started/first-session.md)
 - [Connection: direct connect, SSL, custom connection, timeouts](docs/concepts/connection.md)
@@ -29,7 +30,8 @@ The guides live in [`docs/`](docs/index.md) (built with Zensical, `make docs-ser
 - [Extending the client](docs/extending/driver-client.md)
 - [Development](docs/contributing/development.md)
 
-The API reference is at https://appium.github.io/python-client-sphinx/ until the new site replaces it.
+The API reference is part of the site, generated from the docstrings. The 6.x documentation stays at
+https://appium.github.io/python-client-sphinx/.
 
 ## License
 

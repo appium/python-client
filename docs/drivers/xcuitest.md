@@ -13,7 +13,6 @@ Automates native iOS and tvOS apps, WebViews and Safari on simulators and real d
 | Locators | [`XCUITestBy`][appium.drivers.xcuitest.by.XCUITestBy], [`AppiumBy`][appium.webdriver.common.appiumby.AppiumBy] |
 | `automationName` | `XCUITest` |
 | Platform | iOS and tvOS (`platformName` is `iOS`) |
-| Core | `appium-python-client>=7.0.0b0,<8` |
 
 ## Installation
 

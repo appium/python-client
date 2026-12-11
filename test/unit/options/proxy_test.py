@@ -14,7 +14,7 @@
 
 from selenium.webdriver.common.proxy import Proxy, ProxyType
 
-from appium.options.android import UiAutomator2Options
+from appium.drivers.uiautomator2 import UiAutomator2Options
 from appium.options.common import AppiumOptions
 
 

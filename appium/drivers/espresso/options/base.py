@@ -87,6 +87,7 @@ from .context.recreate_chrome_driver_sessions_option import (
 from .context.show_chromedriver_log_option import ShowChromedriverLogOption
 from .context.webview_devtools_port_option import WebviewDevtoolsPortOption
 from .device_name_option import DeviceNameOption
+from .disable_window_animation_option import DisableWindowAnimationOption
 from .enable_performance_logging_option import EnablePerformanceLoggingOption
 from .espresso_build_config_option import EspressoBuildConfigOption
 from .espresso_server_launch_timeout_option import EspressoServerLaunchTimeoutOption
@@ -115,6 +116,8 @@ from .signing.keystore_password_option import KeystorePasswordOption
 from .signing.keystore_path_option import KeystorePathOption
 from .signing.no_sign_option import NoSignOption
 from .signing.use_keystore_option import UseKeystoreOption
+from .skip_device_initialization_option import SkipDeviceInitializationOption
+from .skip_server_installation_option import SkipServerInstallationOption
 from .system_port_option import SystemPortOption
 from .udid_option import UdidOption
 
@@ -204,6 +207,9 @@ class EspressoOptions(
     EspressoServerLaunchTimeoutOption,
     ForceEspressoRebuildOption,
     ShowGradleLogOption,
+    DisableWindowAnimationOption,
+    SkipDeviceInitializationOption,
+    SkipServerInstallationOption,
     IntentOptionsOption,
     ActivityOptionsOption,
     AppLocaleOption,

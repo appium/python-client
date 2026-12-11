@@ -64,3 +64,10 @@
 - `EspressoOptions.remote_adb_host` is deprecated (the driver deprecated `remoteAdbHost`).
 - New `appium.drivers.espresso.EspressoDriver(WebDriver)` with its own copies of the Android and shared device mixins (`appium.drivers.espresso.extensions`: activities, applications, clipboard, common, device_time, display, gsm, hw_actions, keyboard, location, network, performance, power, remote_fs, screen_record, sms, system_bars; plus `nativekey` and `clipboard_content_type`). `Common.open_notifications` is not part of the Espresso copy (the Espresso driver has no `mobile: openNotifications`).
 - The Android option mixins `EspressoOptions` uses are now local copies under `appium.drivers.espresso.options`; the originals stay in `appium.options.android.common` until UiAutomator2 moves.
+
+## UiAutomator2 driver module
+- `appium.options.android.UiAutomator2Options` -> `appium.drivers.uiautomator2.UiAutomator2Options`; the whole `appium.options.android` package (including `appium.options.android.common`) is removed. The Android option mixins live as per-driver copies in `appium.drivers.uiautomator2.options` and `appium.drivers.espresso.options`.
+- `UiAutomator2Options` no longer offers `skip_log_capture` (`skipLogCapture` is an XCUITest capability; the UiAutomator2 driver ignores it). Use `skip_logcat_capture`. `remote_adb_host` is deprecated (the driver deprecated `remoteAdbHost`).
+- `EspressoOptions` gains `disable_window_animation`, `skip_device_initialization` and `skip_server_installation` (the Espresso driver honours them; the client only offered them on UiAutomator2).
+- New `appium.drivers.uiautomator2.UiAutomator2Driver(WebDriver)` with its own copies of the Android and shared device mixins in `appium.drivers.uiautomator2.extensions` (same set as Espresso, plus `Common.open_notifications`, which only UiAutomator2 serves).
+- `appium.webdriver.extensions.android` stays in core until `webdriver.Remote` is reduced to the generic base driver.

@@ -13,5 +13,7 @@
 # limitations under the License.
 
 from .by import UiAutomator2By
+from .driver import UiAutomator2Driver
+from .options import UiAutomator2Options
 
-__all__ = ['UiAutomator2By']
+__all__ = ['UiAutomator2By', 'UiAutomator2Driver', 'UiAutomator2Options']

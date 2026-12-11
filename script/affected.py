@@ -50,8 +50,8 @@ def affected(changed: list[str], everything: bool = False) -> dict:
             touched.add(owner)
         elif _matches(path, CONFIG['unit_only']):
             examples = True
-        elif path.startswith('test/functional/'):
-            touched.add('test/functional')  # an e2e-only scope, no unit tests
+        elif path.startswith('test/service/'):
+            touched.add('test/service')  # an e2e-only scope, no unit tests
         else:
             everything = True
     run_modules = modules if everything else sorted(touched & set(modules))

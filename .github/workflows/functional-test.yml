@@ -137,10 +137,10 @@ jobs:
           appium.log
           junit/
 
-  fake_driver_test:
+  execute_driver_test:
     needs: changes
-    if: contains(fromJSON(needs.changes.outputs.e2e), 'fake_driver_test')
-    name: Plugins on the fake driver (Appium ${{ matrix.appium.version }})
+    if: contains(fromJSON(needs.changes.outputs.e2e), 'execute_driver_test')
+    name: Execute driver plugin (Appium ${{ matrix.appium.version }})
     strategy:
       fail-fast: false
       matrix:
@@ -154,10 +154,9 @@ jobs:
       with:
         version: ${{ matrix.appium.version }}
 
-    - name: Install the fake driver and the plugins
+    - name: Install the fake driver and the plugin
       run: |
         appium driver install --source=npm ${{ matrix.appium.fake }}
-        appium plugin install --source=npm ${{ matrix.appium.images }}
         appium plugin install ${{ matrix.appium.execute_driver }}
 
     - name: Start Appium server
@@ -165,21 +164,61 @@ jobs:
       with:
         port: ${{ env.APPIUM_TEST_SERVER_PORT }}
         host: ${{ env.APPIUM_TEST_SERVER_HOST }}
-        server_args: '--use-plugins=execute-driver,images --allow-insecure=*:execute_driver_script'
+        server_args: '--use-plugins=execute-driver --allow-insecure=*:execute_driver_script'
 
     - uses: ./.github/actions/setup-test-python
 
     - name: Run tests
-      run: >
-        bash .github/scripts/run-functional-tests.sh
-        plugins/execute_driver/tests/functional/execute_driver_test.py
-        plugins/images/tests/functional/images_test.py
+      run: bash .github/scripts/run-functional-tests.sh plugins/execute_driver/tests/functional/execute_driver_test.py
 
     - name: Save test diagnostics
       if: ${{ always() }}
       uses: actions/upload-artifact@master
       with:
-        name: appium-${{ matrix.appium.version }}-fake-driver-diagnostics
+        name: appium-${{ matrix.appium.version }}-execute-driver-diagnostics
+        path: |
+          appium.log
+          junit/
+
+  images_test:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.e2e), 'images_test')
+    name: Images plugin (Appium ${{ matrix.appium.version }})
+    strategy:
+      fail-fast: false
+      matrix:
+        appium: *appium_versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@v7
+
+    - uses: ./.github/actions/install-appium
+      with:
+        version: ${{ matrix.appium.version }}
+
+    - name: Install the fake driver and the plugin
+      run: |
+        appium driver install --source=npm ${{ matrix.appium.fake }}
+        appium plugin install --source=npm ${{ matrix.appium.images }}
+
+    - name: Start Appium server
+      uses: ./.github/actions/setup-appium-server
+      with:
+        port: ${{ env.APPIUM_TEST_SERVER_PORT }}
+        host: ${{ env.APPIUM_TEST_SERVER_HOST }}
+        server_args: '--use-plugins=images'
+
+    - uses: ./.github/actions/setup-test-python
+
+    - name: Run tests
+      run: bash .github/scripts/run-functional-tests.sh plugins/images/tests/functional/images_test.py
+
+    - name: Save test diagnostics
+      if: ${{ always() }}
+      uses: actions/upload-artifact@master
+      with:
+        name: appium-${{ matrix.appium.version }}-images-diagnostics
         path: |
           appium.log
           junit/
@@ -428,7 +467,7 @@ jobs:
     - uses: ./.github/actions/setup-test-python
 
     - name: Run tests
-      run: bash .github/scripts/run-functional-tests.sh test/functional/appium_service_test.py
+      run: bash .github/scripts/run-functional-tests.sh test/service/appium_service_test.py
 
     - name: Save test diagnostics
       if: ${{ always() }}
@@ -567,10 +606,10 @@ jobs:
           coverage.xml
           htmlcov/
 
-  flutter_e2e_test:
+  flutter_integration_e2e_test:
     needs: changes
-    if: contains(fromJSON(needs.changes.outputs.e2e), 'flutter_e2e_test')
-    name: flutter_e2e_test (${{ matrix.platform }}, ${{ matrix.e2e-tests }})
+    if: contains(fromJSON(needs.changes.outputs.e2e), 'flutter_integration_e2e_test')
+    name: Flutter Integration (${{ matrix.e2e-tests }})
     timeout-minutes: 60
     # These flutter integration driver tests are maintained by: MummanaSubramanya
     strategy:

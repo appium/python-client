@@ -10,7 +10,7 @@ FILES = sorted(
     {
         *ROOT.glob('drivers/*/tests/functional/*_test.py'),
         *ROOT.glob('plugins/*/tests/functional/*_test.py'),
-        *ROOT.glob('test/functional/*_test.py'),
+        *ROOT.glob('test/service/*_test.py'),
     }
 )
 KIND = {'green_path', 'client_owned'}

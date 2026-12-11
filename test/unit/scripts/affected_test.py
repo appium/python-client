@@ -73,7 +73,7 @@ def test_the_sample_client_only_runs_its_own_tests():
 
 
 def test_the_core_functional_test_only_runs_the_appium_service_e2e_job():
-    result = affected(['test/functional/appium_service_test.py'])
+    result = affected(['test/service/appium_service_test.py'])
 
     assert result['unit'] is False
     assert result['e2e'] == ['appium_service_test']
@@ -86,6 +86,6 @@ def test_a_forced_full_run_runs_everything():
 def test_the_e2e_scopes_name_real_modules_and_real_workflow_jobs():
     workflow = (ROOT / '.github' / 'workflows' / 'functional-test.yml').read_text()
     for scope, jobs in CONFIG['e2e'].items():
-        assert scope in module_dirs() or scope == 'test/functional'
+        assert scope in module_dirs() or scope == 'test/service'
         for job in jobs:
             assert f'\n  {job}:\n' in workflow, f'{job} is not a job of functional-test.yml'

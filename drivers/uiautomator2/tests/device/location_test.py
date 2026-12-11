@@ -16,6 +16,7 @@ import httpretty
 
 from appium.webdriver.webdriver import WebDriver
 from appium_testkit.mock_server import appium_command, get_httpretty_request_body
+from appium_testkit.wire import assert_last_wire
 from drivers.uiautomator2.tests.helper import android_w3c_driver
 
 FLT_EPSILON = 1e-9
@@ -90,6 +91,7 @@ class TestWebDriverLocation:
             body='{"value": {"latitude": 11.1, "longitude": 22.2, "altitude": 33.3}}',
         )
         val = driver.location
+        assert_last_wire('GET', '/session/$sessionId/location')
         assert abs(val['latitude'] - 11.1) <= FLT_EPSILON
         assert abs(val['longitude'] - 22.2) <= FLT_EPSILON
         assert abs(val['altitude'] - 33.3) <= FLT_EPSILON

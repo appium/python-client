@@ -30,3 +30,7 @@ venv*
 
 .coverage
 /docs/generated/
+
+# release job output
+release-dist/
+release-units.txt

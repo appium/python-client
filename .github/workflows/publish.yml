@@ -9,6 +9,14 @@ permissions:
   contents: write
   id-token: write
 
+# Every release commit touches uv.lock: one release at a time, never cancelled half way
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  RELEASE_DIST: ${{ github.workspace }}/release-dist
+
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -26,43 +34,68 @@ jobs:
       - name: Install uv
         run: make install-uv
 
+      - name: Install the workspace
+        run: uv sync --locked
+
       # beta: dry-run only until the PyPI projects and publishers are set up (owner-handled)
-      - name: Semantic Release Version (dry run)
+      - name: Semantic Release Version of the core (dry run)
         if: github.ref_name != 'master'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: uv run semantic-release --noop version
+        run: uv run --no-sync semantic-release --noop version
 
-      - name: Semantic Release Version
+      - name: Semantic Release Version of the core
         id: version
         if: github.ref_name == 'master'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: uv run semantic-release version
+        run: uv run --no-sync semantic-release version
 
-      - name: Check if dist directory exists
+      # The modules pin the core by range, so the core never waits for them and a module release never forces another one.
+      - name: Semantic Release Version of the modules (dry run)
+        if: github.ref_name != 'master'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: script/release.sh version --noop
+
+      - name: Semantic Release Version of the modules
+        if: github.ref_name == 'master'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: script/release.sh version
+
+      - name: Collect the built distributions
         id: check_dist
         run: |
-          if [ -d "dist" ]; then
-            echo "exists=true" >> $GITHUB_OUTPUT
+          mkdir -p "$RELEASE_DIST"
+          if [ -d dist ]; then cp dist/* "$RELEASE_DIST"/; fi
+          if [ -n "$(ls -A "$RELEASE_DIST")" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            ls -l "$RELEASE_DIST"
           else
-            echo "exists=false" >> $GITHUB_OUTPUT
+            echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Publish to PyPI
         if: steps.check_dist.outputs.exists == 'true'
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
-          packages-dir: dist/
+          packages-dir: release-dist/
 
-      - name: Publish GitHub Release
+      - name: Publish GitHub Release of the core
+        if: steps.version.outputs.released == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: uv run --no-sync semantic-release publish
+
+      - name: Publish GitHub Releases of the modules
         if: steps.check_dist.outputs.exists == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: uv run semantic-release publish
+        run: script/release.sh publish
 
       - name: Build documentation for the published release
-        if: steps.version.outputs.released == 'true' && steps.check_dist.outputs.exists == 'true'
+        if: steps.version.outputs.released == 'true'
         env:
           GH_TOKEN: ${{ secrets.DOCS_DISPATCH_TOKEN }}
           RELEASE_TAG: ${{ steps.version.outputs.tag }}

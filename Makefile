@@ -69,6 +69,14 @@ DOCS_RUN = uv run --no-project --with-requirements docs/requirements.txt
 docs-serve: ## Preview the documentation site
 	$(DOCS_RUN) zensical serve -f mkdocs.yml
 
+.PHONY: docs-check
+docs-check: ## Check the docs samples and build the site (CI runs this on every docs change)
+	uv run ruff check docs-snippets
+	uv run ruff format --check docs-snippets
+	uv run mypy docs-snippets
+	uv run python script/docs_check.py
+	$(MAKE) docs-build
+
 .PHONY: docs-build
 docs-build: ## Build the documentation site the way CI does (strict)
 	$(DOCS_RUN) zensical build --clean --strict -f mkdocs.yml

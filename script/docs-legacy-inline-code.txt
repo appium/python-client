@@ -1,0 +1,2 @@
+# Docs pages that still have a Python block longer than 3 lines inline. The list may only shrink: move the block to docs-snippets/.
+docs/migration/older.md

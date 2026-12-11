@@ -5,6 +5,9 @@ on:
     branches: [ master, beta ]
     paths: &docs_paths
     - 'docs/**'
+    - 'docs-snippets/**'
+    - 'script/docs_check.py'
+    - 'script/docs-legacy-inline-code.txt'
     - 'mkdocs.yml'
     - '.github/workflows/docs.yml'
   # Publishes the `dev` version of the docs from master and the `beta` version from the beta branch
@@ -35,9 +38,9 @@ jobs:
     - uses: actions/checkout@v7
       with:
         fetch-depth: 0
-    - uses: astral-sh/setup-uv@v10.4.2
-    - name: Build the docs (strict)
-      run: make docs-build
+    - uses: ./.github/actions/setup-test-python
+    - name: Check the samples and build the docs (strict)
+      run: make docs-check
 
   deploy:
     # Never from pull requests or other branches

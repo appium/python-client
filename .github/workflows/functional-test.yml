@@ -59,7 +59,7 @@ jobs:
         trap 'kill "$!"' EXIT
         curl --fail --silent --show-error --retry 30 --retry-connrefused --retry-delay 1 \
           "http://$APPIUM_TEST_SERVER_HOST:$APPIUM_TEST_SERVER_PORT/status"
-        uv run pytest -v test/functional/windows/wincore_test.py --junitxml=junit/test-results.xml
+        uv run pytest -v drivers/wincore/tests/functional/wincore_test.py --junitxml=junit/test-results.xml
 
     - name: Save test diagnostics
       if: always()

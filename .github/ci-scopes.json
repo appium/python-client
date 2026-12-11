@@ -23,6 +23,7 @@
     "drivers/wincore": ["wincore_test"],
     "drivers/xcuitest": ["ios_test"],
     "drivers/uiautomator2": ["android_test"],
+    "drivers/gecko": ["gecko_test"],
     "drivers/flutter_integration": ["flutter_e2e_test"],
     "plugins/execute_driver": ["fake_driver_test"],
     "plugins/images": ["fake_driver_test"],

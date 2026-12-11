@@ -48,16 +48,6 @@ jobs:
       fail-fast: false
       matrix:
         appium: &appium_versions
-          - &appium3
-            version: 3
-            wincore: appium-wincore-driver@3
-            xcuitest: xcuitest@12
-            uiautomator2: uiautomator2@8
-            espresso: espresso@9
-            execute_driver: execute-driver@7
-            storage: '@appium/storage-plugin@2'
-            images: '@appium/images-plugin@4'
-            fake: '@appium/fake-driver@6'
           - version: 4
             wincore: appium-wincore-driver
             xcuitest: xcuitest
@@ -67,6 +57,7 @@ jobs:
             storage: '@appium/storage-plugin'
             images: '@appium/images-plugin'
             fake: '@appium/fake-driver'
+            gecko: appium-geckodriver
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
@@ -186,6 +177,48 @@ jobs:
       uses: actions/upload-artifact@master
       with:
         name: appium-${{ matrix.appium.version }}-fake-driver-diagnostics
+        path: |
+          appium.log
+          junit/
+
+  gecko_test:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.e2e), 'gecko_test')
+    name: Gecko (Appium ${{ matrix.appium.version }})
+    strategy:
+      fail-fast: false
+      matrix:
+        appium: *appium_versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@v7
+
+    - uses: ./.github/actions/install-appium
+      with:
+        version: ${{ matrix.appium.version }}
+
+    - name: Install the Gecko driver
+      run: |
+        appium driver install --source=npm ${{ matrix.appium.gecko }}
+        echo "$GECKOWEBDRIVER" >> "$GITHUB_PATH"
+
+    - name: Start Appium server
+      uses: ./.github/actions/setup-appium-server
+      with:
+        port: ${{ env.APPIUM_TEST_SERVER_PORT }}
+        host: ${{ env.APPIUM_TEST_SERVER_HOST }}
+
+    - uses: ./.github/actions/setup-test-python
+
+    - name: Run tests
+      run: bash .github/scripts/run-functional-tests.sh drivers/gecko/tests/functional/gecko_test.py
+
+    - name: Save test diagnostics
+      if: ${{ always() }}
+      uses: actions/upload-artifact@master
+      with:
+        name: appium-${{ matrix.appium.version }}-gecko-diagnostics
         path: |
           appium.log
           junit/
@@ -364,7 +397,6 @@ jobs:
     needs: changes
     if: contains(fromJSON(needs.changes.outputs.e2e), 'flutter_e2e_test')
     name: flutter_e2e_test (${{ matrix.platform }}, ${{ matrix.e2e-tests }})
-    # appium-flutter-integration-driver@2 requires Appium 3.
     timeout-minutes: 60
     # These flutter integration driver tests are maintained by: MummanaSubramanya
     strategy:
@@ -373,7 +405,11 @@ jobs:
         include:
           - platform: macos-15
             e2e-tests: flutter-ios
-            appium: *appium3
+            # appium-flutter-integration-driver@2 requires Appium 3, the only job that still runs on it
+            appium: &appium3
+              version: 3
+              xcuitest: xcuitest@12
+              uiautomator2: uiautomator2@8
           - platform: ubuntu-latest
             e2e-tests: flutter-android
             appium: *appium3

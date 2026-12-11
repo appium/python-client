@@ -147,3 +147,18 @@ jobs:
       env:
         PYTEST_ARGS: ${{ needs.changes.outputs.pytest_args }}
       run: make unittest ARGS="$PYTEST_ARGS"
+
+  # The required check: the jobs above are skipped when a change cannot affect them, which would block the merge,
+  # so this one always reports and fails when any of them failed or was cancelled.
+  unit-gate:
+    needs: [changes, package-check, core-tests, module-tests, lint, test-ubuntu]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+    - name: Check the jobs
+      env:
+        RESULTS: ${{ join(needs.*.result, ' ') }}
+      run: |
+        echo "$RESULTS"
+        case "$RESULTS" in *failure*|*cancelled*) exit 1 ;; esac

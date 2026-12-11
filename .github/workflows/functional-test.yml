@@ -625,3 +625,18 @@ jobs:
           junit/
           coverage.xml
           htmlcov/
+
+  # The required check: the e2e jobs are skipped when a change cannot affect them, which would block the merge,
+  # so this one always reports and fails when any e2e job failed or was cancelled.
+  functional-gate:
+    needs: [changes, wincore_test, storage_test, fake_driver_test, gecko_test, chromium_test, safari_test, mac2_test, ios_test, android_test, flutter_e2e_test]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+    - name: Check the e2e jobs
+      env:
+        RESULTS: ${{ join(needs.*.result, ' ') }}
+      run: |
+        echo "$RESULTS"
+        case "$RESULTS" in *failure*|*cancelled*) exit 1 ;; esac

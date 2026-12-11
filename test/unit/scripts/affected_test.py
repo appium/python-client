@@ -1,4 +1,5 @@
 import pytest
+import yaml
 
 from script.affected import CONFIG, ROOT, affected, module_dirs
 
@@ -89,3 +90,10 @@ def test_the_e2e_scopes_name_real_modules_and_real_workflow_jobs():
         assert scope in module_dirs() or scope == 'test/functional'
         for job in jobs:
             assert f'\n  {job}:\n' in workflow, f'{job} is not a job of functional-test.yml'
+
+
+@pytest.mark.parametrize(('workflow', 'gate'), [('functional-test.yml', 'functional-gate'), ('unit-test.yml', 'unit-gate')])
+def test_the_gate_waits_for_every_other_job(workflow, gate):
+    jobs = yaml.safe_load((ROOT / '.github' / 'workflows' / workflow).read_text())['jobs']
+
+    assert set(jobs[gate]['needs']) == set(jobs) - {gate}

@@ -24,6 +24,7 @@
     "drivers/xcuitest": ["ios_test"],
     "drivers/uiautomator2": ["android_test"],
     "drivers/flutter_integration": ["flutter_e2e_test"],
+    "plugins/storage": ["storage_test"],
     "test/functional": ["android_test"]
   }
 }

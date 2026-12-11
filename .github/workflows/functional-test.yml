@@ -55,12 +55,14 @@ jobs:
             uiautomator2: uiautomator2@8
             espresso: espresso@9
             execute_driver: execute-driver@7
+            storage: '@appium/storage-plugin@2'
           - version: 4
             wincore: appium-wincore-driver@4
             xcuitest: xcuitest@13
             uiautomator2: uiautomator2@10
             espresso: espresso@11
             execute_driver: execute-driver@9
+            storage: '@appium/storage-plugin@3'
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
@@ -92,6 +94,47 @@ jobs:
       uses: actions/upload-artifact@master
       with:
         name: appium-${{ matrix.appium.version }}-wincore-diagnostics
+        path: |
+          appium.log
+          junit/
+
+  storage_test:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.e2e), 'storage_test')
+    name: Storage plugin (Appium ${{ matrix.appium.version }})
+    strategy:
+      fail-fast: false
+      matrix:
+        appium: *appium_versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@v7
+
+    - uses: ./.github/actions/install-appium
+      with:
+        version: ${{ matrix.appium.version }}
+
+    - name: Install the storage plugin
+      run: appium plugin install --source=npm ${{ matrix.appium.storage }}
+
+    - name: Start Appium server
+      uses: ./.github/actions/setup-appium-server
+      with:
+        port: ${{ env.APPIUM_TEST_SERVER_PORT }}
+        host: ${{ env.APPIUM_TEST_SERVER_HOST }}
+        server_args: '--use-plugins=storage'
+
+    - uses: ./.github/actions/setup-test-python
+
+    - name: Run tests
+      run: bash .github/scripts/run-functional-tests.sh plugins/storage/tests/functional/storage_test.py
+
+    - name: Save test diagnostics
+      if: ${{ always() }}
+      uses: actions/upload-artifact@master
+      with:
+        name: appium-${{ matrix.appium.version }}-storage-diagnostics
         path: |
           appium.log
           junit/

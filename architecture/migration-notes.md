@@ -27,3 +27,9 @@
   - `AppiumBy.IMAGE` -> `appium.plugins.images.ImagesBy`
 - `AppiumBy.CUSTOM` is removed (never supported by an Appium server component); use `AppiumBy.of('-custom')` if you need the string.
 - `ByType` is now `str` (was a closed `Literal`); `AppiumBy.of(strategy)` names a strategy that has no constant.
+
+## Mac2 driver module (first driver moved)
+- `appium.options.mac.Mac2Options` -> `appium.drivers.mac2.Mac2Options` (also `appium.drivers.mac2.options`); the `appium.options.mac` package is removed.
+- New `appium.drivers.mac2.Mac2Driver(WebDriver)`: use it instead of `webdriver.Remote` for Mac2 sessions (the generic `Remote` loses the device mixins in a later PR).
+- The Mac2-only option mixins now live in `appium.drivers.mac2.options` (`SystemHostOption` moved; `BundleIdOption`, `PrerunOption`, `PostrunOption`, `SystemPortOption` are
+  copies, the originals stay in `appium.options.common` until the other drivers move). `ScreenRecord` is a copy in `appium.drivers.mac2.extensions`.

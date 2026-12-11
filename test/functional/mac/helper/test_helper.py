@@ -13,7 +13,7 @@
 # limitations under the License.
 
 from appium import webdriver
-from appium.options.mac import Mac2Options
+from appium.drivers.mac2 import Mac2Options
 from appium.webdriver.client_config import AppiumClientConfig
 from test.helpers.constants import SERVER_URL_BASE
 

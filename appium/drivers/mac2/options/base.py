@@ -18,19 +18,19 @@
 
 from appium.options.common.automation_name_option import AUTOMATION_NAME
 from appium.options.common.base import PLATFORM_NAME, AppiumOptions
-from appium.options.common.bundle_id_option import BundleIdOption
-from appium.options.common.postrun_option import PostrunOption
-from appium.options.common.prerun_option import PrerunOption
-from appium.options.common.system_host_option import SystemHostOption
-from appium.options.common.system_port_option import SystemPortOption
 
 from .app_path_option import AppPathOption
 from .arguments_option import ArgumentsOption
 from .bootstrap_root_option import BootstrapRootOption
+from .bundle_id_option import BundleIdOption
 from .environment_option import EnvironmentOption
+from .postrun_option import PostrunOption
+from .prerun_option import PrerunOption
 from .server_startup_timeout_option import ServerStartupTimeoutOption
 from .show_server_logs_option import ShowServerLogsOption
 from .skip_app_kill_option import SkipAppKillOption
+from .system_host_option import SystemHostOption
+from .system_port_option import SystemPortOption
 from .web_driver_agent_mac_url_option import WebDriverAgentMacUrlOption
 
 

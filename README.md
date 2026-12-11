@@ -295,7 +295,7 @@ any | `appium.options.common.base.AppiumOptions`
 `espresso` | `appium.options.android.EspressoOptions`
 `xcuitest` | `appium.options.ios.XCUITestOptions`
 `safari` | `appium.options.ios.SafariOptions`
-`mac2` | `appium.options.mac.Mac2Options`
+`mac2` | `appium.drivers.mac2.Mac2Options`
 `windows` | `appium.options.WindowsOptions`
 `wincore` | `appium.options.windows.WincoreOptions`
 `gecko` | `appium.options.GeckoOptions`

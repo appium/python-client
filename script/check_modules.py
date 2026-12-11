@@ -1,5 +1,7 @@
 """Fail when a drivers/* or plugins/* module drifts from script/module-template.
 
+`--list` prints the module directories as JSON (CI matrix).
+
 The template placeholders are {slug} (e.g. mac2-driver), {description}, {version} and {dependencies}.
 """
 
@@ -68,20 +70,23 @@ def check_root(members: list[Path]) -> list[str]:
     root = tomllib.loads((ROOT / 'pyproject.toml').read_text())
     errors = []
     mypy_path = {p.removeprefix('$MYPY_CONFIG_FILE_DIR/') for p in root['tool']['mypy']['mypy_path']}
-    dev = set(root['dependency-groups']['dev'])
+    modules = set(root['dependency-groups']['modules'])
     sources = root['tool']['uv']['sources']
     for m in members:
         rel = m.relative_to(ROOT).as_posix()
         name = f'appium-python-client-{slug_of(m)}'
         if f'{rel}/src' not in mypy_path:
             errors.append(f'pyproject.toml: [tool.mypy] mypy_path lacks {rel}/src')
-        if name not in dev or sources.get(name) != {'workspace': True}:
-            errors.append(f'pyproject.toml: dev group and [tool.uv.sources] must list {name}')
+        if name not in modules or sources.get(name) != {'workspace': True}:
+            errors.append(f'pyproject.toml: modules group and [tool.uv.sources] must list {name}')
     return errors
 
 
 def main() -> int:
     members = modules()
+    if '--list' in sys.argv:
+        print(json.dumps([m.relative_to(ROOT).as_posix() for m in members]))
+        return 0
     errors = [e for m in members for e in check(m)] + check_root(members)
     print('\n'.join(errors) or f'{len(members)} modules match the template')
     return 1 if errors else 0

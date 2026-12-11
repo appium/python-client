@@ -16,12 +16,12 @@ import json
 
 import httpretty
 
-from test.unit.helper.test_helper import appium_command, get_httpretty_request_body, ios_w3c_driver
+from test.unit.helper.test_helper import appium_command, generic_w3c_driver, get_httpretty_request_body
 
 
 @httpretty.activate
 def test_get_log_types():
-    driver = ios_w3c_driver()
+    driver = generic_w3c_driver()
     httpretty.register_uri(
         httpretty.GET,
         appium_command('/session/1234567890/se/log/types'),
@@ -33,7 +33,7 @@ def test_get_log_types():
 
 @httpretty.activate
 def test_get_log():
-    driver = ios_w3c_driver()
+    driver = generic_w3c_driver()
     httpretty.register_uri(
         httpretty.POST,
         appium_command('/session/1234567890/se/log'),

@@ -14,34 +14,32 @@
 
 import httpretty
 
-from appium.drivers.uiautomator2.extensions.power import Power
-from appium.webdriver.webdriver import WebDriver
-from test.unit.helper.test_helper import android_w3c_driver, appium_command, get_httpretty_request_body
+from drivers.uiautomator2.tests.helper import android_w3c_driver
+from test.unit.helper.test_helper import appium_command, get_httpretty_request_body
 
 
-class TestWebDriverPower:
+class TestWebDriverPerformance:
     @httpretty.activate
-    def test_set_power_capacity(self):
+    def test_get_performance_data(self):
         driver = android_w3c_driver()
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/execute/sync'),
+            body='{"value": [["user", "kernel"], ["2.5", "1.3"]]}',
         )
-        assert isinstance(driver.set_power_capacity(50), WebDriver)
+        assert driver.get_performance_data('my.app.package', 'cpuinfo', 5) == [['user', 'kernel'], ['2.5', '1.3']]
 
         d = get_httpretty_request_body(httpretty.last_request())
-        assert d['script'] == 'mobile: powerCapacity'
-        assert d['args'][0]['percent'] == 50
+        assert d['script'] == 'mobile: getPerformanceData'
+        assert d['args'][0]['packageName'] == 'my.app.package'
+        assert d['args'][0]['dataType'] == 'cpuinfo'
 
     @httpretty.activate
-    def test_set_power_ac(self):
+    def test_get_performance_data_types(self):
         driver = android_w3c_driver()
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/execute/sync'),
+            body='{"value": ["cpuinfo", "memoryinfo", "batteryinfo", "networkinfo"]}',
         )
-        assert isinstance(driver.set_power_ac(Power.AC_ON), WebDriver)
-
-        d = get_httpretty_request_body(httpretty.last_request())
-        assert d['script'] == 'mobile: powerAc'
-        assert d['args'][0]['state'] == Power.AC_ON
+        assert driver.get_performance_data_types() == ['cpuinfo', 'memoryinfo', 'batteryinfo', 'networkinfo']

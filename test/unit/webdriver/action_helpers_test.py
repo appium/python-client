@@ -17,13 +17,13 @@ import warnings
 import httpretty
 
 from appium.webdriver.webelement import WebElement
-from test.unit.helper.test_helper import android_w3c_driver, appium_command, get_httpretty_request_body
+from test.unit.helper.test_helper import appium_command, generic_w3c_driver, get_httpretty_request_body
 
 
 class TestWebDriverActionHelpers:
     @httpretty.activate
     def test_scroll_default_and_custom_duration(self):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/actions'),
@@ -58,7 +58,7 @@ class TestWebDriverActionHelpers:
 
     @httpretty.activate
     def test_drag_and_drop_without_and_with_pause(self):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/actions'),
@@ -91,7 +91,7 @@ class TestWebDriverActionHelpers:
 
     @httpretty.activate
     def test_tap_single_finger_default_and_custom_duration(self):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/actions'),
@@ -120,7 +120,7 @@ class TestWebDriverActionHelpers:
 
     @httpretty.activate
     def test_tap_multi_finger_default_and_custom_duration(self):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/actions'),
@@ -149,7 +149,7 @@ class TestWebDriverActionHelpers:
 
     @httpretty.activate
     def test_swipe_zero_and_positive_duration(self):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/actions'),
@@ -180,7 +180,7 @@ class TestWebDriverActionHelpers:
 
     @httpretty.activate
     def test_flick(self):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/actions'),

@@ -12,27 +12,20 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+
 import httpretty
 
 from appium.webdriver.webdriver import WebDriver
-from test.unit.helper.test_helper import android_w3c_driver, appium_command, get_httpretty_request_body
+from drivers.uiautomator2.tests.helper import android_w3c_driver
+from test.unit.helper.test_helper import appium_command
 
 
-class TestWebDriverCommon:
+class TestWebDriverShake:
     @httpretty.activate
-    def test_open_notifications(self):
-        driver = android_w3c_driver()
-        httpretty.register_uri(httpretty.POST, appium_command('/session/1234567890/execute/sync'))
-        assert isinstance(driver.open_notifications(), WebDriver)
-        assert get_httpretty_request_body(httpretty.last_request()) == {'args': [], 'script': 'mobile: openNotifications'}
-
-    @httpretty.activate
-    def test_current_package(self):
+    def test_shake(self):
         driver = android_w3c_driver()
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/execute/sync'),
-            body='{"value": ".ExamplePackage"}',
         )
-        assert driver.current_package == '.ExamplePackage'
-        assert get_httpretty_request_body(httpretty.last_request()) == {'args': [], 'script': 'mobile: getCurrentPackage'}
+        assert isinstance(driver.shake(), WebDriver)

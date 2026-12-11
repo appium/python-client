@@ -14,22 +14,27 @@
 
 import httpretty
 
-from appium.webdriver.webdriver import WebDriver
-from test.unit.helper.test_helper import android_w3c_driver, appium_command, get_httpretty_request_body
+from drivers.uiautomator2.tests.helper import android_w3c_driver
+from test.unit.helper.test_helper import appium_command
 
 
-class TestWebDriverFingerprint:
+class TestWebDriverActivities:
     @httpretty.activate
-    def test_finger_print(self):
+    def test_current_activity(self):
         driver = android_w3c_driver()
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/execute/sync'),
-            # body is None
+            body='{"value": ".ExampleActivity"}',
         )
+        assert driver.current_activity == '.ExampleActivity'
 
-        assert isinstance(driver.finger_print(1), WebDriver)
-
-        d = get_httpretty_request_body(httpretty.last_request())
-        assert d['script'] == 'mobile: fingerprint'
-        assert d['args'][0]['fingerprintId'] == 1
+    @httpretty.activate
+    def test_wait_activity(self):
+        driver = android_w3c_driver()
+        httpretty.register_uri(
+            httpretty.POST,
+            appium_command('/session/1234567890/execute/sync'),
+            body='{"value": ".ExampleActivity"}',
+        )
+        assert driver.wait_activity('.ExampleActivity', 1) is True

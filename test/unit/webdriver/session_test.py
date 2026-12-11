@@ -17,13 +17,13 @@ import logging
 
 import httpretty
 
-from test.unit.helper.test_helper import android_w3c_driver, appium_command
+from test.unit.helper.test_helper import appium_command, generic_w3c_driver
 
 
 class TestWebDriverSession:
     @httpretty.activate
     def test_events_returns_session_events(self):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         expected_events = {
             'commands': [{'cmd': 'createSession', 'startTime': 1700000000000, 'endTime': 1700000000500}],
             'newSessionRequested': [1700000000000],
@@ -39,7 +39,7 @@ class TestWebDriverSession:
 
     @httpretty.activate
     def test_events_returns_empty_dict_when_key_missing(self, caplog):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         httpretty.register_uri(
             httpretty.GET,
             appium_command('/session/1234567890'),
@@ -54,7 +54,7 @@ class TestWebDriverSession:
 
     @httpretty.activate
     def test_events_returns_empty_dict_on_server_error(self, caplog):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         httpretty.register_uri(
             httpretty.GET,
             appium_command('/session/1234567890'),

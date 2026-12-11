@@ -22,18 +22,17 @@ from selenium.common.exceptions import InvalidArgumentException, WebDriverExcept
 from selenium.webdriver.common.by import By
 
 from appium import webdriver
-from appium.drivers.uiautomator2 import UiAutomator2Options
+from appium.options.common import AppiumOptions
 from appium.webdriver.appium_command import AppiumCommand
 from appium.webdriver.appium_connection import AppiumConnection
 from appium.webdriver.client_config import AppiumClientConfig
 from appium.webdriver.webdriver import ExtensionBase, WebDriver, _get_remote_connection_and_client_config
 from test.helpers.constants import SERVER_URL_BASE
 from test.unit.helper.test_helper import (
-    android_w3c_driver,
     appium_command,
+    generic_w3c_driver,
+    generic_w3c_driver_with_extensions,
     get_httpretty_request_body,
-    ios_w3c_driver,
-    ios_w3c_driver_with_extensions,
 )
 
 
@@ -59,7 +58,7 @@ class TestWebDriverWebDriver:
             'deviceName': 'Android Emulator',
             'app': 'path/to/app',
         }
-        driver = webdriver.Remote(SERVER_URL_BASE, options=UiAutomator2Options().load_capabilities(desired_caps))
+        driver = webdriver.Remote(SERVER_URL_BASE, options=AppiumOptions().load_capabilities(desired_caps))
 
         # This tests counts the same request twice on Azure only for now (around 20th May, 2021). Local running works.
         # Should investigate the cause.
@@ -73,10 +72,8 @@ class TestWebDriverWebDriver:
         request_json = json.loads(httpretty.HTTPretty.latest_requests[0].body.decode('utf-8'))
         assert request_json.get('capabilities') is not None
         assert request_json['capabilities']['alwaysMatch'] == {
-            'platformName': 'Android',
             'appium:deviceName': 'Android Emulator',
             'appium:app': 'path/to/app',
-            'appium:automationName': 'UIAutomator2',
         }
         assert request_json.get('desiredCapabilities') is None
 
@@ -126,7 +123,7 @@ class TestWebDriverWebDriver:
             body='{ "value": "title on another session id"}',
         )
 
-        options = UiAutomator2Options().set_capability('deviceName', 'Android Emulator').set_capability('app', 'path/to/app')
+        options = AppiumOptions().set_capability('deviceName', 'Android Emulator').set_capability('app', 'path/to/app')
         driver = webdriver.Remote(SERVER_URL_BASE, options=options)
 
         # current session
@@ -171,7 +168,7 @@ class TestWebDriverWebDriver:
         client_config = AppiumClientConfig(remote_server_addr=SERVER_URL_BASE, direct_connection=True)
         driver = webdriver.Remote(
             SERVER_URL_BASE,
-            options=UiAutomator2Options().load_capabilities(desired_caps),
+            options=AppiumOptions().load_capabilities(desired_caps),
             client_config=client_config,
         )
 
@@ -202,7 +199,7 @@ class TestWebDriverWebDriver:
             client_config = AppiumClientConfig(remote_server_addr=SERVER_URL_BASE, direct_connection=True)
             driver = webdriver.Remote(
                 SERVER_URL_BASE,
-                options=UiAutomator2Options().load_capabilities({'platformName': 'Android'}),
+                options=AppiumOptions().load_capabilities({'platformName': 'Android'}),
                 client_config=client_config,
             )
 
@@ -247,7 +244,7 @@ class TestWebDriverWebDriver:
         )
         driver = webdriver.Remote(
             SERVER_URL_BASE,
-            options=UiAutomator2Options().load_capabilities(desired_caps),
+            options=AppiumOptions().load_capabilities(desired_caps),
             client_config=client_config,
         )
 
@@ -297,7 +294,7 @@ class TestWebDriverWebDriver:
         }
         client_config = AppiumClientConfig(remote_server_addr=SERVER_URL_BASE, direct_connection=True)
         driver = webdriver.Remote(
-            SERVER_URL_BASE, options=UiAutomator2Options().load_capabilities(desired_caps), client_config=client_config
+            SERVER_URL_BASE, options=AppiumOptions().load_capabilities(desired_caps), client_config=client_config
         )
 
         assert driver.command_executor._client_config.remote_server_addr == SERVER_URL_BASE
@@ -338,7 +335,7 @@ class TestWebDriverWebDriver:
         client_config = AppiumClientConfig(remote_server_addr=SERVER_URL_BASE, direct_connection=True)
         driver = webdriver.Remote(
             SERVER_URL_BASE,
-            options=UiAutomator2Options().load_capabilities(desired_caps),
+            options=AppiumOptions().load_capabilities(desired_caps),
             client_config=client_config,
         )
 
@@ -378,7 +375,7 @@ class TestWebDriverWebDriver:
         client_config = AppiumClientConfig(remote_server_addr=SERVER_URL_BASE, direct_connection=True)
         driver = webdriver.Remote(
             SERVER_URL_BASE,
-            options=UiAutomator2Options().load_capabilities(desired_caps),
+            options=AppiumOptions().load_capabilities(desired_caps),
             client_config=client_config,
         )
 
@@ -412,7 +409,7 @@ class TestWebDriverWebDriver:
         client_config = AppiumClientConfig(remote_server_addr=SERVER_URL_BASE, direct_connection=True)
         driver = webdriver.Remote(
             SERVER_URL_BASE,
-            options=UiAutomator2Options().load_capabilities(desired_caps),
+            options=AppiumOptions().load_capabilities(desired_caps),
             client_config=client_config,
         )
 
@@ -443,7 +440,7 @@ class TestWebDriverWebDriver:
             body=json.dumps({'value': ['NATIVE_APP']}),
         )
         driver = webdriver.Remote(
-            options=UiAutomator2Options(),
+            options=AppiumOptions(),
             client_config=AppiumClientConfig(remote_server_addr=SERVER_URL_BASE, direct_connection=True),
         )
         assert driver.command_executor.client_config.remote_server_addr == endpoint
@@ -524,7 +521,7 @@ class TestWebDriverWebDriver:
         )
         driver = webdriver.Remote(
             custom_connection,
-            options=UiAutomator2Options().load_capabilities(desired_caps),
+            options=AppiumOptions().load_capabilities(desired_caps),
         )
 
         assert driver.command_executor is custom_connection
@@ -567,7 +564,7 @@ class TestWebDriverWebDriver:
         client_config = AppiumClientConfig(remote_server_addr=SERVER_URL_BASE, direct_connection=True)
         driver = webdriver.Remote(
             'http://localhost:8080/something/path',
-            options=UiAutomator2Options().load_capabilities(desired_caps),
+            options=AppiumOptions().load_capabilities(desired_caps),
             client_config=client_config,
         )
 
@@ -577,7 +574,7 @@ class TestWebDriverWebDriver:
     @httpretty.activate
     @pytest.mark.parametrize('details', [{'platformName': 'iOS'}, {'platformName': 'iOS', 'events': {'started': [1]}}])
     def test_legacy_session_details(self, details):
-        driver = ios_w3c_driver()
+        driver = generic_w3c_driver()
         httpretty.register_uri(httpretty.GET, appium_command('/session/1234567890'), body=json.dumps({'value': details}))
         assert driver.execute(AppiumCommand.GET_CAPABILITIES)['value'] == details
         with patch('appium.webdriver.extensions.session.logger.warning') as warn:
@@ -589,7 +586,7 @@ class TestWebDriverWebDriver:
 
     @httpretty.activate
     def test_get_session_capabilities(self):
-        driver = ios_w3c_driver()
+        driver = generic_w3c_driver()
         register_removed_session_endpoint()
         capabilities = {'platformName': 'iOS'}
         httpretty.register_uri(
@@ -607,7 +604,7 @@ class TestWebDriverWebDriver:
     @httpretty.activate
     @pytest.mark.parametrize('value', [None, {}, [], {'capabilities': []}])
     def test_invalid_session_capabilities_response(self, value):
-        driver = ios_w3c_driver()
+        driver = generic_w3c_driver()
         register_removed_session_endpoint()
         httpretty.register_uri(
             httpretty.GET, appium_command('/session/1234567890/appium/capabilities'), body=json.dumps({'value': value})
@@ -617,7 +614,7 @@ class TestWebDriverWebDriver:
 
     @httpretty.activate
     def test_events_logs_unexpected_error(self):
-        driver = ios_w3c_driver()
+        driver = generic_w3c_driver()
         error = Exception('Connection lost')
         with (
             patch.object(driver, 'execute', side_effect=error),
@@ -628,7 +625,7 @@ class TestWebDriverWebDriver:
 
     @httpretty.activate
     def test_get_events(self):
-        driver = ios_w3c_driver()
+        driver = generic_w3c_driver()
         register_removed_session_endpoint()
         httpretty.register_uri(
             httpretty.POST,
@@ -643,7 +640,7 @@ class TestWebDriverWebDriver:
     @httpretty.activate
     @pytest.mark.parametrize('body', [{'value': {}}, {}])
     def test_get_events_catches_missing_events(self, body):
-        driver = ios_w3c_driver()
+        driver = generic_w3c_driver()
         register_removed_session_endpoint()
         httpretty.register_uri(httpretty.POST, appium_command('/session/1234567890/appium/events'), body=json.dumps(body))
         assert driver.events == {}
@@ -653,7 +650,7 @@ class TestWebDriverWebDriver:
     def test_find_element_keeps_locator_strategy(self, by):
         # Selenium's default LocatorConverter rewrites these strategies to 'css selector',
         # which Appium native contexts do not support.
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/element'),
@@ -674,7 +671,7 @@ class TestWebDriverWebDriver:
 
     @httpretty.activate
     def test_session_catches_error(self):
-        driver = ios_w3c_driver()
+        driver = generic_w3c_driver()
         register_removed_session_endpoint()
         httpretty.register_uri(
             httpretty.POST,
@@ -696,7 +693,7 @@ class TestWebDriverWebDriver:
             def add_command(self):
                 return 'get', '/session/$sessionId/path/to/custom/url'
 
-        driver = ios_w3c_driver_with_extensions([CustomURLCommand])
+        driver = generic_w3c_driver_with_extensions([CustomURLCommand])
         httpretty.register_uri(
             httpretty.GET,
             appium_command('/session/1234567890/path/to/custom/url'),
@@ -719,7 +716,7 @@ class TestWebDriverWebDriver:
             def add_command(self):
                 return 'post', '/session/$sessionId/path/to/custom/url'
 
-        driver = ios_w3c_driver_with_extensions([CustomURLCommand])
+        driver = generic_w3c_driver_with_extensions([CustomURLCommand])
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/path/to/custom/url'),
@@ -745,7 +742,7 @@ class TestWebDriverWebDriver:
             def add_command(self):
                 return 'GET', '/session/$sessionId/path/to/custom/$id/url'
 
-        driver = ios_w3c_driver_with_extensions([CustomURLCommand])
+        driver = generic_w3c_driver_with_extensions([CustomURLCommand])
         httpretty.register_uri(
             httpretty.GET,
             appium_command('/session/1234567890/path/to/custom/element_id/url'),
@@ -777,7 +774,7 @@ class TestWebDriverWebDriver:
             remote_server_addr=SERVER_URL_BASE, init_args_for_pool_manager=init_args_for_pool_manager
         )
 
-        driver = webdriver.Remote(custom_appium_connection, options=UiAutomator2Options().load_capabilities(desired_caps))
+        driver = webdriver.Remote(custom_appium_connection, options=AppiumOptions().load_capabilities(desired_caps))
 
         request = httpretty.HTTPretty.latest_requests[0]
         assert request.headers['content-type'] == 'application/json;charset=UTF-8'
@@ -787,10 +784,8 @@ class TestWebDriverWebDriver:
         request_json = json.loads(httpretty.HTTPretty.latest_requests[0].body.decode('utf-8'))
         assert request_json.get('capabilities') is not None
         assert request_json['capabilities']['alwaysMatch'] == {
-            'platformName': 'Android',
             'appium:deviceName': 'Android Emulator',
             'appium:app': 'path/to/app',
-            'appium:automationName': 'UIAutomator2',
         }
         assert request_json.get('desiredCapabilities') is None
         assert driver.session_id == 'session-id'
@@ -822,7 +817,7 @@ class TestWebDriverWebDriver:
             init_args_for_pool_manager=init_args_for_pool_manager,
         )
 
-        driver = webdriver.Remote(custom_appium_connection, options=UiAutomator2Options().load_capabilities(desired_caps))
+        driver = webdriver.Remote(custom_appium_connection, options=AppiumOptions().load_capabilities(desired_caps))
 
         request = httpretty.HTTPretty.latest_requests[0]
         assert request.headers['content-type'] == 'application/json;charset=UTF-8'
@@ -832,10 +827,8 @@ class TestWebDriverWebDriver:
         request_json = json.loads(httpretty.HTTPretty.latest_requests[0].body.decode('utf-8'))
         assert request_json.get('capabilities') is not None
         assert request_json['capabilities']['alwaysMatch'] == {
-            'platformName': 'Android',
             'appium:deviceName': 'Android Emulator',
             'appium:app': 'path/to/app',
-            'appium:automationName': 'UIAutomator2',
         }
         assert request_json.get('desiredCapabilities') is None
         assert driver.session_id == 'session-id'
@@ -844,13 +837,13 @@ class TestWebDriverWebDriver:
 
     @httpretty.activate
     def test_orientation_getter(self):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         httpretty.register_uri(httpretty.GET, appium_command('/session/1234567890/orientation'), body='{"value": "LANDSCAPE"}')
         assert driver.orientation == 'LANDSCAPE'
 
     @httpretty.activate
     def test_orientation_setter(self):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         httpretty.register_uri(httpretty.POST, appium_command('/session/1234567890/orientation'), body='{"value": ""}')
 
         driver.orientation = 'LANDSCAPE'
@@ -867,7 +860,7 @@ class TestWebDriverWebDriver:
 
     @httpretty.activate
     def test_orientation_setter_normalizes_case(self):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         httpretty.register_uri(httpretty.POST, appium_command('/session/1234567890/orientation'), body='{"value": ""}')
 
         driver.orientation = 'landscape'
@@ -882,7 +875,7 @@ class TestWebDriverWebDriver:
 
     @httpretty.activate
     def test_orientation_setter_invalid(self):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
 
         with pytest.raises(WebDriverException) as excinfo:
             driver.orientation = 'INVALID'
@@ -891,7 +884,7 @@ class TestWebDriverWebDriver:
 
     @httpretty.activate
     def test_extention_command_check(self):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         httpretty.register_uri(httpretty.POST, appium_command('/session/1234567890/execute/sync'), body='{"value": true}')
         assert (
             driver.execute_script(
@@ -955,65 +948,3 @@ class SubSubWebDriver(SubWebDriver):
             command_executor=command_executor,
             options=options,
         )
-
-
-class TestSubModuleWebDriver:
-    def android_w3c_driver(self, driver_class):
-        response_body_json = json.dumps(
-            {
-                'sessionId': '1234567890',
-                'capabilities': {
-                    'platform': 'LINUX',
-                    'desired': {
-                        'platformName': 'Android',
-                        'automationName': 'uiautomator2',
-                        'platformVersion': '7.1.1',
-                        'deviceName': 'Android Emulator',
-                        'app': '/test/apps/ApiDemos-debug.apk',
-                    },
-                    'platformName': 'Android',
-                    'automationName': 'uiautomator2',
-                    'platformVersion': '7.1.1',
-                    'deviceName': 'emulator-5554',
-                    'app': '/test/apps/ApiDemos-debug.apk',
-                    'deviceUDID': 'emulator-5554',
-                    'appPackage': 'io.appium.android.apis',
-                    'appWaitPackage': 'io.appium.android.apis',
-                    'appActivity': 'io.appium.android.apis.ApiDemos',
-                    'appWaitActivity': 'io.appium.android.apis.ApiDemos',
-                },
-            }
-        )
-
-        httpretty.register_uri(httpretty.POST, appium_command('/session'), body=response_body_json)
-
-        desired_caps = {
-            'platformName': 'Android',
-            'deviceName': 'Android Emulator',
-            'app': 'path/to/app',
-            'automationName': 'UIAutomator2',
-        }
-
-        driver = driver_class(SERVER_URL_BASE, options=UiAutomator2Options().load_capabilities(desired_caps))
-        return driver
-
-    @httpretty.activate
-    def test_clipboard_with_subclass(self):
-        driver = self.android_w3c_driver(SubWebDriver)
-        httpretty.register_uri(httpretty.GET, appium_command('/session/1234567890/context'), body='{"value": "NATIVE"}')
-        assert driver.current_context == 'NATIVE'
-
-    @httpretty.activate
-    def test_clipboard_with_subsubclass(self):
-        driver = self.android_w3c_driver(SubSubWebDriver)
-        httpretty.register_uri(httpretty.GET, appium_command('/session/1234567890/context'), body='{"value": "NATIVE"}')
-        assert driver.current_context == 'NATIVE'
-
-    @httpretty.activate
-    def test_compare_commands(self):
-        driver_base = self.android_w3c_driver(WebDriver)
-        driver_sub = self.android_w3c_driver(SubWebDriver)
-        driver_subsub = self.android_w3c_driver(SubSubWebDriver)
-
-        assert len(driver_base.command_executor._commands) == len(driver_sub.command_executor._commands)
-        assert len(driver_base.command_executor._commands) == len(driver_subsub.command_executor._commands)

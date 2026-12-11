@@ -17,7 +17,8 @@ import json
 import httpretty
 import pytest
 
-from test.unit.helper.test_helper import android_w3c_driver, appium_command, get_httpretty_request_body, ios_w3c_driver
+from drivers.xcuitest.tests.helper import ios_w3c_driver
+from test.unit.helper.test_helper import appium_command, get_httpretty_request_body
 
 
 class TestWebDriverExecuteMobileCommand:
@@ -38,7 +39,7 @@ class TestWebDriverExecuteMobileCommand:
             'args': [{'name': 'home'}],
         }
 
-    @pytest.mark.parametrize('driver_func', [android_w3c_driver, ios_w3c_driver])
+    @pytest.mark.parametrize('driver_func', [ios_w3c_driver])
     @httpretty.activate
     def test_battery_info(self, driver_func):
         driver = driver_func()

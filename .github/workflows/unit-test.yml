@@ -45,6 +45,44 @@ jobs:
             assert files(package).joinpath("py.typed").is_file(), f"Missing py.typed in {package}"
         PY
 
+  list-modules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      modules: ${{ steps.list.outputs.modules }}
+    steps:
+    - uses: actions/checkout@v7
+    - id: list
+      run: echo "modules=$(python3 script/check_modules.py --list)" >> "$GITHUB_OUTPUT"
+
+  core-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@v7
+    - uses: ./.github/actions/setup-test-python
+    - name: Run the core unit tests without any driver or plugin installed
+      run: |
+        uv sync --no-group modules
+        make unittest-core
+
+  module-tests:
+    needs: list-modules
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        module: ${{ fromJSON(needs.list-modules.outputs.modules) }}
+    steps:
+    - uses: actions/checkout@v7
+    - uses: ./.github/actions/setup-test-python
+    - name: Run the tests of ${{ matrix.module }} with only the core installed next to it
+      run: |
+        uv sync --no-group modules
+        uv pip install --no-deps -e ${{ matrix.module }}
+        uv run --no-sync pytest ${{ matrix.module }}
+
   lint:
     runs-on: ubuntu-latest
     timeout-minutes: 15

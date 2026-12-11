@@ -12,23 +12,31 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import json
+
 import httpretty
+import pytest
 
-from appium.webdriver.webdriver import WebDriver
-from test.unit.helper.test_helper import android_w3c_driver, appium_command, get_httpretty_request_body
+from drivers.uiautomator2.tests.helper import android_w3c_driver
+from test.unit.helper.test_helper import appium_command, get_httpretty_request_body
 
 
-class TestWebDriverSms:
+class TestWebDriverExecuteMobileCommand:
+    @pytest.mark.parametrize('driver_func', [android_w3c_driver])
     @httpretty.activate
-    def test_send_sms(self):
-        driver = android_w3c_driver()
+    def test_battery_info(self, driver_func):
+        driver = driver_func()
+        expected = {'level': 0.85, 'state': 2}
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/execute/sync'),
+            body=json.dumps({'value': expected}),
         )
-        assert isinstance(driver.send_sms('555-123-4567', 'Hey lol'), WebDriver)
 
-        d = get_httpretty_request_body(httpretty.last_request())
-        assert d['script'] == 'mobile: sendSms'
-        assert d['args'][0]['phoneNumber'] == '555-123-4567'
-        assert d['args'][0]['message'] == 'Hey lol'
+        result = driver.battery_info
+
+        assert result == expected
+        assert get_httpretty_request_body(httpretty.last_request()) == {
+            'script': 'mobile: batteryInfo',
+            'args': [],
+        }

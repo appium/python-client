@@ -15,13 +15,13 @@
 import httpretty
 
 from appium.webdriver.webdriver import WebDriver
-from test.unit.helper.test_helper import android_w3c_driver, appium_command, get_httpretty_request_body
+from test.unit.helper.test_helper import appium_command, generic_w3c_driver, get_httpretty_request_body
 
 
 class TestWebDriverSettings:
     @httpretty.activate
     def test_get_settings_bool(self):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         httpretty.register_uri(
             httpretty.GET, appium_command('/session/1234567890/appium/settings'), body='{"value": {"sample": true}}'
         )
@@ -29,7 +29,7 @@ class TestWebDriverSettings:
 
     @httpretty.activate
     def test_update_settings_bool(self):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/appium/settings'),
@@ -41,7 +41,7 @@ class TestWebDriverSettings:
 
     @httpretty.activate
     def test_get_settings_string(self):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         httpretty.register_uri(
             httpretty.GET, appium_command('/session/1234567890/appium/settings'), body='{"value": {"sample": "string"}}'
         )
@@ -49,7 +49,7 @@ class TestWebDriverSettings:
 
     @httpretty.activate
     def test_update_settings_string(self):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/appium/settings'),

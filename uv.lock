@@ -68,18 +68,6 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "appium-python-client-chromium-driver" },
-    { name = "appium-python-client-espresso-driver" },
-    { name = "appium-python-client-execute-driver-plugin" },
-    { name = "appium-python-client-flutter-integration-driver" },
-    { name = "appium-python-client-gecko-driver" },
-    { name = "appium-python-client-images-plugin" },
-    { name = "appium-python-client-mac2-driver" },
-    { name = "appium-python-client-safari-driver" },
-    { name = "appium-python-client-storage-plugin" },
-    { name = "appium-python-client-uiautomator2-driver" },
-    { name = "appium-python-client-wincore-driver" },
-    { name = "appium-python-client-xcuitest-driver" },
     { name = "httpretty" },
     { name = "import-linter", version = "2.15", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "import-linter", version = "2.17", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
@@ -100,6 +88,20 @@ dev = [
     { name = "sphinxcontrib-apidoc" },
     { name = "types-python-dateutil" },
 ]
+modules = [
+    { name = "appium-python-client-chromium-driver" },
+    { name = "appium-python-client-espresso-driver" },
+    { name = "appium-python-client-execute-driver-plugin" },
+    { name = "appium-python-client-flutter-integration-driver" },
+    { name = "appium-python-client-gecko-driver" },
+    { name = "appium-python-client-images-plugin" },
+    { name = "appium-python-client-mac2-driver" },
+    { name = "appium-python-client-safari-driver" },
+    { name = "appium-python-client-storage-plugin" },
+    { name = "appium-python-client-uiautomator2-driver" },
+    { name = "appium-python-client-wincore-driver" },
+    { name = "appium-python-client-xcuitest-driver" },
+]
 
 [package.metadata]
 requires-dist = [
@@ -109,18 +111,6 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "appium-python-client-chromium-driver", editable = "drivers/chromium" },
-    { name = "appium-python-client-espresso-driver", editable = "drivers/espresso" },
-    { name = "appium-python-client-execute-driver-plugin", editable = "plugins/execute_driver" },
-    { name = "appium-python-client-flutter-integration-driver", editable = "drivers/flutter_integration" },
-    { name = "appium-python-client-gecko-driver", editable = "drivers/gecko" },
-    { name = "appium-python-client-images-plugin", editable = "plugins/images" },
-    { name = "appium-python-client-mac2-driver", editable = "drivers/mac2" },
-    { name = "appium-python-client-safari-driver", editable = "drivers/safari" },
-    { name = "appium-python-client-storage-plugin", editable = "plugins/storage" },
-    { name = "appium-python-client-uiautomator2-driver", editable = "drivers/uiautomator2" },
-    { name = "appium-python-client-wincore-driver", editable = "drivers/wincore" },
-    { name = "appium-python-client-xcuitest-driver", editable = "drivers/xcuitest" },
     { name = "httpretty", specifier = "~=1.1" },
     { name = "import-linter", specifier = "~=2.5" },
     { name = "libcst", specifier = "~=1.9" },
@@ -137,6 +127,20 @@ dev = [
     { name = "sphinx", specifier = ">=4.0,<9.0" },
     { name = "sphinxcontrib-apidoc", specifier = "~=0.6" },
     { name = "types-python-dateutil", specifier = "~=2.9" },
+]
+modules = [
+    { name = "appium-python-client-chromium-driver", editable = "drivers/chromium" },
+    { name = "appium-python-client-espresso-driver", editable = "drivers/espresso" },
+    { name = "appium-python-client-execute-driver-plugin", editable = "plugins/execute_driver" },
+    { name = "appium-python-client-flutter-integration-driver", editable = "drivers/flutter_integration" },
+    { name = "appium-python-client-gecko-driver", editable = "drivers/gecko" },
+    { name = "appium-python-client-images-plugin", editable = "plugins/images" },
+    { name = "appium-python-client-mac2-driver", editable = "drivers/mac2" },
+    { name = "appium-python-client-safari-driver", editable = "drivers/safari" },
+    { name = "appium-python-client-storage-plugin", editable = "plugins/storage" },
+    { name = "appium-python-client-uiautomator2-driver", editable = "drivers/uiautomator2" },
+    { name = "appium-python-client-wincore-driver", editable = "drivers/wincore" },
+    { name = "appium-python-client-xcuitest-driver", editable = "drivers/xcuitest" },
 ]
 
 [[package]]

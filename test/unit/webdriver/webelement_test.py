@@ -20,13 +20,13 @@ import httpretty
 from appium.protocols.webdriver.can_find_elements import CanFindElements
 from appium.webdriver.appium_command import AppiumCommand
 from appium.webdriver.webelement import WebElement as AppiumWebElement
-from test.unit.helper.test_helper import android_w3c_driver, appium_command, get_httpretty_request_body
+from test.unit.helper.test_helper import appium_command, generic_w3c_driver, get_httpretty_request_body
 
 
 class TestWebElement:
     @httpretty.activate
     def test_status(self):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         response = {'ready': True, 'message': {'build': {'version': '2.0.0', 'revision': None}}}
         httpretty.register_uri(
             httpretty.GET,
@@ -39,7 +39,7 @@ class TestWebElement:
 
     @httpretty.activate
     def test_send_key(self):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         httpretty.register_uri(httpretty.POST, appium_command('/session/1234567890/element/element_id/value'))
 
         element = AppiumWebElement(driver, 'element_id')
@@ -50,7 +50,7 @@ class TestWebElement:
 
     @httpretty.activate
     def test_send_key_with_file(self):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         httpretty.register_uri(httpretty.POST, appium_command('/session/1234567890/element/element_id/value'))
 
         # Should not send this file
@@ -63,7 +63,7 @@ class TestWebElement:
 
     @httpretty.activate
     def test_clear(self):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         httpretty.register_uri(httpretty.POST, appium_command('/session/1234567890/element/element_id/clear'))
 
         element = AppiumWebElement(driver, 'element_id')
@@ -71,7 +71,7 @@ class TestWebElement:
 
     @httpretty.activate
     def test_get_attribute_with_dict(self):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         rect_dict = {'y': 200, 'x': 100, 'width': 300, 'height': 56}
         httpretty.register_uri(
             httpretty.GET,
@@ -89,7 +89,7 @@ class TestWebElement:
 
     @httpretty.activate
     def test_element_location_in_view(self):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         location_in_view = {'y': 200, 'x': 100}
         httpretty.register_uri(
             httpretty.GET,
@@ -106,7 +106,7 @@ class TestWebElement:
 
     @httpretty.activate
     def test_find_element_default_by(self):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         element = AppiumWebElement(driver, 'element_id')
         httpretty.register_uri(
             httpretty.POST,
@@ -124,7 +124,7 @@ class TestWebElement:
 
     @httpretty.activate
     def test_find_elements_default_by(self):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         element = AppiumWebElement(driver, 'element_id')
         httpretty.register_uri(
             httpretty.POST,
@@ -145,7 +145,7 @@ class TestWebElement:
 
     @httpretty.activate
     def test_can_find_elements_protocol_conformance(self):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         element = AppiumWebElement(driver, 'element_id')
 
         assert isinstance(element, CanFindElements)
@@ -153,7 +153,7 @@ class TestWebElement:
 
     @httpretty.activate
     def test_is_displayed(self):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         httpretty.register_uri(
             httpretty.GET,
             appium_command('/session/1234567890/element/element_id/displayed'),
@@ -166,7 +166,7 @@ class TestWebElement:
     @httpretty.activate
     def test_element_commands_registered_on_driver(self):
         # The element endpoints are registered with the driver, so they work before any element exists.
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/element/element_id/clear'),

@@ -58,6 +58,7 @@ jobs:
             storage: '@appium/storage-plugin@2'
             images: '@appium/images-plugin@4'
             fake: '@appium/fake-driver@6'
+            gecko: appium-geckodriver@3
           - version: 4
             wincore: appium-wincore-driver
             xcuitest: xcuitest
@@ -67,6 +68,7 @@ jobs:
             storage: '@appium/storage-plugin'
             images: '@appium/images-plugin'
             fake: '@appium/fake-driver'
+            gecko: appium-geckodriver
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
@@ -186,6 +188,48 @@ jobs:
       uses: actions/upload-artifact@master
       with:
         name: appium-${{ matrix.appium.version }}-fake-driver-diagnostics
+        path: |
+          appium.log
+          junit/
+
+  gecko_test:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.e2e), 'gecko_test')
+    name: Gecko (Appium ${{ matrix.appium.version }})
+    strategy:
+      fail-fast: false
+      matrix:
+        appium: *appium_versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@v7
+
+    - uses: ./.github/actions/install-appium
+      with:
+        version: ${{ matrix.appium.version }}
+
+    - name: Install the Gecko driver
+      run: |
+        appium driver install --source=npm ${{ matrix.appium.gecko }}
+        echo "$GECKOWEBDRIVER" >> "$GITHUB_PATH"
+
+    - name: Start Appium server
+      uses: ./.github/actions/setup-appium-server
+      with:
+        port: ${{ env.APPIUM_TEST_SERVER_PORT }}
+        host: ${{ env.APPIUM_TEST_SERVER_HOST }}
+
+    - uses: ./.github/actions/setup-test-python
+
+    - name: Run tests
+      run: bash .github/scripts/run-functional-tests.sh drivers/gecko/tests/functional/gecko_test.py
+
+    - name: Save test diagnostics
+      if: ${{ always() }}
+      uses: actions/upload-artifact@master
+      with:
+        name: appium-${{ matrix.appium.version }}-gecko-diagnostics
         path: |
           appium.log
           junit/

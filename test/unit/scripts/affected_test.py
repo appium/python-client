@@ -3,7 +3,13 @@ import pytest
 from script.affected import CONFIG, ROOT, affected, module_dirs
 
 
-def test_a_module_change_runs_that_module_and_the_cross_module_tests_only():
+@pytest.fixture
+def one_e2e_job(monkeypatch):
+    """Only xcuitest has an e2e job, so the tests do not depend on which modules have one."""
+    monkeypatch.setitem(CONFIG, 'e2e', {'drivers/xcuitest': ['ios_test']})
+
+
+def test_a_module_change_runs_that_module_and_the_cross_module_tests_only(one_e2e_job):
     result = affected(['drivers/mac2/src/appium/drivers/mac2/by.py', 'drivers/mac2/tests/mac2_driver_test.py'])
 
     assert result['scope'] == 'modules'
@@ -13,7 +19,7 @@ def test_a_module_change_runs_that_module_and_the_cross_module_tests_only():
     assert result['e2e'] == []
 
 
-def test_two_modules_run_two_modules_and_their_e2e_jobs():
+def test_two_modules_run_two_modules_and_their_e2e_jobs(one_e2e_job):
     result = affected(['drivers/xcuitest/tests/a.py', 'drivers/gecko/pyproject.toml'])
 
     assert result['modules'] == ['drivers/gecko', 'drivers/xcuitest']
@@ -40,7 +46,15 @@ def test_a_core_or_shared_change_runs_everything(path):
     assert result['core'] is True
     assert result['pytest_args'] == ''
     assert 'drivers/mac2' in result['modules'] and 'plugins/storage' in result['modules']
-    assert result['e2e'] == ['android_test', 'fake_driver_test', 'flutter_e2e_test', 'ios_test', 'storage_test', 'wincore_test']
+    assert result['e2e'] == [
+        'android_test',
+        'fake_driver_test',
+        'flutter_e2e_test',
+        'gecko_test',
+        'ios_test',
+        'storage_test',
+        'wincore_test',
+    ]
 
 
 @pytest.mark.parametrize(

@@ -498,7 +498,7 @@ jobs:
         api-level: ${{ env.API_LEVEL }}
         arch: ${{ env.ARCH }}
         script: |
-          bash .github/scripts/run-functional-tests.sh test/functional/appium_service_test.py drivers/uiautomator2/tests/functional/chrome_test.py 
+          bash .github/scripts/run-functional-tests.sh test/functional/appium_service_test.py drivers/uiautomator2/tests/functional/chrome_test.py drivers/espresso/tests/functional/espresso_test.py
         target: google_apis
         profile: Nexus 5X
         disable-spellchecker: true

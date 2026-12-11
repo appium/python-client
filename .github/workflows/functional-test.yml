@@ -121,7 +121,7 @@ jobs:
     - uses: ./.github/actions/setup-test-python
 
     - name: Run tests
-      run: bash .github/scripts/run-functional-tests.sh test/functional/ios/safari_tests.py
+      run: bash .github/scripts/run-functional-tests.sh drivers/xcuitest/tests/functional/safari_tests.py
       env:
         LOCAL_PREBUILT_WDA: ${{ env.PREBUILT_WDA_PATH }}
 

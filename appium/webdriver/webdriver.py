@@ -51,10 +51,8 @@ from .extensions.applications import Applications
 from .extensions.clipboard import Clipboard
 from .extensions.context import Context
 from .extensions.device_time import DeviceTime
-from .extensions.execute_driver import ExecuteDriver
 from .extensions.execute_mobile_command import ExecuteMobileCommand
 from .extensions.hw_actions import HardwareActions
-from .extensions.images_comparison import ImagesComparison
 from .extensions.keyboard import Keyboard
 from .extensions.location import Location
 from .extensions.log_event import LogEvent
@@ -247,11 +245,9 @@ class WebDriver(
     Common,
     DeviceTime,
     Display,
-    ExecuteDriver,
     ExecuteMobileCommand,
     Gsm,
     HardwareActions,
-    ImagesComparison,
     Keyboard,
     Location,
     LogEvent,

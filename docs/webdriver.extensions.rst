@@ -52,14 +52,6 @@ webdriver.extensions.device\_time module
    :show-inheritance:
    :undoc-members:
 
-webdriver.extensions.execute\_driver module
--------------------------------------------
-
-.. automodule:: webdriver.extensions.execute_driver
-   :members:
-   :show-inheritance:
-   :undoc-members:
-
 webdriver.extensions.execute\_mobile\_command module
 ----------------------------------------------------
 
@@ -72,14 +64,6 @@ webdriver.extensions.hw\_actions module
 ---------------------------------------
 
 .. automodule:: webdriver.extensions.hw_actions
-   :members:
-   :show-inheritance:
-   :undoc-members:
-
-webdriver.extensions.images\_comparison module
-----------------------------------------------
-
-.. automodule:: webdriver.extensions.images_comparison
    :members:
    :show-inheritance:
    :undoc-members:

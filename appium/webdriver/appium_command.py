@@ -59,10 +59,7 @@ class AppiumCommand:
     UPDATE_SETTINGS = 'updateSettings'
     START_RECORDING_SCREEN = 'startRecordingScreen'
     STOP_RECORDING_SCREEN = 'stopRecordingScreen'
-    COMPARE_IMAGES = 'compareImages'
     IS_KEYBOARD_SHOWN = 'isKeyboardShown'
-
-    EXECUTE_DRIVER = 'executeDriver'
 
     GET_EVENTS = 'getLogEvents'
     LOG_EVENT = 'logCustomEvent'

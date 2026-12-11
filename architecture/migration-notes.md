@@ -107,3 +107,10 @@
 ## Stability markers
 - Every public module now defines `__all__`, so `from appium.<module> import *` only brings in the documented names (it used to bring in every imported name too). The list of public and private core modules is `architecture/public-modules.md`; modules under `appium._internal` and `appium.webdriver.locator_converter` are private and may change without notice. Driver and plugin modules import only public core modules (import-linter contract).
 - Private helpers that were only used by one driver moved into that driver (`extract_const_attributes` into the `gsm` and `network` extensions of the two Android drivers, `encode_file_to_base64` into the Flutter extension) and are gone from `appium._internal.helper`. The drivers log through `logging.getLogger(__name__)` (logger names `appium.drivers.<name>.extensions.<module>`) instead of the core logger.
+
+## Packaging: one distribution per driver and plugin
+- The repository is a uv workspace: the core `Appium-Python-Client` lives in `src/appium`, each driver or plugin in `drivers/<name>` / `plugins/<name>` with its own `pyproject.toml`, version, tag (`<name>-driver-v1.0.0`) and release. `appium`, `appium.drivers` and `appium.plugins` are namespace packages (PEP 420): the core wheel ships no `appium/__init__.py`.
+- Extraction order is mac2, safari, gecko, chromium, wincore, flutter_integration, espresso, uiautomator2, xcuitest, then the plugins. A moved module is no longer in the core wheel: install `appium-python-client-<name>-driver` (or `-plugin`) next to the core. The import path does not change.
+- Moved so far: `appium-python-client-mac2-driver` (`appium.drivers.mac2`).
+- Modules pin the core as `appium-python-client>=7.0.0b0,<8` during the beta. `script/check_modules.py` keeps every module `pyproject.toml` equal to `script/module-template`, and `script/check_wheels.py` fails when two wheels ship the same file.
+- Type information: the core ships `appium/py.typed` (it covers `appium.version`, which sits directly in the namespace) and one in each of its sub-packages; each module ships `py.typed` in its own `appium/drivers/<name>` or `appium/plugins/<name>` package.

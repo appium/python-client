@@ -4,13 +4,17 @@
 check-all: check unittest
 
 .PHONY: check
-check: check-lint check-format
+check: check-lint check-types check-format
 
 .PHONY: check-lint
 check-lint:
 	uv run ruff check .
-	uv run mypy appium
 	uv run lint-imports
+	uv run python script/check_modules.py
+
+.PHONY: check-types
+check-types:
+	uv run mypy src $(wildcard drivers/*/src plugins/*/src)
 
 .PHONY: check-format
 check-format:
@@ -45,7 +49,7 @@ sync-dev:
 
 .PHONY: unittest
 unittest: ## Run unittest
-	uv run pytest $(ARGS) test/unit/
+	uv run pytest $(ARGS)
 
 .PHONY: help
 help: ## Display this help screen

@@ -6,7 +6,7 @@
 *.log
 *.log.*
 _*/
-!appium/_internal/
+!src/appium/_internal/
 
 *.pyc
 *.egg-info

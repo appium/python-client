@@ -24,19 +24,25 @@ jobs:
       uses: astral-sh/setup-uv@v10.4.2
       with:
         python-version: '3.14'
-    - name: Build wheel
-      run: uv build --wheel --out-dir "$RUNNER_TEMP/wheels"
-    - name: Check installed wheel
+    - name: Build wheels
+      run: uv build --all-packages --wheel --out-dir "$RUNNER_TEMP/wheels"
+    - name: Check that no file is shipped by two wheels
+      run: python script/check_wheels.py "$RUNNER_TEMP/wheels"
+    - name: Install all wheels and import every module
       working-directory: ${{ runner.temp }}
       run: |
         uv venv wheel-venv
-        uv pip install --python wheel-venv/bin/python wheels/*.whl
+        # --no-deps for the second install: the core pin of a module may name a version that is not on PyPI yet
+        uv pip install --python wheel-venv/bin/python wheels/appium_python_client-*.whl
+        uv pip install --python wheel-venv/bin/python --no-deps wheels/*.whl
+        wheel-venv/bin/python -I "$GITHUB_WORKSPACE/script/check_wheels.py" wheels --import
         wheel-venv/bin/python -I - <<'PY'
         from importlib.resources import files
         from appium import webdriver
 
         assert callable(webdriver.Remote), "Missing webdriver.Remote"
-        assert files("appium").joinpath("py.typed").is_file(), "Missing appium/py.typed"
+        for package in ("appium", "appium.webdriver", "appium.options", "appium.drivers.mac2"):
+            assert files(package).joinpath("py.typed").is_file(), f"Missing py.typed in {package}"
         PY
 
   lint:
@@ -50,6 +56,7 @@ jobs:
         uv run ruff check .
         make check-format
         uv run lint-imports
+        uv run python script/check_modules.py
 
   test-ubuntu:
     runs-on: ubuntu-latest
@@ -63,6 +70,6 @@ jobs:
       with:
         python-version: ${{ matrix.python-version }}
     - name: Check types
-      run: uv run mypy appium
+      run: make check-types
     - name: Run Unit Tests
       run: make unittest

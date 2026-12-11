@@ -2,8 +2,8 @@ import json
 
 import httpretty
 import pytest
-
 from appium.drivers.mac2 import Mac2By, Mac2Driver, Mac2Options
+
 from appium.webdriver.webdriver import WebDriver
 from test.helpers.constants import SERVER_URL_BASE
 from test.unit.helper.test_helper import appium_command, get_httpretty_request_body

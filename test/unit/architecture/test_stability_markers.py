@@ -8,7 +8,9 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
 PAGE = ROOT / 'architecture' / 'public-modules.md'
-PACKAGES = ROOT / 'appium'
+CORE_ROOT = ROOT / 'src'
+# Source roots of the workspace members, each holding a portion of the `appium` namespace
+SOURCE_ROOTS = [CORE_ROOT, *sorted(ROOT.glob('drivers/*/src')), *sorted(ROOT.glob('plugins/*/src'))]
 EXTENSION_PACKAGES = ('drivers', 'plugins')
 
 
@@ -19,7 +21,8 @@ def _listed(section: str) -> set[str]:
 
 
 def _module_name(path: Path) -> str:
-    parts = path.relative_to(ROOT).with_suffix('').parts
+    source_root = next(r for r in SOURCE_ROOTS if path.is_relative_to(r))
+    parts = path.relative_to(source_root).with_suffix('').parts
     return '.'.join(parts[:-1] if parts[-1] == '__init__' else parts)
 
 
@@ -29,8 +32,10 @@ def _is_package_marker(tree: ast.Module) -> bool:
 
 
 def _files(core: bool):
-    for path in sorted(PACKAGES.rglob('*.py')):
-        in_extension = path.relative_to(PACKAGES).parts[0] in EXTENSION_PACKAGES
+    for path in sorted(p for root in SOURCE_ROOTS for p in (root / 'appium').rglob('*.py')):
+        in_extension = (
+            path.relative_to(next(r for r in SOURCE_ROOTS if path.is_relative_to(r)) / 'appium').parts[0] in EXTENSION_PACKAGES
+        )
         if in_extension == core or '__pycache__' in path.parts:
             continue
         if _is_package_marker(ast.parse(path.read_text(encoding='utf-8'))):

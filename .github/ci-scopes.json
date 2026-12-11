@@ -6,8 +6,7 @@
     "script/docs_check.py",
     "script/docs_api.py",
     "script/docs-legacy-inline-code.txt",
-    "README.md",
-    "CHANGELOG.md",
+    "*.md",
     "LICENSE",
     ".gitignore",
     ".pre-commit-config.yaml",
@@ -19,11 +18,15 @@
     "mkdocs.yml"
   ],
   "keep": [
-    "docs/extending/public-modules.md"
+    "docs/extending/public-modules.md",
+    "docs/migration/v6-to-v7.md"
   ],
-  "unit_only": [
-    "examples/**"
-  ],
+  "unit_only": {
+    "examples/**": "examples",
+    "tools/**": "test/unit/tools",
+    "test/unit/tools/**": "test/unit/tools",
+    "docs/migration/v6-to-v7.md": "test/unit/tools"
+  },
   "e2e": {
     "drivers/wincore": ["wincore_test"],
     "drivers/xcuitest": ["xcuitest_test"],

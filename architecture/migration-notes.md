@@ -42,3 +42,8 @@
 ## Gecko driver module
 - `appium.options.gecko.GeckoOptions` -> `appium.drivers.gecko.GeckoOptions`; the `appium.options.gecko` package is removed.
 - New `appium.drivers.gecko.GeckoDriver(WebDriver)` for Gecko (Firefox) sessions; the Gecko driver has no extra commands or locator strategies, so there is no `GeckoBy`.
+
+## Chromium driver module
+- New `appium.drivers.chromium.ChromiumDriver(WebDriver)` and `ChromiumOptions` for the Chromium driver (Chrome, Edge and other Chromium-based browsers); nothing existed before, so this is additive.
+- `ChromiumOptions` covers the driver's capabilities: `chromedriver_port`, `executable`, `executable_dir`, `verbose`, `log_path`, `disable_build_check`, `autodownload_enabled`, `use_system_executable` plus the vendor caps `chrome_options` (`goog:chromeOptions`) and `edge_options` (`ms:edgeOptions`). The browser itself is chosen with the standard `browser_name`.
+- The Chromium driver has no extra commands or locator strategies, so there is no `ChromiumBy`.

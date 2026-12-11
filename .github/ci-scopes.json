@@ -4,6 +4,7 @@
     "docs/**",
     "docs-snippets/**",
     "script/docs_check.py",
+    "script/docs_api.py",
     "script/docs-legacy-inline-code.txt",
     "README.md",
     "CHANGELOG.md",

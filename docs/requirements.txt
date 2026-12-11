@@ -1,3 +1,9 @@
 zensical==0.1.4
 # Zensical-compatible fork of mike (tag 2.2.0+zensical-0.1.0), pinned by commit
 mike @ git+https://github.com/squidfunk/mike.git@0f62791256ebeba60d20d2f1d8fe6ec3b7d1e2b3
+# API reference (script/docs_api.py generates the pages). Selenium is preloaded so the inherited members are documented.
+mkdocstrings[python]==1.0.8
+mkdocstrings-python==2.0.11
+griffe==2.4.1
+selenium>=4.51.0,<5.0
+typing-extensions~=4.16

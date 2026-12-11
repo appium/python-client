@@ -24,7 +24,7 @@ With the WinCore driver, use `WincoreBy.WINDOWS_UI_AUTOMATION` (`from appium.dri
 
 ## Available `options`
 
-Appium Python Client has a common options class named `AppiumOptions` but the available commands are minimal.
+Appium Python Client has a common options class named [`AppiumOptions`][appium.options.common.base.AppiumOptions] but the available commands are minimal.
 It does not have driver/automationName specific commands unless adding commands with `add_command` method.
 
 Available options for each automation name below will help to check what options are already defined.
@@ -32,13 +32,13 @@ Please use proper options for your automaiton usage.
 
 `automationName` | Package path
 |:---|:-----|
-any | `appium.options.common.base.AppiumOptions`
-`uiautomator2` | `appium.drivers.uiautomator2.UiAutomator2Options`
-`espresso` | `appium.drivers.espresso.EspressoOptions`
-`xcuitest` | `appium.drivers.xcuitest.XCUITestOptions`
-`safari` | `appium.drivers.safari.SafariOptions`
-`mac2` | `appium.drivers.mac2.Mac2Options`
-`wincore` | `appium.drivers.wincore.WincoreOptions`
-`gecko` | `appium.drivers.gecko.GeckoOptions`
-`chromium` | `appium.drivers.chromium.ChromiumOptions`
-`flutterintegration` | `appium.drivers.flutter_integration.FlutterOptions`
+any | [`AppiumOptions`][appium.options.common.base.AppiumOptions]
+`uiautomator2` | [`appium.drivers.uiautomator2.UiAutomator2Options`][appium.drivers.uiautomator2.options.base.UiAutomator2Options]
+`espresso` | [`appium.drivers.espresso.EspressoOptions`][appium.drivers.espresso.options.base.EspressoOptions]
+`xcuitest` | [`appium.drivers.xcuitest.XCUITestOptions`][appium.drivers.xcuitest.options.base.XCUITestOptions]
+`safari` | [`appium.drivers.safari.SafariOptions`][appium.drivers.safari.options.base.SafariOptions]
+`mac2` | [`appium.drivers.mac2.Mac2Options`][appium.drivers.mac2.options.base.Mac2Options]
+`wincore` | [`appium.drivers.wincore.WincoreOptions`][appium.drivers.wincore.options.base.WincoreOptions]
+`gecko` | [`appium.drivers.gecko.GeckoOptions`][appium.drivers.gecko.options.base.GeckoOptions]
+`chromium` | [`appium.drivers.chromium.ChromiumOptions`][appium.drivers.chromium.options.base.ChromiumOptions]
+`flutterintegration` | [`appium.drivers.flutter_integration.FlutterOptions`][appium.drivers.flutter_integration.options.base.FlutterOptions]

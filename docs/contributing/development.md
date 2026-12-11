@@ -101,6 +101,10 @@ make docs-serve   # live preview
 make docs-check   # the samples (ruff, mypy) and a strict build, the same as CI
 ```
 
+The API reference is generated from the docstrings (Google style) of the public modules by `script/docs_api.py` before every build, so
+there is nothing to maintain by hand. Link to a class or function from a page with its full name: `` [`AppiumService`][appium.webdriver.appium_service.AppiumService] ``.
+A link to a name that does not exist fails the build, and so does a change of a public source that breaks the build.
+
 ### Code samples
 
 Code that is longer than three lines does not go into a page. It lives in `docs-snippets/` as a checked Python file and a page includes

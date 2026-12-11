@@ -1,4 +1,4 @@
-"""Command line entry point: `python -m tools.migrate_v7 [--write] [--driver NAME] PATH...`."""
+"""Command line entry point: `python -m tools.migrate_v6_to_v7 [--write] [--driver NAME] PATH...`."""
 
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ def _python_files(paths: Iterable[str]) -> Iterable[Path]:
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog='python -m tools.migrate_v7',
+        prog='python -m tools.migrate_v6_to_v7',
         description='Rewrite code written against Appium Python client 6.x for 7.x. Prints a diff unless --write is given.',
     )
     parser.add_argument('paths', nargs='+', help='files or directories')

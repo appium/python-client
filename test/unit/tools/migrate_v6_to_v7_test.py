@@ -2,7 +2,7 @@ import textwrap
 
 import pytest
 
-from tools.migrate_v7.cli import main, migrate_source
+from tools.migrate_v6_to_v7.cli import main, migrate_source
 
 
 def _migrate(source: str, driver: str | None = None) -> tuple[str, list[str]]:

@@ -1,4 +1,4 @@
-"""Guardrail: public modules define `__all__`, and every core module is classified (architecture/public-modules.md)."""
+"""Guardrail: public modules define `__all__`, and every core module is classified (docs/extending/public-modules.md)."""
 
 import ast
 import re
@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
-PAGE = ROOT / 'architecture' / 'public-modules.md'
+PAGE = ROOT / 'docs' / 'extending' / 'public-modules.md'
 CORE_ROOT = ROOT / 'src'
 # Source roots of the workspace members, each holding a portion of the `appium` namespace
 SOURCE_ROOTS = [CORE_ROOT, *sorted(ROOT.glob('drivers/*/src')), *sorted(ROOT.glob('plugins/*/src'))]

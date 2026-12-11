@@ -36,7 +36,7 @@ def test_two_modules_run_two_modules_and_their_e2e_jobs(one_e2e_job):
         'uv.lock',
         'script/check_modules.py',
         '.github/workflows/unit-test.yml',
-        'architecture/public-modules.md',
+        'docs/extending/public-modules.md',
     ],
 )
 def test_a_core_or_shared_change_runs_everything(path):
@@ -50,7 +50,16 @@ def test_a_core_or_shared_change_runs_everything(path):
 
 
 @pytest.mark.parametrize(
-    'path', ['README.md', 'docs/index.rst', 'CHANGELOG.md', 'architecture/releasing.md', '.github/workflows/publish.yml']
+    'path',
+    [
+        'README.md',
+        'docs/index.rst',
+        'CHANGELOG.md',
+        'docs/contributing/release.md',
+        'mkdocs.yml',
+        '.github/workflows/docs.yml',
+        '.github/workflows/publish.yml',
+    ],
 )
 def test_documentation_and_release_changes_run_nothing(path):
     result = affected([path])

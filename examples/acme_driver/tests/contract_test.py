@@ -118,7 +118,7 @@ def test_the_driver_class_is_a_webdriver():
 
 
 def _public_core_modules() -> set[str]:
-    page = (ROOT / 'architecture' / 'public-modules.md').read_text(encoding='utf-8')
+    page = (ROOT / 'docs' / 'extending' / 'public-modules.md').read_text(encoding='utf-8')
     section = page.split('## Public core modules\n', 1)[1].split('\n## ', 1)[0]
     return set(re.findall(r'^- `(appium[\w.]*)`', section, flags=re.MULTILINE))
 

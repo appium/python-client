@@ -2,7 +2,7 @@
 
 An Appium server plugin adds routes and behavior that work with any driver (images, execute-driver, storage). A plugin client wraps
 those routes the same way a driver client wraps driver commands, and it uses the same public extension API. Read
-[writing-a-driver-client.md](writing-a-driver-client.md) for the rules (own package name, public modules only, `ClashPolicy`);
+[Writing a driver client](driver-client.md) for the rules (own package name, public modules only, `ClashPolicy`);
 `examples/acme_driver/src/acme_appium/logs_plugin.py` is the working reference and the plugin modules of this repository
 (`plugins/images`, `plugins/execute_driver`, `plugins/storage`) follow the same shape.
 

@@ -60,6 +60,7 @@ jobs:
             gecko: appium-geckodriver
             chromium: appium-chromium-driver
             safari: appium-safari-driver
+            mac2: appium-mac2-driver
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
@@ -307,6 +308,53 @@ jobs:
           appium.log
           junit/
 
+  mac2_test:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.e2e), 'mac2_test')
+    name: Mac2 (Appium ${{ matrix.appium.version }})
+    strategy:
+      fail-fast: false
+      matrix:
+        appium: *appium_versions
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      XCODE_VERSION: '16.4'
+    steps:
+    - uses: actions/checkout@v7
+
+    - uses: ./.github/actions/install-appium
+      with:
+        version: ${{ matrix.appium.version }}
+
+    - name: Install the Mac2 driver
+      run: appium driver install --source=npm ${{ matrix.appium.mac2 }}
+
+    - name: Prepare macOS for the Mac2 driver
+      uses: ./.github/actions/mac2-permissions
+      with:
+        xcode-version: ${{ env.XCODE_VERSION }}
+
+    - name: Start Appium server
+      uses: ./.github/actions/setup-appium-server
+      with:
+        port: ${{ env.APPIUM_TEST_SERVER_PORT }}
+        host: ${{ env.APPIUM_TEST_SERVER_HOST }}
+
+    - uses: ./.github/actions/setup-test-python
+
+    - name: Run tests
+      run: bash .github/scripts/run-functional-tests.sh drivers/mac2/tests/functional/mac2_test.py
+
+    - name: Save test diagnostics
+      if: ${{ always() }}
+      uses: actions/upload-artifact@master
+      with:
+        name: appium-${{ matrix.appium.version }}-mac2-diagnostics
+        path: |
+          appium.log
+          junit/
+
   ios_test:
     needs: changes
     if: contains(fromJSON(needs.changes.outputs.e2e), 'ios_test')
@@ -334,15 +382,8 @@ jobs:
       with:
         version: ${{ matrix.appium.version }}
 
-    - name: Select Xcode
-      uses: maxim-lobanov/setup-xcode@v1
-      with:
-        xcode-version: ${{ env.XCODE_VERSION }}
-
     - name: Install drivers
-      run: &install_xcuitest |
-        appium driver install ${{ matrix.appium.xcuitest }}
-        appium driver run xcuitest download-wda-sim --platform=ios --outdir="$(dirname "$PREBUILT_WDA_PATH")"
+      run: &install_xcuitest appium driver install ${{ matrix.appium.xcuitest }}
 
     - name: Start Appium server
       uses: ./.github/actions/setup-appium-server
@@ -351,11 +392,13 @@ jobs:
         host: ${{ env.APPIUM_TEST_SERVER_HOST }}
         server_args: '--relaxed-security'
 
-    - name: Boot iOS simulator
-      uses: ./.github/actions/boot-ios-simulator
-      with:
-        model: ${{ env.IPHONE_MODEL }}
+    - name: Prepare the iOS simulator
+      uses: ./.github/actions/ios-simulator
+      with: &ios_simulator
+        xcode-version: ${{ env.XCODE_VERSION }}
+        device-name: ${{ env.IPHONE_MODEL }}
         os-version: ${{ env.IOS_VERSION }}
+        wda-path: ${{ env.PREBUILT_WDA_PATH }}
 
     - uses: ./.github/actions/setup-test-python
 
@@ -528,12 +571,6 @@ jobs:
       with:
         version: ${{ matrix.appium.version }}
 
-    - name: Select Xcode
-      if: matrix.e2e-tests == 'flutter-ios'
-      uses: maxim-lobanov/setup-xcode@v1
-      with:
-        xcode-version: ${{ env.XCODE_VERSION }}
-
     - name: Install drivers
       if: matrix.e2e-tests == 'flutter-android'
       run: appium driver install ${{ matrix.appium.uiautomator2 }}
@@ -566,12 +603,10 @@ jobs:
         disable-spellchecker: true
         disable-animations: true
 
-    - name: Boot iOS simulator
+    - name: Prepare the iOS simulator
       if: matrix.e2e-tests == 'flutter-ios'
-      uses: ./.github/actions/boot-ios-simulator
-      with:
-        model: ${{ env.IPHONE_MODEL }}
-        os-version: ${{ env.IOS_VERSION }}
+      uses: ./.github/actions/ios-simulator
+      with: *ios_simulator
 
     - name: Run iOS tests
       if: matrix.e2e-tests == 'flutter-ios'

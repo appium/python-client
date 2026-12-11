@@ -1,0 +1,51 @@
+name: Prepare an iOS simulator
+description: Selects Xcode, boots a simulator and downloads the prebuilt WebDriverAgent (the xcuitest driver must be installed).
+
+inputs:
+  xcode-version:
+    description: The version of Xcode
+    required: true
+  device-name:
+    description: The model of the simulator
+    required: true
+  os-version:
+    description: The iOS version of the simulator
+    required: true
+  wda-path:
+    description: The path the prebuilt WebDriverAgent app is expected at
+    required: true
+
+runs:
+  using: composite
+  steps:
+  - name: Select Xcode
+    uses: maxim-lobanov/setup-xcode@v1
+    with:
+      xcode-version: ${{ inputs.xcode-version }}
+
+  # Disables the non-essential services of the simulator, so it settles fast and does not starve the tests.
+  # Pinned to a commit because the action runs sudo.
+  - name: Slim down the simulator
+    uses: appium/appium-workflows/.github/actions/slim-simulator@b65e1c003aa744056ca38a63dca5d6d4f5ffac91 # main
+    with:
+      platform: iOS
+      model: ${{ inputs.device-name }}
+      version: ${{ inputs.os-version }}
+
+  - name: Prepare the simulator
+    uses: futureware-tech/simulator-action@v6
+    with:
+      model: ${{ inputs.device-name }}
+      os_version: ${{ inputs.os-version }}
+      wait_for_boot: true
+      # erasing the device would drop the services disabled above
+      erase_before_boot: false
+      settle_timeout_seconds: 60
+      settle_cpu_threshold_percent: 30
+      shutdown_after_job: false
+
+  - name: Download the prebuilt WDA
+    shell: bash
+    env:
+      WDA_PATH: ${{ inputs.wda-path }}
+    run: appium driver run xcuitest download-wda -- --platform=ios --kind=sim --outdir="$(dirname "$WDA_PATH")"

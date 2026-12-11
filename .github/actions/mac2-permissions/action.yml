@@ -1,0 +1,39 @@
+name: Prepare macOS for the Mac2 driver
+description: >-
+  Selects Xcode, grants Accessibility to Xcode Helper (the TCC database is writable on the hosted runners, where SIP is
+  off) and enables the automation mode without authentication, as the Mac2 driver requires.
+
+inputs:
+  xcode-version:
+    description: The version of Xcode
+    required: true
+
+runs:
+  using: composite
+  steps:
+  - name: Select Xcode
+    uses: maxim-lobanov/setup-xcode@v1
+    with:
+      xcode-version: ${{ inputs.xcode-version }}
+
+  - name: Grant Accessibility to Xcode Helper
+    shell: bash
+    run: |
+      if csrutil status | grep -qi enabled; then
+        echo "::error::System Integrity Protection is enabled, the Accessibility permission cannot be granted"
+        exit 1
+      fi
+      helper="$(xcode-select -p)/Platforms/MacOSX.platform/Developer/Library/Xcode/Agents/Xcode Helper.app/Contents/MacOS/Xcode Helper"
+      test -f "$helper"
+      # a path-based grant (client_type 1), the same way the driver's own CI does it
+      sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" <<SQL
+      INSERT OR REPLACE INTO access
+        (service, client, client_type, auth_value, auth_reason, auth_version, indirect_object_identifier, flags, last_modified)
+      VALUES
+        ('kTCCServiceAccessibility', '${helper}', 1, 2, 3, 1, 'UNUSED', 0, CAST(strftime('%s', 'now') AS INTEGER));
+      SQL
+      sudo launchctl kickstart -k system/com.apple.tccd 2>/dev/null || sudo pkill -HUP tccd || true
+
+  - name: Enable the automation mode without authentication
+    shell: bash
+    run: sudo automationmodetool enable-automationmode-without-authentication || true

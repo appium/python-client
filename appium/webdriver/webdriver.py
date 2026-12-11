@@ -13,7 +13,7 @@
 # limitations under the License.
 
 import copy
-from collections.abc import Callable, Generator
+from collections.abc import Callable, Generator, Mapping
 from ipaddress import AddressValueError, IPv6Address
 from typing import TYPE_CHECKING, Any
 
@@ -33,6 +33,7 @@ from appium.common.logger import logger
 from appium.options.common.base import APPIUM_PREFIX, AppiumOptions
 
 from .appium_connection import AppiumConnection
+from .clash_policy import ClashPolicy
 from .client_config import AppiumClientConfig
 from .errorhandler import MobileErrorHandler
 from .extensions.action_helpers import ActionHelpers
@@ -116,9 +117,9 @@ class ExtensionBase:
         #. Remove added commands (if needed)
             .. code-block:: python
 
-                # New commands are added by `setattr`. They remain in the module,
-                # so you should explicitly delete them to define the same name method
-                # with different arguments or process in the method.
+                # New methods are bound to this driver instance only (other drivers
+                # are not affected). They are removed with the driver; call this to
+                # remove them earlier.
                 driver.delete_extensions()
 
 
@@ -167,6 +168,9 @@ class ExtensionBase:
             driver.custom_method_name(element.id)
 
     """
+
+    clash_policy: ClashPolicy = ClashPolicy.FAIL
+    """What to do when the driver already has a method or a command with this name."""
 
     def __init__(self, execute: Callable[[str, dict], dict[str, Any]]):
         self._execute = execute
@@ -310,13 +314,18 @@ class WebDriver(
         for extension in self._extensions:
             instance = extension(self.execute)
             method_name = instance.method_name()
-            if hasattr(WebDriver, method_name):
+            policy = instance.clash_policy
+            if hasattr(self, method_name):
+                if policy is ClashPolicy.FAIL:
+                    raise ValueError(f"The driver already has the attribute '{method_name}'")
+                if policy is ClashPolicy.KEEP_EXISTING:
+                    continue
                 logger.debug(f"Overriding the method '{method_name}'")
 
-            # add a new method named 'instance.method_name()' and call it
-            setattr(WebDriver, method_name, getattr(instance, method_name))
             method, url_cmd = instance.add_command()
-            self.command_executor.add_command(method_name, method.upper(), url_cmd)
+            self.add_commands({method_name: (method, url_cmd)}, policy=policy)
+            # bound to this instance only, never to the class
+            setattr(self, method_name, getattr(instance, method_name))
 
     @classmethod
     def attach_to(
@@ -353,12 +362,45 @@ class WebDriver(
         ) -> list['MobileWebElement']: ...
 
     def delete_extensions(self) -> None:
-        """Delete extensions added in the class with 'setattr'"""
+        """Remove the extension methods added to this driver instance."""
         for extension in self._extensions:
-            instance = extension(self.execute)
-            method_name = instance.method_name()
-            if hasattr(WebDriver, method_name):
-                delattr(WebDriver, method_name)
+            method_name = extension(self.execute).method_name()
+            self.__dict__.pop(method_name, None)
+
+    def add_commands(
+        self,
+        commands: Mapping[str, tuple[str, str]],
+        policy: ClashPolicy = ClashPolicy.FAIL,
+    ) -> None:
+        """Register extra commands for this driver instance only.
+
+        Args:
+            commands: Command name to the pair of an HTTP method and a URL template,
+                e.g. `{'my_command': ('GET', '/session/$sessionId/my/path')}`.
+            policy: What to do when the command name is already registered
+                (W3C and Appium commands included) with a different definition.
+                Registering the same definition again is always a no-op.
+
+        Raises:
+            ValueError: A command name is taken and the policy is `ClashPolicy.FAIL`.
+        """
+        for name, (method, url) in commands.items():
+            definition = (method.upper(), url)
+            existing = self.command_executor.get_command(name)
+            if existing is not None and tuple(existing) != definition:
+                if policy is ClashPolicy.FAIL:
+                    raise ValueError(f"The command '{name}' is already registered as {tuple(existing)}")
+                if policy is ClashPolicy.KEEP_EXISTING:
+                    continue
+            self._own_command_table()
+            self.command_executor.add_command(name, *definition)
+
+    def _own_command_table(self) -> None:
+        """Make sure this driver's connection does not share its command table with other connections."""
+        executor = self.command_executor
+        if not getattr(executor, '_appium_owns_commands', False):
+            executor._commands = dict(executor._commands)
+            setattr(executor, '_appium_owns_commands', True)
 
     def _update_command_executor(self, keep_alive: bool) -> None:
         """Update command executor following directConnect feature"""
@@ -544,6 +586,7 @@ class WebDriver(
             raise WebDriverException("You can only set the orientation to 'LANDSCAPE' and 'PORTRAIT'")
 
     def _add_commands(self) -> None:
+        self._own_command_table()
         # call the overridden command binders from all mixin classes except for
         # appium.webdriver.webdriver.WebDriver and its sub-classes
         # https://github.com/appium/python-client/issues/342

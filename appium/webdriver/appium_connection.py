@@ -50,6 +50,13 @@ class AppiumConnection(RemoteConnection):
     user_agent = f'{PREFIX_HEADER}{library_version()} ({RemoteConnection.user_agent})'
     extra_headers = {}
 
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        # Selenium shares one command table between all connections: copy it so commands
+        # registered by one driver never leak into another one.
+        self._commands = dict(self._commands)
+        self._appium_owns_commands = True
+
     @classmethod
     def get_remote_connection_headers(cls, parsed_url: 'ParseResult', keep_alive: bool = True) -> dict[str, Any]:
         """Override get_remote_connection_headers in RemoteConnection to control the extra headers.

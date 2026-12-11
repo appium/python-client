@@ -12,22 +12,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 BASELINE = Path(__file__).with_name('vocabulary_baseline.txt')
 
-# Core scope: everything except driver-specific packages (shrinks as modules move out in Phase 1)
 CORE = [
     'appium/common',
     'appium/_internal',
-    'appium/options/common',
+    'appium/options',
     'appium/protocols',
-    'appium/webdriver/common',
-    'appium/webdriver/webdriver.py',
-    'appium/webdriver/webelement.py',
-    'appium/webdriver/appium_connection.py',
-    'appium/webdriver/appium_service.py',
-    'appium/webdriver/client_config.py',
-    'appium/webdriver/errorhandler.py',
-    'appium/webdriver/switch_to.py',
-    'appium/webdriver/locator_converter.py',
-    'appium/webdriver/appium_command.py',
+    'appium/webdriver',
 ]
 STRONG = re.compile(r'android|xcuit|uiautomator|espresso|flutter|wincore|mac2|safari|gecko|chromium', re.IGNORECASE)
 WEAK = re.compile(r'(?<![A-Za-z])(?:ios|IOS|iOS)(?![a-z])|(?<![a-z])windows', re.IGNORECASE)

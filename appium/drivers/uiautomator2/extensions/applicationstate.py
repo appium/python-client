@@ -13,7 +13,9 @@
 # limitations under the License.
 
 
-class ClipboardContentType:
-    PLAINTEXT = 'plaintext'
-    IMAGE = 'image'
-    URL = 'url'
+class ApplicationState:
+    NOT_INSTALLED = 0
+    NOT_RUNNING = 1
+    RUNNING_IN_BACKGROUND_SUSPENDED = 2
+    RUNNING_IN_BACKGROUND = 3
+    RUNNING_IN_FOREGROUND = 4

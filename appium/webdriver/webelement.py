@@ -19,7 +19,7 @@ from selenium.webdriver.common.utils import keys_to_typing
 from selenium.webdriver.remote.command import Command as RemoteCommand
 from selenium.webdriver.remote.remote_connection import RemoteConnection
 from selenium.webdriver.remote.webelement import WebElement as SeleniumWebElement
-from typing_extensions import Self
+from typing_extensions import Self, deprecated
 
 from .appium_command import AppiumCommand as Command
 
@@ -125,6 +125,7 @@ class WebElement(SeleniumWebElement):
         return self
 
     @property
+    @deprecated('The driver-only location_in_view route is deprecated. Use element.rect or element.location instead.')
     def location_in_view(self) -> dict[str, int]:
         """Gets the location of an element relative to the view.
 

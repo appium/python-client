@@ -14,7 +14,7 @@
 
 import httpretty
 
-from appium.webdriver.extensions.android.gsm import GsmCallActions, GsmSignalStrength, GsmVoiceState
+from appium.drivers.uiautomator2.extensions.gsm import GsmCallActions, GsmSignalStrength, GsmVoiceState
 from appium.webdriver.webdriver import WebDriver
 from test.unit.helper.test_helper import android_w3c_driver, appium_command, get_httpretty_request_body
 

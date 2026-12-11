@@ -14,7 +14,7 @@
 
 import httpretty
 
-from appium.webdriver.clipboard_content_type import ClipboardContentType
+from appium.drivers.uiautomator2.extensions.clipboard_content_type import ClipboardContentType
 from test.unit.helper.test_helper import android_w3c_driver, appium_command, get_httpretty_request_body, ios_w3c_driver
 
 

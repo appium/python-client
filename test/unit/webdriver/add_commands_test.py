@@ -3,6 +3,7 @@ import json
 import httpretty
 import pytest
 
+from appium.drivers.xcuitest.extensions.applications import Applications
 from appium.webdriver.clash_policy import ClashPolicy
 from appium.webdriver.webdriver import ExtensionBase, WebDriver
 from test.unit.helper.test_helper import (
@@ -115,14 +116,14 @@ class TestExtensions:
         driver = ios_w3c_driver_with_extensions([_extension('background_app', policy=ClashPolicy.REPLACE)])
         other = ios_w3c_driver()
 
-        assert driver.background_app.__func__ is not WebDriver.background_app
-        assert other.background_app.__func__ is WebDriver.background_app
+        assert driver.background_app.__func__ is not Applications.background_app
+        assert other.background_app.__func__ is Applications.background_app
 
         driver.delete_extensions()
-        assert driver.background_app.__func__ is WebDriver.background_app
+        assert driver.background_app.__func__ is Applications.background_app
 
     @httpretty.activate
     def test_keep_existing_skips_the_extension(self):
         driver = ios_w3c_driver_with_extensions([_extension('background_app', policy=ClashPolicy.KEEP_EXISTING)])
 
-        assert driver.background_app.__func__ is WebDriver.background_app
+        assert driver.background_app.__func__ is Applications.background_app

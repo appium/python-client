@@ -13,7 +13,7 @@
 # limitations under the License.
 
 
-from appium.webdriver.extensions.android.nativekey import (
+from appium.drivers.uiautomator2.extensions.nativekey import (
     AndroidKey,
     AndroidKeyMetastate,
 )

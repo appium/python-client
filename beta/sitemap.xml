@@ -1561,6 +1561,9 @@
         <loc>https://appium.github.io/python-client/beta/concepts/connection/</loc>
       </url>
       <url>
+        <loc>https://appium.github.io/python-client/beta/concepts/local-server/</loc>
+      </url>
+      <url>
         <loc>https://appium.github.io/python-client/beta/concepts/settings-and-contexts/</loc>
       </url>
       <url>
@@ -1616,6 +1619,9 @@
       </url>
       <url>
         <loc>https://appium.github.io/python-client/beta/getting-started/installation/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/getting-started/troubleshooting/</loc>
       </url>
       <url>
         <loc>https://appium.github.io/python-client/beta/guides/events-and-logs/</loc>

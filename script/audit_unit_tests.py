@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 WIRE_MARKERS = (
-    'assert_last_wire',
+    'last_wire',
     'get_httpretty_request_body',
     'last_request',
     'latest_requests',

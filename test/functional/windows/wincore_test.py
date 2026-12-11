@@ -16,8 +16,8 @@ import os
 from pathlib import Path
 
 from appium import webdriver
+from appium.drivers.wincore import WincoreBy
 from appium.options.windows import WincoreOptions
-from appium.webdriver.common.appiumby import AppiumBy
 from test.helpers.constants import SERVER_URL_BASE
 
 
@@ -28,6 +28,6 @@ def test_find_character_map_font_selector():
     with webdriver.Remote(SERVER_URL_BASE, options=options) as driver:
         driver.implicitly_wait(10)
         font_selector = driver.find_element(
-            AppiumBy.WINDOWS_UI_AUTOMATION, "new PropertyCondition(AutomationElement.AutomationIdProperty, '105')"
+            WincoreBy.WINDOWS_UI_AUTOMATION, "new PropertyCondition(AutomationElement.AutomationIdProperty, '105')"
         )
         assert font_selector.get_attribute('AutomationId') == '105'

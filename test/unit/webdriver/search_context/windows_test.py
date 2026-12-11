@@ -17,8 +17,8 @@ import json
 import httpretty
 
 from appium import webdriver
+from appium.drivers.wincore import WincoreBy
 from appium.options.common import AppiumOptions
-from appium.webdriver.common.appiumby import AppiumBy
 from test.helpers.constants import SERVER_URL_BASE
 from test.unit.helper.test_helper import appium_command, get_httpretty_request_body
 
@@ -37,7 +37,7 @@ def test_find_element_by_windows_ui_automation():
     )
 
     condition = "new PropertyCondition(AutomationElement.NameProperty, 'OK')"
-    element = driver.find_element(AppiumBy.WINDOWS_UI_AUTOMATION, condition)
+    element = driver.find_element(WincoreBy.WINDOWS_UI_AUTOMATION, condition)
 
     assert element.id == 'ok-button'
     assert get_httpretty_request_body(httpretty.last_request()) == {'using': '-windows uiautomation', 'value': condition}

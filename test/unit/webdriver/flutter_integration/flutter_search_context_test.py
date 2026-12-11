@@ -14,7 +14,7 @@
 
 import httpretty
 
-from appium.webdriver.common.appiumby import AppiumBy
+from appium.drivers.flutter_integration import FlutterBy
 from test.unit.helper.test_helper import appium_command, flutter_w3c_driver, get_httpretty_request_body
 
 
@@ -27,7 +27,7 @@ class TestFlutterSearchContext:
             appium_command('/session/1234567890/element'),
             body='{"value": {"element-6066-11e4-a52e-4f735466cecf": "element-id"}}',
         )
-        el = driver.find_element(AppiumBy.FLUTTER_INTEGRATION_KEY, 'Flutter UI Key')
+        el = driver.find_element(FlutterBy.FLUTTER_INTEGRATION_KEY, 'Flutter UI Key')
 
         d = get_httpretty_request_body(httpretty.last_request())
         assert d['using'] == '-flutter key'
@@ -43,7 +43,7 @@ class TestFlutterSearchContext:
             body='{"value": [{"element-6066-11e4-a52e-4f735466cecf": "child-element-id1"}, '
             '{"element-6066-11e4-a52e-4f735466cecf": "child-element-id2"}]}',
         )
-        els = driver.find_elements(AppiumBy.FLUTTER_INTEGRATION_KEY, 'Flutter UI Key')
+        els = driver.find_elements(FlutterBy.FLUTTER_INTEGRATION_KEY, 'Flutter UI Key')
 
         d = get_httpretty_request_body(httpretty.last_request())
         assert d['using'] == '-flutter key'
@@ -59,7 +59,7 @@ class TestFlutterSearchContext:
             appium_command('/session/1234567890/element'),
             body='{"value": {"element-6066-11e4-a52e-4f735466cecf": "element-id"}}',
         )
-        el = driver.find_element(AppiumBy.FLUTTER_INTEGRATION_TEXT, 'Flutter UI Text')
+        el = driver.find_element(FlutterBy.FLUTTER_INTEGRATION_TEXT, 'Flutter UI Text')
 
         d = get_httpretty_request_body(httpretty.last_request())
         assert d['using'] == '-flutter text'
@@ -75,7 +75,7 @@ class TestFlutterSearchContext:
             body='{"value": [{"element-6066-11e4-a52e-4f735466cecf": "child-element-id1"}, '
             '{"element-6066-11e4-a52e-4f735466cecf": "child-element-id2"}]}',
         )
-        els = driver.find_elements(AppiumBy.FLUTTER_INTEGRATION_TEXT, 'Flutter UI Text')
+        els = driver.find_elements(FlutterBy.FLUTTER_INTEGRATION_TEXT, 'Flutter UI Text')
 
         d = get_httpretty_request_body(httpretty.last_request())
         assert d['using'] == '-flutter text'
@@ -91,7 +91,7 @@ class TestFlutterSearchContext:
             appium_command('/session/1234567890/element'),
             body='{"value": {"element-6066-11e4-a52e-4f735466cecf": "element-id"}}',
         )
-        el = driver.find_element(AppiumBy.FLUTTER_INTEGRATION_SEMANTICS_LABEL, 'Flutter UI Semantics Label')
+        el = driver.find_element(FlutterBy.FLUTTER_INTEGRATION_SEMANTICS_LABEL, 'Flutter UI Semantics Label')
 
         d = get_httpretty_request_body(httpretty.last_request())
         assert d['using'] == '-flutter semantics label'
@@ -107,7 +107,7 @@ class TestFlutterSearchContext:
             body='{"value": [{"element-6066-11e4-a52e-4f735466cecf": "child-element-id1"}, '
             '{"element-6066-11e4-a52e-4f735466cecf": "child-element-id2"}]}',
         )
-        els = driver.find_elements(AppiumBy.FLUTTER_INTEGRATION_SEMANTICS_LABEL, 'Flutter UI Semantics Label')
+        els = driver.find_elements(FlutterBy.FLUTTER_INTEGRATION_SEMANTICS_LABEL, 'Flutter UI Semantics Label')
 
         d = get_httpretty_request_body(httpretty.last_request())
         assert d['using'] == '-flutter semantics label'
@@ -123,7 +123,7 @@ class TestFlutterSearchContext:
             appium_command('/session/1234567890/element'),
             body='{"value": {"element-6066-11e4-a52e-4f735466cecf": "element-id"}}',
         )
-        el = driver.find_element(AppiumBy.FLUTTER_INTEGRATION_TYPE, 'Flutter UI Type')
+        el = driver.find_element(FlutterBy.FLUTTER_INTEGRATION_TYPE, 'Flutter UI Type')
 
         d = get_httpretty_request_body(httpretty.last_request())
         assert d['using'] == '-flutter type'
@@ -139,7 +139,7 @@ class TestFlutterSearchContext:
             body='{"value": [{"element-6066-11e4-a52e-4f735466cecf": "child-element-id1"}, '
             '{"element-6066-11e4-a52e-4f735466cecf": "child-element-id2"}]}',
         )
-        els = driver.find_elements(AppiumBy.FLUTTER_INTEGRATION_TYPE, 'Flutter UI Type')
+        els = driver.find_elements(FlutterBy.FLUTTER_INTEGRATION_TYPE, 'Flutter UI Type')
 
         d = get_httpretty_request_body(httpretty.last_request())
         assert d['using'] == '-flutter type'
@@ -155,7 +155,7 @@ class TestFlutterSearchContext:
             appium_command('/session/1234567890/element'),
             body='{"value": {"element-6066-11e4-a52e-4f735466cecf": "element-id"}}',
         )
-        el = driver.find_element(AppiumBy.FLUTTER_INTEGRATION_TEXT_CONTAINING, 'Flutter UI Partial Text')
+        el = driver.find_element(FlutterBy.FLUTTER_INTEGRATION_TEXT_CONTAINING, 'Flutter UI Partial Text')
 
         d = get_httpretty_request_body(httpretty.last_request())
         assert d['using'] == '-flutter text containing'
@@ -172,7 +172,7 @@ class TestFlutterSearchContext:
             '{"element-6066-11e4-a52e-4f735466cecf": "child-element-id2"}]}',
         )
         els = driver.find_elements(
-            AppiumBy.FLUTTER_INTEGRATION_TEXT_CONTAINING,
+            FlutterBy.FLUTTER_INTEGRATION_TEXT_CONTAINING,
             'Flutter UI Partial Text',
         )
 

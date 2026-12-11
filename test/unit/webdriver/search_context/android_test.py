@@ -17,13 +17,15 @@ import json
 import httpretty
 import pytest
 
+from appium.drivers.espresso import EspressoBy
+from appium.drivers.uiautomator2 import UiAutomator2By
 from appium.webdriver.common.appiumby import AppiumBy
 from appium.webdriver.webelement import WebElement as AppiumWebElement
 from test.unit.helper.test_helper import android_w3c_driver, appium_command, get_httpretty_request_body
 
 
 class TestWebDriverAndroidSearchContext:
-    @pytest.mark.parametrize('by', [AppiumBy, AppiumBy()])
+    @pytest.mark.parametrize('by', [UiAutomator2By, UiAutomator2By()])
     def test_android_uiautomator_deprecation(self, by):
         with pytest.warns(DeprecationWarning, match='Use ANDROID_PREDICATE or ANDROID_CLASS_CHAIN'):
             assert by.ANDROID_UIAUTOMATOR == '-android uiautomator'
@@ -32,9 +34,9 @@ class TestWebDriverAndroidSearchContext:
         ('by', 'strategy', 'selector'),
         [
             (AppiumBy.ID, 'id', 'id data'),
-            (AppiumBy.ANDROID_TEXT, 'text', 'Sign in'),
-            (AppiumBy.ANDROID_PREDICATE, '-android predicate string', "text == 'Gallery'"),
-            (AppiumBy.ANDROID_CLASS_CHAIN, '-android class chain', '**/android.widget.Button[2]'),
+            (EspressoBy.ANDROID_TEXT, 'text', 'Sign in'),
+            (UiAutomator2By.ANDROID_PREDICATE, '-android predicate string', "text == 'Gallery'"),
+            (UiAutomator2By.ANDROID_CLASS_CHAIN, '-android class chain', '**/android.widget.Button[2]'),
         ],
     )
     @httpretty.activate
@@ -99,7 +101,7 @@ class TestWebDriverAndroidSearchContext:
             body='{"value": {"element-6066-11e4-a52e-4f735466cecf": "element-id"}}',
         )
         el = driver.find_element(
-            by=AppiumBy.ANDROID_DATA_MATCHER,
+            by=EspressoBy.ANDROID_DATA_MATCHER,
             value=json.dumps({'name': 'title', 'args': ['title', 'Animation'], 'class': 'class name'}),
         )
 
@@ -121,7 +123,7 @@ class TestWebDriverAndroidSearchContext:
             '{"element-6066-11e4-a52e-4f735466cecf": "element-id2"}]}',
         )
         els = driver.find_elements(
-            by=AppiumBy.ANDROID_DATA_MATCHER, value=json.dumps({'name': 'title', 'args': ['title', 'Animation']})
+            by=EspressoBy.ANDROID_DATA_MATCHER, value=json.dumps({'name': 'title', 'args': ['title', 'Animation']})
         )
 
         d = get_httpretty_request_body(httpretty.last_request())
@@ -136,7 +138,7 @@ class TestWebDriverAndroidSearchContext:
     def test_find_elements_by_android_data_matcher_no_value(self):
         driver = android_w3c_driver()
         httpretty.register_uri(httpretty.POST, appium_command('/session/1234567890/elements'), body='{"value": []}')
-        els = driver.find_elements(by=AppiumBy.ANDROID_DATA_MATCHER, value='{}')
+        els = driver.find_elements(by=EspressoBy.ANDROID_DATA_MATCHER, value='{}')
 
         d = get_httpretty_request_body(httpretty.last_request())
         assert d['using'] == '-android datamatcher'
@@ -153,7 +155,7 @@ class TestWebDriverAndroidSearchContext:
             body='{"value": {"element-6066-11e4-a52e-4f735466cecf": "child-element-id"}}',
         )
         el = element.find_element(
-            by=AppiumBy.ANDROID_DATA_MATCHER,
+            by=EspressoBy.ANDROID_DATA_MATCHER,
             value=json.dumps({'name': 'title', 'args': ['title', 'Animation'], 'class': 'class name'}),
         )
 
@@ -176,7 +178,7 @@ class TestWebDriverAndroidSearchContext:
             '{"element-6066-11e4-a52e-4f735466cecf": "child-element-id2"}]}',
         )
         els = element.find_elements(
-            by=AppiumBy.ANDROID_DATA_MATCHER, value=json.dumps({'name': 'title', 'args': ['title', 'Animation']})
+            by=EspressoBy.ANDROID_DATA_MATCHER, value=json.dumps({'name': 'title', 'args': ['title', 'Animation']})
         )
 
         d = get_httpretty_request_body(httpretty.last_request())
@@ -194,7 +196,7 @@ class TestWebDriverAndroidSearchContext:
         httpretty.register_uri(
             httpretty.POST, appium_command('/session/1234567890/element/element_id/elements'), body='{"value": []}'
         )
-        els = element.find_elements(by=AppiumBy.ANDROID_DATA_MATCHER, value='{}')
+        els = element.find_elements(by=EspressoBy.ANDROID_DATA_MATCHER, value='{}')
 
         d = get_httpretty_request_body(httpretty.last_request())
         assert d['using'] == '-android datamatcher'

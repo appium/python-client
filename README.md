@@ -278,7 +278,7 @@ def test_android_click(appium_service, android_driver_factory):
         el.click()
 ```
 
-With the WinCore driver, use `AppiumBy.WINDOWS_UI_AUTOMATION` to find Windows elements by a UI Automation condition.
+With the WinCore driver, use `WincoreBy.WINDOWS_UI_AUTOMATION` (`from appium.drivers.wincore import WincoreBy`) to find Windows elements by a UI Automation condition.
 
 ### Available `options`
 

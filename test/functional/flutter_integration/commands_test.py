@@ -15,7 +15,7 @@
 import os
 from typing import TYPE_CHECKING
 
-from appium.webdriver.common.appiumby import AppiumBy
+from appium.drivers.flutter_integration import FlutterBy
 from appium.webdriver.extensions.flutter_integration.flutter_finder import FlutterFinder
 from appium.webdriver.extensions.flutter_integration.scroll_directions import ScrollDirection
 
@@ -26,7 +26,7 @@ if TYPE_CHECKING:
 
 def _open_screen(driver: 'WebDriver', flutter_command: 'FlutterCommand', screen_name: str) -> None:
     """Helper function to open a specific screen in the Flutter app."""
-    driver.find_element(AppiumBy.FLUTTER_INTEGRATION_TEXT, 'Login').click()
+    driver.find_element(FlutterBy.FLUTTER_INTEGRATION_TEXT, 'Login').click()
     element = flutter_command.scroll_till_visible(FlutterFinder.by_text(screen_name))
     element.click()
 
@@ -92,29 +92,29 @@ def test_double_click_command(driver: 'WebDriver', flutter_command: 'FlutterComm
     """Test Flutter double click command."""
     _open_screen(driver, flutter_command, 'Double Tap')
 
-    double_tap_button = driver.find_element(AppiumBy.FLUTTER_INTEGRATION_KEY, 'double_tap_button').find_element(
-        AppiumBy.FLUTTER_INTEGRATION_TEXT, 'Double Tap'
+    double_tap_button = driver.find_element(FlutterBy.FLUTTER_INTEGRATION_KEY, 'double_tap_button').find_element(
+        FlutterBy.FLUTTER_INTEGRATION_TEXT, 'Double Tap'
     )
     assert double_tap_button.text == 'Double Tap'
 
     flutter_command.perform_double_click(double_tap_button)
-    assert driver.find_element(AppiumBy.FLUTTER_INTEGRATION_TEXT_CONTAINING, 'Successful').text == 'Double Tap Successful'
+    assert driver.find_element(FlutterBy.FLUTTER_INTEGRATION_TEXT_CONTAINING, 'Successful').text == 'Double Tap Successful'
 
-    driver.find_element(AppiumBy.FLUTTER_INTEGRATION_TEXT, 'Ok').click()
+    driver.find_element(FlutterBy.FLUTTER_INTEGRATION_TEXT, 'Ok').click()
     flutter_command.perform_double_click(double_tap_button, (10, 2))
-    assert driver.find_element(AppiumBy.FLUTTER_INTEGRATION_TEXT_CONTAINING, 'Successful').text == 'Double Tap Successful'
+    assert driver.find_element(FlutterBy.FLUTTER_INTEGRATION_TEXT_CONTAINING, 'Successful').text == 'Double Tap Successful'
 
-    driver.find_element(AppiumBy.FLUTTER_INTEGRATION_TEXT, 'Ok').click()
+    driver.find_element(FlutterBy.FLUTTER_INTEGRATION_TEXT, 'Ok').click()
 
 
 def test_long_press_command(driver: 'WebDriver', flutter_command: 'FlutterCommand') -> None:
     """Test Flutter long press command."""
     _open_screen(driver, flutter_command, 'Long Press')
 
-    long_press_button = driver.find_element(AppiumBy.FLUTTER_INTEGRATION_KEY, 'long_press_button')
+    long_press_button = driver.find_element(FlutterBy.FLUTTER_INTEGRATION_KEY, 'long_press_button')
     flutter_command.perform_long_press(long_press_button)
 
-    success_pop_up = driver.find_element(AppiumBy.FLUTTER_INTEGRATION_TEXT, 'It was a long press')
+    success_pop_up = driver.find_element(FlutterBy.FLUTTER_INTEGRATION_TEXT, 'It was a long press')
     assert success_pop_up.text == 'It was a long press'
     assert success_pop_up.is_displayed() == True
 
@@ -123,10 +123,10 @@ def test_drag_and_drop_command(driver: 'WebDriver', flutter_command: 'FlutterCom
     """Test Flutter drag and drop command."""
     _open_screen(driver, flutter_command, 'Drag & Drop')
 
-    drag_element = driver.find_element(AppiumBy.FLUTTER_INTEGRATION_KEY, 'drag_me')
-    drop_element = driver.find_element(AppiumBy.FLUTTER_INTEGRATION_KEY, 'drop_zone')
+    drag_element = driver.find_element(FlutterBy.FLUTTER_INTEGRATION_KEY, 'drag_me')
+    drop_element = driver.find_element(FlutterBy.FLUTTER_INTEGRATION_KEY, 'drop_zone')
     flutter_command.perform_drag_and_drop(drag_element, drop_element)
-    assert driver.find_element(AppiumBy.FLUTTER_INTEGRATION_TEXT, 'The box is dropped').is_displayed() == True
+    assert driver.find_element(FlutterBy.FLUTTER_INTEGRATION_TEXT, 'The box is dropped').is_displayed() == True
 
 
 def test_camera_mocking(driver: 'WebDriver', flutter_command: 'FlutterCommand') -> None:
@@ -138,11 +138,11 @@ def test_camera_mocking(driver: 'WebDriver', flutter_command: 'FlutterCommand') 
 
     image_id = flutter_command.inject_mock_image(success_qr_file_path)
     flutter_command.inject_mock_image(second_qr_file_path)
-    driver.find_element(AppiumBy.FLUTTER_INTEGRATION_KEY, 'capture_image').click()
-    driver.find_element(AppiumBy.FLUTTER_INTEGRATION_TEXT, 'PICK').click()
-    assert driver.find_element(AppiumBy.FLUTTER_INTEGRATION_TEXT, 'SecondInjectedImage').is_displayed() == True
+    driver.find_element(FlutterBy.FLUTTER_INTEGRATION_KEY, 'capture_image').click()
+    driver.find_element(FlutterBy.FLUTTER_INTEGRATION_TEXT, 'PICK').click()
+    assert driver.find_element(FlutterBy.FLUTTER_INTEGRATION_TEXT, 'SecondInjectedImage').is_displayed() == True
 
     flutter_command.activate_injected_image(image_id)
-    driver.find_element(AppiumBy.FLUTTER_INTEGRATION_KEY, 'capture_image').click()
-    driver.find_element(AppiumBy.FLUTTER_INTEGRATION_TEXT, 'PICK').click()
-    assert driver.find_element(AppiumBy.FLUTTER_INTEGRATION_TEXT, 'Success!').is_displayed() == True
+    driver.find_element(FlutterBy.FLUTTER_INTEGRATION_KEY, 'capture_image').click()
+    driver.find_element(FlutterBy.FLUTTER_INTEGRATION_TEXT, 'PICK').click()
+    assert driver.find_element(FlutterBy.FLUTTER_INTEGRATION_TEXT, 'Success!').is_displayed() == True

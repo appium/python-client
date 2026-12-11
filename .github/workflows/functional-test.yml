@@ -315,7 +315,7 @@ jobs:
       with:
         api-level: ${{ env.API_LEVEL }}
         script: |
-          bash .github/scripts/run-functional-tests.sh test/functional/flutter_integration/*_test.py
+          bash .github/scripts/run-functional-tests.sh drivers/flutter_integration/tests/functional/*_test.py
         target: default
         disable-spellchecker: true
         disable-animations: true
@@ -329,7 +329,7 @@ jobs:
 
     - name: Run iOS tests
       if: matrix.e2e-tests == 'flutter-ios'
-      run: bash .github/scripts/run-functional-tests.sh test/functional/flutter_integration/*_test.py
+      run: bash .github/scripts/run-functional-tests.sh drivers/flutter_integration/tests/functional/*_test.py
       env:
         PLATFORM: ios
         LOCAL_PREBUILT_WDA: ${{ env.PREBUILT_WDA_PATH }}

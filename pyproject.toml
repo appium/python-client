@@ -64,9 +64,11 @@ dev = [
   "appium-python-client-gecko-driver",
   "appium-python-client-chromium-driver",
   "appium-python-client-wincore-driver",
+  "appium-python-client-flutter-integration-driver",
 ]
 
 [tool.uv.sources]
+appium-python-client-flutter-integration-driver = { workspace = true }
 appium-python-client-wincore-driver = { workspace = true }
 appium-python-client-chromium-driver = { workspace = true }
 appium-python-client-gecko-driver = { workspace = true }
@@ -238,6 +240,7 @@ allow_indirect_imports = true
 [tool.mypy]
 explicit_package_bases = true
 mypy_path = [
+  "$MYPY_CONFIG_FILE_DIR/drivers/flutter_integration/src",
   "$MYPY_CONFIG_FILE_DIR/drivers/wincore/src",
   "$MYPY_CONFIG_FILE_DIR/drivers/chromium/src",
   "$MYPY_CONFIG_FILE_DIR/drivers/gecko/src",

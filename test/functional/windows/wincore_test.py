@@ -15,9 +15,7 @@
 import os
 from pathlib import Path
 
-from appium import webdriver
-from appium.drivers.wincore import WincoreBy
-from appium.options.windows import WincoreOptions
+from appium.drivers.wincore import WincoreBy, WincoreDriver, WincoreOptions
 from test.helpers.constants import SERVER_URL_BASE
 
 
@@ -25,7 +23,7 @@ def test_find_character_map_font_selector():
     charmap = Path(os.environ['SYSTEMROOT']) / 'System32' / 'charmap.exe'
     options = WincoreOptions()
     options.app = str(charmap)
-    with webdriver.Remote(SERVER_URL_BASE, options=options) as driver:
+    with WincoreDriver(SERVER_URL_BASE, options=options) as driver:
         driver.implicitly_wait(10)
         font_selector = driver.find_element(
             WincoreBy.WINDOWS_UI_AUTOMATION, "new PropertyCondition(AutomationElement.AutomationIdProperty, '105')"

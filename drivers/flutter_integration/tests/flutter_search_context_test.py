@@ -15,7 +15,7 @@
 import httpretty
 
 from appium.drivers.flutter_integration import FlutterBy
-from test.unit.drivers.flutter_integration.helper import flutter_w3c_driver
+from drivers.flutter_integration.tests.helper import flutter_w3c_driver
 from test.unit.helper.test_helper import appium_command, get_httpretty_request_body
 
 

@@ -60,9 +60,11 @@ dev = [
   "libcst~=1.9",
   # workspace members, installed editable
   "appium-python-client-mac2-driver",
+  "appium-python-client-safari-driver",
 ]
 
 [tool.uv.sources]
+appium-python-client-safari-driver = { workspace = true }
 appium-python-client-mac2-driver = { workspace = true }
 
 [build-system]
@@ -230,6 +232,7 @@ allow_indirect_imports = true
 [tool.mypy]
 explicit_package_bases = true
 mypy_path = [
+  "$MYPY_CONFIG_FILE_DIR/drivers/safari/src",
   "$MYPY_CONFIG_FILE_DIR/src",
   "$MYPY_CONFIG_FILE_DIR/drivers/mac2/src",
 ]

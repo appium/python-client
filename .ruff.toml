@@ -24,7 +24,7 @@ select = [
 
 # modules live in drivers/*/src, outside ruff's default source roots
 [lint.isort]
-known-first-party = ["appium", "appium_testkit", "test"]
+known-first-party = ["appium", "appium_testkit", "acme_appium", "test"]
 
 [lint.pylint]
 max-args = 6

@@ -12,6 +12,7 @@ resolution-markers = [
 
 [manifest]
 members = [
+    "acme-appium-example",
     "appium-python-client",
     "appium-python-client-chromium-driver",
     "appium-python-client-espresso-driver",
@@ -39,6 +40,17 @@ sdist = { url = "https://files.pythonhosted.org/packages/bc/c1/bbac6a50d02774f91
 wheels = [
     { url = "https://files.pythonhosted.org/packages/8d/3f/95338030883d8c8b91223b4e21744b04d11b161a3ef117295d8241f50ab4/accessible_pygments-0.0.5-py3-none-any.whl", hash = "sha256:88ae3211e68a1d0b011504b2ffc1691feafce124b845bd072ab6f9f66f34d4b7", size = 1395903, upload-time = "2024-05-10T11:23:08.421Z" },
 ]
+
+[[package]]
+name = "acme-appium-example"
+version = "0.0.0"
+source = { editable = "examples/acme_driver" }
+dependencies = [
+    { name = "appium-python-client" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "appium-python-client", editable = "." }]
 
 [[package]]
 name = "alabaster"
@@ -121,6 +133,7 @@ xcuitest = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "acme-appium-example" },
     { name = "appium-python-client-testkit" },
     { name = "httpretty" },
     { name = "import-linter", version = "2.15", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
@@ -190,6 +203,7 @@ provides-extras = ["chromium", "espresso", "flutter-integration", "gecko", "mac2
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "acme-appium-example", editable = "examples/acme_driver" },
     { name = "appium-python-client-testkit", editable = "testkit" },
     { name = "httpretty", specifier = "~=1.1" },
     { name = "import-linter", specifier = "~=2.5" },

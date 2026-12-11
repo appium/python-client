@@ -154,21 +154,18 @@ upload_to_vcs_release = true
 root_package = "appium"
 include_external_packages = false
 
-# Phase 0: target edges (core never imports driver code, drivers are independent); today's violations are baselined
-# in ignore_imports and must shrink to empty by the end of Phase 1.
+# Target edges: core never imports driver or plugin code; drivers and plugins are independent of each other.
 [[tool.importlinter.contracts]]
 name = "Core does not import driver code"
 type = "forbidden"
 source_modules = [
   "appium.common",
-  "appium.options.common",
+  "appium._internal",
+  "appium.options",
   "appium.protocols",
-  "appium.webdriver.common",
-  "appium.webdriver.webdriver",
-  "appium.webdriver.webelement",
+  "appium.webdriver",
 ]
 forbidden_modules = [
-  "appium.webdriver.extensions.android",
   "appium.drivers.uiautomator2",
   "appium.drivers.espresso",
   "appium.drivers.xcuitest",
@@ -182,17 +179,7 @@ forbidden_modules = [
   "appium.plugins.execute_driver",
   "appium.plugins.storage",
 ]
-ignore_imports = [
-  "appium.webdriver.webdriver -> appium.webdriver.extensions.android.activities",
-  "appium.webdriver.webdriver -> appium.webdriver.extensions.android.common",
-  "appium.webdriver.webdriver -> appium.webdriver.extensions.android.display",
-  "appium.webdriver.webdriver -> appium.webdriver.extensions.android.gsm",
-  "appium.webdriver.webdriver -> appium.webdriver.extensions.android.network",
-  "appium.webdriver.webdriver -> appium.webdriver.extensions.android.performance",
-  "appium.webdriver.webdriver -> appium.webdriver.extensions.android.power",
-  "appium.webdriver.webdriver -> appium.webdriver.extensions.android.sms",
-  "appium.webdriver.webdriver -> appium.webdriver.extensions.android.system_bars",
-]
+ignore_imports = []
 
 [[tool.importlinter.contracts]]
 name = "Drivers are independent of each other"

@@ -1011,7 +1011,7 @@ class TestSubModuleWebDriver:
 
     @httpretty.activate
     def test_compare_commands(self):
-        driver_base = android_w3c_driver()
+        driver_base = self.android_w3c_driver(WebDriver)
         driver_sub = self.android_w3c_driver(SubWebDriver)
         driver_subsub = self.android_w3c_driver(SubSubWebDriver)
 

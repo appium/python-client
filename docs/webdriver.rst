@@ -29,14 +29,6 @@ webdriver.appium\_service module
    :show-inheritance:
    :undoc-members:
 
-webdriver.applicationstate module
----------------------------------
-
-.. automodule:: webdriver.applicationstate
-   :members:
-   :show-inheritance:
-   :undoc-members:
-
 webdriver.client\_config module
 -------------------------------
 
@@ -45,26 +37,10 @@ webdriver.client\_config module
    :show-inheritance:
    :undoc-members:
 
-webdriver.clipboard\_content\_type module
------------------------------------------
-
-.. automodule:: webdriver.clipboard_content_type
-   :members:
-   :show-inheritance:
-   :undoc-members:
-
 webdriver.command\_method module
 --------------------------------
 
 .. automodule:: webdriver.command_method
-   :members:
-   :show-inheritance:
-   :undoc-members:
-
-webdriver.connectiontype module
--------------------------------
-
-.. automodule:: webdriver.connectiontype
    :members:
    :show-inheritance:
    :undoc-members:

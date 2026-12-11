@@ -1,14 +1,6 @@
 webdriver.extensions package
 ============================
 
-Subpackages
------------
-
-.. toctree::
-   :maxdepth: 4
-
-   webdriver.extensions.android
-
 Submodules
 ----------
 
@@ -20,66 +12,10 @@ webdriver.extensions.action\_helpers module
    :show-inheritance:
    :undoc-members:
 
-webdriver.extensions.applications module
-----------------------------------------
-
-.. automodule:: webdriver.extensions.applications
-   :members:
-   :show-inheritance:
-   :undoc-members:
-
-webdriver.extensions.clipboard module
--------------------------------------
-
-.. automodule:: webdriver.extensions.clipboard
-   :members:
-   :show-inheritance:
-   :undoc-members:
-
 webdriver.extensions.context module
 -----------------------------------
 
 .. automodule:: webdriver.extensions.context
-   :members:
-   :show-inheritance:
-   :undoc-members:
-
-webdriver.extensions.device\_time module
-----------------------------------------
-
-.. automodule:: webdriver.extensions.device_time
-   :members:
-   :show-inheritance:
-   :undoc-members:
-
-webdriver.extensions.execute\_mobile\_command module
-----------------------------------------------------
-
-.. automodule:: webdriver.extensions.execute_mobile_command
-   :members:
-   :show-inheritance:
-   :undoc-members:
-
-webdriver.extensions.hw\_actions module
----------------------------------------
-
-.. automodule:: webdriver.extensions.hw_actions
-   :members:
-   :show-inheritance:
-   :undoc-members:
-
-webdriver.extensions.keyboard module
-------------------------------------
-
-.. automodule:: webdriver.extensions.keyboard
-   :members:
-   :show-inheritance:
-   :undoc-members:
-
-webdriver.extensions.location module
-------------------------------------
-
-.. automodule:: webdriver.extensions.location
    :members:
    :show-inheritance:
    :undoc-members:
@@ -96,22 +32,6 @@ webdriver.extensions.logs module
 --------------------------------
 
 .. automodule:: webdriver.extensions.logs
-   :members:
-   :show-inheritance:
-   :undoc-members:
-
-webdriver.extensions.remote\_fs module
---------------------------------------
-
-.. automodule:: webdriver.extensions.remote_fs
-   :members:
-   :show-inheritance:
-   :undoc-members:
-
-webdriver.extensions.screen\_record module
-------------------------------------------
-
-.. automodule:: webdriver.extensions.screen_record
    :members:
    :show-inheritance:
    :undoc-members:

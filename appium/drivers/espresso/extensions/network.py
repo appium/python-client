@@ -44,7 +44,7 @@ class Network(CanExecuteCommands, CanExecuteScripts):
         """Returns an integer bitmask specifying the network connection type.
 
         Android only.
-        Possible values are available through the enumeration `appium.webdriver.ConnectionType`
+        Possible values are available through the enumeration `appium.drivers.espresso.extensions.connectiontype.ConnectionType`
 
         This API only works reliably on emulators (any version) and real devices
         since API level 31.
@@ -81,7 +81,7 @@ class Network(CanExecuteCommands, CanExecuteScripts):
             | 6 (All network on) | 1    | 1    | 0             |
             +--------------------+------+------+---------------+
 
-        These are available through the enumeration `appium.webdriver.ConnectionType`
+        These are available through the enumeration `appium.drivers.espresso.extensions.connectiontype.ConnectionType`
 
         This API only works reliably on emulators (any version) and real devices
         since API level 31.
@@ -90,7 +90,7 @@ class Network(CanExecuteCommands, CanExecuteScripts):
         `mobile: getConnectivity` execute methods.
 
         Args:
-            connection_type: a member of the enum `appium.webdriver.ConnectionType`
+            connection_type: a member of the enum `appium.drivers.espresso.extensions.connectiontype.ConnectionType`
 
         Returns:
             The current network connection bitmask after applying the change

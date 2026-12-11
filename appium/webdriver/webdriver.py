@@ -38,27 +38,9 @@ from .clash_policy import ClashPolicy
 from .client_config import AppiumClientConfig
 from .errorhandler import AppiumErrorHandler
 from .extensions.action_helpers import ActionHelpers
-from .extensions.android.activities import Activities
-from .extensions.android.common import Common
-from .extensions.android.display import Display
-from .extensions.android.gsm import Gsm
-from .extensions.android.network import Network
-from .extensions.android.performance import Performance
-from .extensions.android.power import Power
-from .extensions.android.sms import Sms
-from .extensions.android.system_bars import SystemBars
-from .extensions.applications import Applications
-from .extensions.clipboard import Clipboard
 from .extensions.context import Context
-from .extensions.device_time import DeviceTime
-from .extensions.execute_mobile_command import ExecuteMobileCommand
-from .extensions.hw_actions import HardwareActions
-from .extensions.keyboard import Keyboard
-from .extensions.location import Location
 from .extensions.log_event import LogEvent
 from .extensions.logs import Logs
-from .extensions.remote_fs import RemoteFS
-from .extensions.screen_record import ScreenRecord
 from .extensions.session import Session
 from .extensions.settings import Settings
 from .locator_converter import AppiumLocatorConverter
@@ -238,29 +220,11 @@ def _get_direct_connect_value(caps: dict[str, Any], key: str) -> Any:
 class WebDriver(
     Remote,
     ActionHelpers,
-    Activities,
-    Applications,
-    Clipboard,
     Context,
-    Common,
-    DeviceTime,
-    Display,
-    ExecuteMobileCommand,
-    Gsm,
-    HardwareActions,
-    Keyboard,
-    Location,
     LogEvent,
     Logs,
-    Network,
-    Performance,
-    Power,
-    RemoteFS,
-    ScreenRecord,
     Session,
     Settings,
-    Sms,
-    SystemBars,
 ):
     def __init__(
         self,

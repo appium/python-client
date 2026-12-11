@@ -15,6 +15,7 @@ BASELINE = Path(__file__).with_name('vocabulary_baseline.txt')
 # Core scope: everything except driver-specific packages (shrinks as modules move out in Phase 1)
 CORE = [
     'appium/common',
+    'appium/_internal',
     'appium/options/common',
     'appium/protocols',
     'appium/webdriver/common',
@@ -26,7 +27,7 @@ CORE = [
     'appium/webdriver/errorhandler.py',
     'appium/webdriver/switch_to.py',
     'appium/webdriver/locator_converter.py',
-    'appium/webdriver/mobilecommand.py',
+    'appium/webdriver/appium_command.py',
 ]
 STRONG = re.compile(r'android|xcuit|uiautomator|espresso|flutter|wincore|mac2|safari|gecko|chromium', re.IGNORECASE)
 WEAK = re.compile(r'(?<![A-Za-z])(?:ios|IOS|iOS)(?![a-z])|(?<![a-z])windows', re.IGNORECASE)

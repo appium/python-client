@@ -15,7 +15,7 @@
 import httpretty
 
 from appium.webdriver.common.appiumby import AppiumBy
-from appium.webdriver.webelement import WebElement as MobileWebElement
+from appium.webdriver.webelement import WebElement as AppiumWebElement
 from test.unit.helper.test_helper import appium_command, get_httpretty_request_body, ios_w3c_driver
 
 
@@ -55,7 +55,7 @@ class TestWebDriverIOSSearchContext:
     @httpretty.activate
     def test_find_child_elements_by_ios_predicate(self):
         driver = ios_w3c_driver()
-        element = MobileWebElement(driver, 'element_id')
+        element = AppiumWebElement(driver, 'element_id')
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/element/element_id/elements'),
@@ -105,7 +105,7 @@ class TestWebDriverIOSSearchContext:
     @httpretty.activate
     def test_find_child_elements_by_ios_class_chain(self):
         driver = ios_w3c_driver()
-        element = MobileWebElement(driver, 'element_id')
+        element = AppiumWebElement(driver, 'element_id')
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/element/element_id/elements'),

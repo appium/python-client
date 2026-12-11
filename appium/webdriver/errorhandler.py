@@ -22,7 +22,7 @@ from selenium.webdriver.remote import errorhandler
 import appium.common.exceptions as appium_exceptions
 
 
-class MobileErrorHandler(errorhandler.ErrorHandler):
+class AppiumErrorHandler(errorhandler.ErrorHandler):
     def check_response(self, response: dict[str, Any]) -> None:
         """Handle W3C and HTTP error responses, retaining Appium-specific exception mappings."""
         payload = response.get('value', '')

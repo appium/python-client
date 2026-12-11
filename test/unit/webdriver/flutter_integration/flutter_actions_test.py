@@ -17,11 +17,11 @@ import os
 import httpretty
 import pytest
 
-from appium.common.helper import encode_file_to_base64
+from appium._internal.helper import encode_file_to_base64
 from appium.webdriver.extensions.flutter_integration.flutter_commands import FlutterCommand
 from appium.webdriver.extensions.flutter_integration.flutter_finder import FlutterFinder
 from appium.webdriver.extensions.flutter_integration.scroll_directions import ScrollDirection
-from appium.webdriver.webelement import WebElement as MobileWebElement
+from appium.webdriver.webelement import WebElement as AppiumWebElement
 from test.unit.helper.test_helper import appium_command, flutter_w3c_driver, get_httpretty_request_body
 
 
@@ -36,7 +36,7 @@ class TestFlutterActions:
             appium_command('/session/1234567890/execute/sync'),
         )
 
-        element = MobileWebElement(driver, 'element_id')
+        element = AppiumWebElement(driver, 'element_id')
         flutter.perform_double_click(element, (10, 20))
 
         request_body = get_httpretty_request_body(httpretty.last_request())
@@ -55,8 +55,8 @@ class TestFlutterActions:
             appium_command('/session/1234567890/execute/sync'),
         )
 
-        drag_element = MobileWebElement(driver, 'element_id1')
-        drop_element = MobileWebElement(driver, 'element_id2')
+        drag_element = AppiumWebElement(driver, 'element_id1')
+        drop_element = AppiumWebElement(driver, 'element_id2')
         flutter.perform_drag_and_drop(drag_element, drop_element)
 
         request_body = get_httpretty_request_body(httpretty.last_request())

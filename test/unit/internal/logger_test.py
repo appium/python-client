@@ -18,7 +18,7 @@ from collections.abc import Iterator
 
 import pytest
 
-from appium.common.logger import logger, setup_logger
+from appium._internal.logger import logger, setup_logger
 
 
 @pytest.fixture(autouse=True)

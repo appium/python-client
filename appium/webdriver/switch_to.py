@@ -18,17 +18,17 @@ from typing import TYPE_CHECKING
 from selenium.webdriver.remote.switch_to import SwitchTo
 from typing_extensions import Self
 
-from .mobilecommand import MobileCommand
+from .appium_command import AppiumCommand
 
 if TYPE_CHECKING:
-    from .webelement import WebElement as MobileWebElement
+    from .webelement import WebElement as AppiumWebElement
 
 
-class MobileSwitchTo(SwitchTo):
+class AppiumSwitchTo(SwitchTo):
     if TYPE_CHECKING:
 
         @property
-        def active_element(self) -> MobileWebElement: ...
+        def active_element(self) -> AppiumWebElement: ...
 
     def context(self, context_name: str | None) -> Self:
         """Sets the context for the current session.
@@ -40,5 +40,5 @@ class MobileSwitchTo(SwitchTo):
         Usage:
             driver.switch_to.context('WEBVIEW_1')
         """
-        self._driver.execute(MobileCommand.SWITCH_TO_CONTEXT, {'name': context_name})
+        self._driver.execute(AppiumCommand.SWITCH_TO_CONTEXT, {'name': context_name})
         return self

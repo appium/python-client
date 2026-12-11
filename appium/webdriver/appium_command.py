@@ -13,7 +13,7 @@
 # limitations under the License.
 
 
-class MobileCommand:
+class AppiumCommand:
     # Common
     GET_SESSION = 'getSession'
     GET_APPIUM_SESSION_CAPABILITIES = 'getAppiumSessionCapabilities'

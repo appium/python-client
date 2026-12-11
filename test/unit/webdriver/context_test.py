@@ -14,7 +14,7 @@
 
 import httpretty
 
-from appium.webdriver.webelement import WebElement as MobileWebElement
+from appium.webdriver.webelement import WebElement as AppiumWebElement
 from test.unit.helper.test_helper import android_w3c_driver, appium_command, get_httpretty_request_body
 
 
@@ -63,5 +63,5 @@ class TestWebDriverContext:
 
         el = driver.switch_to.active_element
 
-        assert isinstance(el, MobileWebElement)
+        assert isinstance(el, AppiumWebElement)
         assert el.id == 'active-element-id'

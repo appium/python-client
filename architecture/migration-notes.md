@@ -9,3 +9,9 @@
   registered (W3C included) with a different definition raise unless a policy is given.
 - Each `AppiumConnection` owns its command table (Selenium shares one dict between all connections), so commands registered by one driver no longer
   appear in other drivers.
+
+## Terminology and internals
+- `appium.webdriver.mobilecommand.MobileCommand` -> `appium.webdriver.appium_command.AppiumCommand` (no alias; the codemod rewrites imports and usages).
+- `MobileErrorHandler` -> `AppiumErrorHandler`, `MobileSwitchTo` -> `AppiumSwitchTo` (same modules). The `mobile:` execute prefix and `ExecuteMobileCommand` are unchanged.
+- `appium.common.helper` and `appium.common.logger` moved to `appium._internal.helper` / `appium._internal.logger` (private, not public API). The logger name changed
+  from `appium.common.logger` to `appium._internal.logger`.

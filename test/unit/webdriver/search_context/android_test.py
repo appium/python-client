@@ -18,7 +18,7 @@ import httpretty
 import pytest
 
 from appium.webdriver.common.appiumby import AppiumBy
-from appium.webdriver.webelement import WebElement as MobileWebElement
+from appium.webdriver.webelement import WebElement as AppiumWebElement
 from test.unit.helper.test_helper import android_w3c_driver, appium_command, get_httpretty_request_body
 
 
@@ -50,7 +50,7 @@ class TestWebDriverAndroidSearchContext:
         d = get_httpretty_request_body(httpretty.last_request())
         assert d['using'] == strategy
         assert d['value'] == selector
-        assert isinstance(el, MobileWebElement)
+        assert isinstance(el, AppiumWebElement)
 
     @httpretty.activate
     def test_find_elements_by_id(self):
@@ -69,12 +69,12 @@ class TestWebDriverAndroidSearchContext:
         d = get_httpretty_request_body(httpretty.last_request())
         assert d['using'] == 'id'
         assert d['value'] == 'id data'
-        assert isinstance(els[0], MobileWebElement)
+        assert isinstance(els[0], AppiumWebElement)
 
     @httpretty.activate
     def test_find_child_element_by_id(self):
         driver = android_w3c_driver()
-        element = MobileWebElement(driver, 'element_id')
+        element = AppiumWebElement(driver, 'element_id')
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/element/element_id/element'),
@@ -88,7 +88,7 @@ class TestWebDriverAndroidSearchContext:
         d = get_httpretty_request_body(httpretty.last_request())
         assert d['using'] == 'id'
         assert d['value'] == 'id data'
-        assert isinstance(el, MobileWebElement)
+        assert isinstance(el, AppiumWebElement)
 
     @httpretty.activate
     def test_find_element_by_android_data_matcher(self):
@@ -146,7 +146,7 @@ class TestWebDriverAndroidSearchContext:
     @httpretty.activate
     def test_find_child_element_by_android_data_matcher(self):
         driver = android_w3c_driver()
-        element = MobileWebElement(driver, 'element_id')
+        element = AppiumWebElement(driver, 'element_id')
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/element/element_id/element'),
@@ -168,7 +168,7 @@ class TestWebDriverAndroidSearchContext:
     @httpretty.activate
     def test_find_child_elements_by_android_data_matcher(self):
         driver = android_w3c_driver()
-        element = MobileWebElement(driver, 'element_id')
+        element = AppiumWebElement(driver, 'element_id')
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/element/element_id/elements'),
@@ -190,7 +190,7 @@ class TestWebDriverAndroidSearchContext:
     @httpretty.activate
     def test_find_child_elements_by_android_data_matcher_no_value(self):
         driver = android_w3c_driver()
-        element = MobileWebElement(driver, 'element_id')
+        element = AppiumWebElement(driver, 'element_id')
         httpretty.register_uri(
             httpretty.POST, appium_command('/session/1234567890/element/element_id/elements'), body='{"value": []}'
         )

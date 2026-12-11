@@ -23,9 +23,9 @@ from selenium.webdriver.common.by import By
 
 from appium import webdriver
 from appium.options.android import UiAutomator2Options
+from appium.webdriver.appium_command import AppiumCommand
 from appium.webdriver.appium_connection import AppiumConnection
 from appium.webdriver.client_config import AppiumClientConfig
-from appium.webdriver.mobilecommand import MobileCommand
 from appium.webdriver.webdriver import ExtensionBase, WebDriver, _get_remote_connection_and_client_config
 from test.helpers.constants import SERVER_URL_BASE
 from test.unit.helper.test_helper import (
@@ -579,7 +579,7 @@ class TestWebDriverWebDriver:
     def test_legacy_session_details(self, details):
         driver = ios_w3c_driver()
         httpretty.register_uri(httpretty.GET, appium_command('/session/1234567890'), body=json.dumps({'value': details}))
-        assert driver.execute(MobileCommand.GET_CAPABILITIES)['value'] == details
+        assert driver.execute(AppiumCommand.GET_CAPABILITIES)['value'] == details
         with patch('appium.webdriver.extensions.session.logger.warning') as warn:
             assert driver.events == details.get('events', {})
         if 'events' in details:
@@ -597,7 +597,7 @@ class TestWebDriverWebDriver:
             appium_command('/session/1234567890/appium/capabilities'),
             body=json.dumps({'value': {'capabilities': capabilities}}),
         )
-        assert driver.execute(MobileCommand.GET_CAPABILITIES)['value'] == capabilities
+        assert driver.execute(AppiumCommand.GET_CAPABILITIES)['value'] == capabilities
         httpretty.register_uri(
             httpretty.POST, appium_command('/session/1234567890/appium/events'), body=json.dumps({'value': {'started': [1]}})
         )
@@ -613,7 +613,7 @@ class TestWebDriverWebDriver:
             httpretty.GET, appium_command('/session/1234567890/appium/capabilities'), body=json.dumps({'value': value})
         )
         with pytest.raises(WebDriverException, match='Expected a capabilities dictionary'):
-            driver.execute(MobileCommand.GET_CAPABILITIES)
+            driver.execute(AppiumCommand.GET_CAPABILITIES)
 
     @httpretty.activate
     def test_events_logs_unexpected_error(self):

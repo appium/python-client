@@ -14,8 +14,8 @@
 
 from typing_extensions import Self
 
-from appium.common.helper import extract_const_attributes
-from appium.common.logger import logger
+from appium._internal.helper import extract_const_attributes
+from appium._internal.logger import logger
 from appium.protocols.webdriver.can_execute_commands import CanExecuteCommands
 from appium.protocols.webdriver.can_execute_scripts import CanExecuteScripts
 

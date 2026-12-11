@@ -16,7 +16,7 @@ import httpretty
 
 from appium.webdriver.extensions.flutter_integration.flutter_commands import FlutterCommand
 from appium.webdriver.extensions.flutter_integration.flutter_finder import FlutterFinder
-from appium.webdriver.webelement import WebElement as MobileWebElement
+from appium.webdriver.webelement import WebElement as AppiumWebElement
 from test.unit.helper.test_helper import appium_command, flutter_w3c_driver, get_httpretty_request_body
 
 
@@ -53,7 +53,7 @@ class TestFlutterWaits:
             appium_command('/session/1234567890/execute/sync'),
         )
 
-        element = MobileWebElement(driver, 'element_id')
+        element = AppiumWebElement(driver, 'element_id')
         flutter.wait_for_visible(element, 5)
 
         request_body = get_httpretty_request_body(httpretty.last_request())
@@ -94,7 +94,7 @@ class TestFlutterWaits:
             appium_command('/session/1234567890/execute/sync'),
         )
 
-        element = MobileWebElement(driver, 'element_id')
+        element = AppiumWebElement(driver, 'element_id')
         flutter.wait_for_invisible(element, 5)
 
         request_body = get_httpretty_request_body(httpretty.last_request())

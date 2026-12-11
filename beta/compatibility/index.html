@@ -353,6 +353,8 @@
       
         
       
+        
+      
     
     
     
@@ -379,12 +381,14 @@
       
         
       
+        
+      
     
     
     
     
       <li class="md-tabs__item">
-        <a href="../concepts/connection/" class="md-tabs__link">
+        <a href="../concepts/settings-and-contexts/" class="md-tabs__link">
           
   
   Concepts
@@ -742,23 +746,6 @@
         
       
       
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Compatibility
-
-    
-  </span>
-  
-  
-
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
       <a href="././" class="md-nav__link md-nav__link--active">
         
   
@@ -774,37 +761,6 @@
   
 
       </a>
-      
-        
-
-
-<nav class="md-nav md-nav--secondary" aria-label="On this page">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      On this page
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#session-information-on-appium-server-3-and-4" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Session information on Appium Server 3 and 4
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
       
     </li>
   
@@ -1328,6 +1284,8 @@
       
         
       
+        
+      
     
     
     
@@ -1426,6 +1384,33 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/events-and-logs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Events and Logs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -1442,6 +1427,8 @@
   
     
     
+      
+        
       
         
       
@@ -1488,6 +1475,33 @@
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/settings-and-contexts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Settings and Contexts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
               
                 
                   
@@ -2407,11 +2421,6 @@
                       
                     
                     
-                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-                      <div class="md-sidebar-button__wrapper">
-                        <label class="md-sidebar-button" for="__toc"></label>
-                      </div>
-                    
                   
                   <div class="md-sidebar__inner">
                     
@@ -2423,25 +2432,6 @@
   
     
   
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      On this page
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#session-information-on-appium-server-3-and-4" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Session information on Appium Server 3 and 4
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
   
 </nav>
                   </div>
@@ -2600,12 +2590,6 @@ For example, some changes in the Selenium binding could break the Appium client.
 We strongly recommend you manage dependencies with version management tools such as
 <a href="https://docs.astral.sh/uv/">uv</a> to keep compatible version combinations.</p>
 </blockquote>
-<h2 id="session-information-on-appium-server-3-and-4">Session information on Appium Server 3 and 4<a class="headerlink" href="#session-information-on-appium-server-3-and-4" title="Permanent link">&para;</a></h2>
-<p>Use <code>driver.capabilities</code> for the capabilities returned at session creation.
-To query the server again, use <code>driver.execute(AppiumCommand.GET_CAPABILITIES)['value']</code> on either version.</p>
-<p>On Appium 3, <code>driver.events</code> reads timings included in the session details when <code>appium:eventTimings</code> is enabled.
-On Appium 4, it reads the dedicated events endpoint. On both versions, <code>driver.get_events()</code> queries that
-endpoint directly and accepts an optional list of event names.</p>
 
 
 

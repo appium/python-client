@@ -21,16 +21,17 @@
   ],
   "e2e": {
     "drivers/wincore": ["wincore_test"],
-    "drivers/xcuitest": ["ios_test"],
-    "drivers/uiautomator2": ["android_test"],
+    "drivers/xcuitest": ["xcuitest_test"],
+    "drivers/espresso": ["espresso_test"],
+    "drivers/uiautomator2": ["uiautomator2_test"],
     "drivers/chromium": ["chromium_test"],
     "drivers/gecko": ["gecko_test"],
     "drivers/mac2": ["mac2_test"],
     "drivers/safari": ["safari_test"],
-    "drivers/flutter_integration": ["flutter_e2e_test"],
-    "plugins/execute_driver": ["fake_driver_test"],
-    "plugins/images": ["fake_driver_test"],
+    "drivers/flutter_integration": ["flutter_integration_e2e_test"],
+    "plugins/execute_driver": ["execute_driver_test"],
+    "plugins/images": ["images_test"],
     "plugins/storage": ["storage_test"],
-    "test/functional": ["android_test"]
+    "test/service": ["appium_service_test"]
   }
 }

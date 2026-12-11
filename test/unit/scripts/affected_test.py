@@ -6,7 +6,7 @@ from script.affected import CONFIG, ROOT, affected, module_dirs
 @pytest.fixture
 def one_e2e_job(monkeypatch):
     """Only xcuitest has an e2e job, so the tests do not depend on which modules have one."""
-    monkeypatch.setitem(CONFIG, 'e2e', {'drivers/xcuitest': ['ios_test']})
+    monkeypatch.setitem(CONFIG, 'e2e', {'drivers/xcuitest': ['xcuitest_test']})
 
 
 def test_a_module_change_runs_that_module_and_the_cross_module_tests_only(one_e2e_job):
@@ -23,7 +23,7 @@ def test_two_modules_run_two_modules_and_their_e2e_jobs(one_e2e_job):
     result = affected(['drivers/xcuitest/tests/a.py', 'drivers/gecko/pyproject.toml'])
 
     assert result['modules'] == ['drivers/gecko', 'drivers/xcuitest']
-    assert result['e2e'] == ['ios_test']
+    assert result['e2e'] == ['xcuitest_test']
 
 
 @pytest.mark.parametrize(
@@ -72,11 +72,11 @@ def test_the_sample_client_only_runs_its_own_tests():
     assert result['core'] is False
 
 
-def test_the_core_functional_test_only_runs_the_android_e2e_job():
-    result = affected(['test/functional/appium_service_test.py'])
+def test_the_core_functional_test_only_runs_the_appium_service_e2e_job():
+    result = affected(['test/service/appium_service_test.py'])
 
     assert result['unit'] is False
-    assert result['e2e'] == ['android_test']
+    assert result['e2e'] == ['appium_service_test']
 
 
 def test_a_forced_full_run_runs_everything():
@@ -86,6 +86,6 @@ def test_a_forced_full_run_runs_everything():
 def test_the_e2e_scopes_name_real_modules_and_real_workflow_jobs():
     workflow = (ROOT / '.github' / 'workflows' / 'functional-test.yml').read_text()
     for scope, jobs in CONFIG['e2e'].items():
-        assert scope in module_dirs() or scope == 'test/functional'
+        assert scope in module_dirs() or scope == 'test/service'
         for job in jobs:
             assert f'\n  {job}:\n' in workflow, f'{job} is not a job of functional-test.yml'

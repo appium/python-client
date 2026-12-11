@@ -137,10 +137,10 @@ jobs:
           appium.log
           junit/
 
-  fake_driver_test:
+  execute_driver_test:
     needs: changes
-    if: contains(fromJSON(needs.changes.outputs.e2e), 'fake_driver_test')
-    name: Plugins on the fake driver (Appium ${{ matrix.appium.version }})
+    if: contains(fromJSON(needs.changes.outputs.e2e), 'execute_driver_test')
+    name: Execute driver plugin (Appium ${{ matrix.appium.version }})
     strategy:
       fail-fast: false
       matrix:
@@ -154,10 +154,9 @@ jobs:
       with:
         version: ${{ matrix.appium.version }}
 
-    - name: Install the fake driver and the plugins
+    - name: Install the fake driver and the plugin
       run: |
         appium driver install --source=npm ${{ matrix.appium.fake }}
-        appium plugin install --source=npm ${{ matrix.appium.images }}
         appium plugin install ${{ matrix.appium.execute_driver }}
 
     - name: Start Appium server
@@ -165,21 +164,61 @@ jobs:
       with:
         port: ${{ env.APPIUM_TEST_SERVER_PORT }}
         host: ${{ env.APPIUM_TEST_SERVER_HOST }}
-        server_args: '--use-plugins=execute-driver,images --allow-insecure=*:execute_driver_script'
+        server_args: '--use-plugins=execute-driver --allow-insecure=*:execute_driver_script'
 
     - uses: ./.github/actions/setup-test-python
 
     - name: Run tests
-      run: >
-        bash .github/scripts/run-functional-tests.sh
-        plugins/execute_driver/tests/functional/execute_driver_test.py
-        plugins/images/tests/functional/images_test.py
+      run: bash .github/scripts/run-functional-tests.sh plugins/execute_driver/tests/functional/execute_driver_test.py
 
     - name: Save test diagnostics
       if: ${{ always() }}
       uses: actions/upload-artifact@master
       with:
-        name: appium-${{ matrix.appium.version }}-fake-driver-diagnostics
+        name: appium-${{ matrix.appium.version }}-execute-driver-diagnostics
+        path: |
+          appium.log
+          junit/
+
+  images_test:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.e2e), 'images_test')
+    name: Images plugin (Appium ${{ matrix.appium.version }})
+    strategy:
+      fail-fast: false
+      matrix:
+        appium: *appium_versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@v7
+
+    - uses: ./.github/actions/install-appium
+      with:
+        version: ${{ matrix.appium.version }}
+
+    - name: Install the fake driver and the plugin
+      run: |
+        appium driver install --source=npm ${{ matrix.appium.fake }}
+        appium plugin install --source=npm ${{ matrix.appium.images }}
+
+    - name: Start Appium server
+      uses: ./.github/actions/setup-appium-server
+      with:
+        port: ${{ env.APPIUM_TEST_SERVER_PORT }}
+        host: ${{ env.APPIUM_TEST_SERVER_HOST }}
+        server_args: '--use-plugins=images'
+
+    - uses: ./.github/actions/setup-test-python
+
+    - name: Run tests
+      run: bash .github/scripts/run-functional-tests.sh plugins/images/tests/functional/images_test.py
+
+    - name: Save test diagnostics
+      if: ${{ always() }}
+      uses: actions/upload-artifact@master
+      with:
+        name: appium-${{ matrix.appium.version }}-images-diagnostics
         path: |
           appium.log
           junit/
@@ -355,10 +394,92 @@ jobs:
           appium.log
           junit/
 
-  ios_test:
+  espresso_test:
     needs: changes
-    if: contains(fromJSON(needs.changes.outputs.e2e), 'ios_test')
-    name: iOS func_test_ios1 (Appium ${{ matrix.appium.version }})
+    if: contains(fromJSON(needs.changes.outputs.e2e), 'espresso_test')
+    name: Espresso (Appium ${{ matrix.appium.version }})
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        appium: *appium_versions
+    runs-on: ubuntu-latest
+    env:
+      API_LEVEL: 29
+      ARCH: x86
+    steps:
+    - uses: actions/checkout@v7
+
+    - uses: actions/setup-java@v6.3.0
+      with:
+        distribution: 'temurin'
+        java-version: '17'
+
+    - uses: ./.github/actions/install-appium
+      with:
+        version: ${{ matrix.appium.version }}
+
+    - name: Install the Espresso driver
+      run: appium driver install ${{ matrix.appium.espresso }}
+
+    - name: Start Appium server
+      uses: ./.github/actions/setup-appium-server
+      with:
+        port: ${{ env.APPIUM_TEST_SERVER_PORT }}
+        host: ${{ env.APPIUM_TEST_SERVER_HOST }}
+        server_args: '--relaxed-security'
+
+    - uses: ./.github/actions/setup-test-python
+
+    - name: Run tests on the emulator
+      uses: ./.github/actions/android-emulator
+      with:
+        api-level: ${{ env.API_LEVEL }}
+        arch: ${{ env.ARCH }}
+        script: bash .github/scripts/run-functional-tests.sh drivers/espresso/tests/functional/espresso_test.py
+
+    - name: Save test diagnostics
+      if: ${{ always() }}
+      uses: actions/upload-artifact@master
+      with:
+        name: appium-${{ matrix.appium.version }}-espresso-diagnostics
+        path: |
+          appium.log
+          junit/
+
+  appium_service_test:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.e2e), 'appium_service_test')
+    name: AppiumService (Appium ${{ matrix.appium.version }})
+    strategy:
+      fail-fast: false
+      matrix:
+        appium: *appium_versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@v7
+
+    - uses: ./.github/actions/install-appium
+      with:
+        version: ${{ matrix.appium.version }}
+
+    - uses: ./.github/actions/setup-test-python
+
+    - name: Run tests
+      run: bash .github/scripts/run-functional-tests.sh test/service/appium_service_test.py
+
+    - name: Save test diagnostics
+      if: ${{ always() }}
+      uses: actions/upload-artifact@master
+      with:
+        name: appium-${{ matrix.appium.version }}-appium-service-diagnostics
+        path: junit/
+
+  xcuitest_test:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.e2e), 'xcuitest_test')
+    name: XCUITest (Appium ${{ matrix.appium.version }})
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -411,17 +532,17 @@ jobs:
       if: ${{ always() }}
       uses: actions/upload-artifact@master
       with:
-        name: appium-${{ matrix.appium.version }}-ios-func_test_ios1-diagnostics
+        name: appium-${{ matrix.appium.version }}-xcuitest-diagnostics
         path: |
           appium.log
           junit/
           coverage.xml
           htmlcov/
 
-  android_test:
+  uiautomator2_test:
     needs: changes
-    if: contains(fromJSON(needs.changes.outputs.e2e), 'android_test')
-    name: Android func_test_android1 (Appium ${{ matrix.appium.version }})
+    if: contains(fromJSON(needs.changes.outputs.e2e), 'uiautomator2_test')
+    name: UiAutomator2 (Appium ${{ matrix.appium.version }})
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -451,59 +572,24 @@ jobs:
       with:
         version: ${{ matrix.appium.version }}
 
-    - name: Install drivers
-      run: |
-        appium driver install ${{ matrix.appium.uiautomator2 }}
-        appium driver install ${{ matrix.appium.espresso }}
-        appium plugin install ${{ matrix.appium.execute_driver }}
+    - name: Install the UiAutomator2 driver
+      run: appium driver install ${{ matrix.appium.uiautomator2 }}
 
     - name: Start Appium server
       uses: ./.github/actions/setup-appium-server
       with:
         port: ${{ env.APPIUM_TEST_SERVER_PORT }}
         host: ${{ env.APPIUM_TEST_SERVER_HOST }}
-        server_args: '--relaxed-security --use-plugins=execute-driver'
-
-    - name: Enable KVM group perms
-      run: &enable_kvm |
-        echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-        sudo udevadm control --reload-rules
-        sudo udevadm trigger --name-match=kvm
-
-    - name: AVD cache
-      uses: actions/cache@v6
-      id: avd-cache
-      with:
-        path: |
-          ~/.android/avd/*
-          ~/.android/adb*
-        key: avd-${{ env.API_LEVEL }}
-    - name: Create AVD and generate snapshot for caching
-      if: steps.avd-cache.outputs.cache-hit != 'true'
-      uses: reactivecircus/android-emulator-runner@v2
-      with:
-        api-level: ${{ env.API_LEVEL }}
-        arch: ${{ env.ARCH }}
-        target: google_apis
-        force-avd-creation: false
-        emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-        disable-animations: false
-        script: echo "Generated AVD snapshot for caching."
+        server_args: '--relaxed-security'
 
     - uses: ./.github/actions/setup-test-python
 
-    - name: Run tests
-      uses: reactivecircus/android-emulator-runner@v2
+    - name: Run tests on the emulator
+      uses: ./.github/actions/android-emulator
       with:
         api-level: ${{ env.API_LEVEL }}
         arch: ${{ env.ARCH }}
-        script: |
-          bash .github/scripts/run-functional-tests.sh test/functional/appium_service_test.py drivers/uiautomator2/tests/functional/chrome_test.py 
-        target: google_apis
-        profile: Nexus 5X
-        disable-spellchecker: true
-        disable-animations: true
-
+        script: bash .github/scripts/run-functional-tests.sh drivers/uiautomator2/tests/functional/chrome_test.py
       env:
         ANDROID_SDK_VERSION: ${{ env.API_LEVEL }}
         IGNORE_VERSION_SKIP: true
@@ -513,17 +599,17 @@ jobs:
       if: ${{ always() }}
       uses: actions/upload-artifact@master
       with:
-        name: appium-${{ matrix.appium.version }}-android-func_test_android1-diagnostics
+        name: appium-${{ matrix.appium.version }}-uiautomator2-diagnostics
         path: |
           appium.log
           junit/
           coverage.xml
           htmlcov/
 
-  flutter_e2e_test:
+  flutter_integration_e2e_test:
     needs: changes
-    if: contains(fromJSON(needs.changes.outputs.e2e), 'flutter_e2e_test')
-    name: flutter_e2e_test (${{ matrix.platform }}, ${{ matrix.e2e-tests }})
+    if: contains(fromJSON(needs.changes.outputs.e2e), 'flutter_integration_e2e_test')
+    name: Flutter Integration (${{ matrix.e2e-tests }})
     timeout-minutes: 60
     # These flutter integration driver tests are maintained by: MummanaSubramanya
     strategy:
@@ -565,7 +651,10 @@ jobs:
 
     - name: Enable KVM group perms
       if: matrix.e2e-tests == 'flutter-android'
-      run: *enable_kvm
+      run: |
+        echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+        sudo udevadm control --reload-rules
+        sudo udevadm trigger --name-match=kvm
 
     - uses: ./.github/actions/install-appium
       with:

@@ -320,8 +320,8 @@ markers = [
   "client_owned: behavior that the client implements itself and a mock cannot prove",
 ]
 testpaths = ["test/unit", "test/integration", "drivers", "plugins", "testkit", "examples"]
-# The functional (e2e) tests of a module live in <module>/tests/functional and need a running Appium server
-norecursedirs = ["functional", "*.egg", ".*", "build", "dist", "node_modules", "venv"]
+# The functional (e2e) tests live in <module>/tests/functional and test/service and need a running Appium server
+norecursedirs = ["functional", "service", "*.egg", ".*", "build", "dist", "node_modules", "venv"]
 
 [[tool.mypy.overrides]]
 module = ["httpretty", "httpretty.*"]

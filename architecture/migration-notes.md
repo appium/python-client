@@ -33,3 +33,8 @@
 - New `appium.drivers.mac2.Mac2Driver(WebDriver)`: use it instead of `webdriver.Remote` for Mac2 sessions (the generic `Remote` loses the device mixins in a later PR).
 - The Mac2-only option mixins now live in `appium.drivers.mac2.options` (`SystemHostOption` moved; `BundleIdOption`, `PrerunOption`, `PostrunOption`, `SystemPortOption` are
   copies, the originals stay in `appium.options.common` until the other drivers move). `ScreenRecord` is a copy in `appium.drivers.mac2.extensions`.
+
+## Safari driver module
+- `appium.options.ios.SafariOptions` -> `appium.drivers.safari.SafariOptions`; the `appium.options.ios.safari` package is removed (`appium.options.ios` keeps only `XCUITestOptions` until it moves).
+- New `appium.drivers.safari.SafariDriver(WebDriver)` for Safari sessions (macOS, iOS, iPadOS); the Safari driver has no locator strategies beyond W3C, so there is no `SafariBy`.
+- `SafariOptions` still defaults to `platformName: iOS` (what the driver itself falls back to); set `options.platform_name = 'mac'` for desktop Safari.

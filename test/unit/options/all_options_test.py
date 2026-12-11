@@ -22,12 +22,13 @@ from typing import Any, Union, get_args, get_origin, get_type_hints
 
 import pytest
 
+import appium.drivers.mac2.options as mac2_options_pkg
 import appium.options as options_pkg
+from appium.drivers.mac2 import Mac2Options
 from appium.options.android import EspressoOptions
 from appium.options.common.base import APPIUM_PREFIX, AppiumOptions
 from appium.options.gecko import GeckoOptions
 from appium.options.ios import SafariOptions, XCUITestOptions
-from appium.options.mac import Mac2Options
 from appium.options.windows import WincoreOptions, WindowsOptions
 
 # Most capabilities use appium:<lowerCamelCase property name>. Keep only the
@@ -82,7 +83,9 @@ def _discover_options_classes() -> tuple[list[type[AppiumOptions]], list[tuple[t
     concrete_classes: list[type[AppiumOptions]] = []
     mixin_entries: list[tuple[type, str, str]] = []
 
-    for modinfo in pkgutil.walk_packages(options_pkg.__path__, options_pkg.__name__ + '.'):
+    packages = [options_pkg, mac2_options_pkg]  # driver option packages are added as drivers move out of appium.options
+    walked = [m for pkg in packages for m in pkgutil.walk_packages(pkg.__path__, pkg.__name__ + '.')]
+    for modinfo in walked:
         module = importlib.import_module(modinfo.name)
         for name, obj in inspect.getmembers(module, inspect.isclass):
             if obj.__module__ != modinfo.name or name.startswith('_'):
@@ -162,7 +165,7 @@ def test_all_public_options_classes_are_discovered():
     discovered_mixins = {cls for cls, _, _ in OPTION_MIXIN_ENTRIES}
     for concrete_cls in CONCRETE_OPTIONS_CLASSES:
         for base in concrete_cls.__mro__:
-            if base.__module__.startswith('appium.options.') and base.__name__.endswith('Option'):
+            if base.__module__.startswith(('appium.options.', 'appium.drivers.')) and base.__name__.endswith('Option'):
                 assert base in discovered_mixins, f'{base} missing from discovered mixins'
 
     # Verify every concrete subclass overridden property setter is explicitly tested

@@ -13,5 +13,7 @@
 # limitations under the License.
 
 from .by import Mac2By
+from .driver import Mac2Driver
+from .options import Mac2Options
 
-__all__ = ['Mac2By']
+__all__ = ['Mac2By', 'Mac2Driver', 'Mac2Options']

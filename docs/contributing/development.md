@@ -98,5 +98,29 @@ The site is built from `docs/` with [Zensical](https://zensical.org). The reposi
 
 ```bash
 make docs-serve   # live preview
-make docs-build   # strict build, the same as CI
+make docs-check   # the samples (ruff, mypy) and a strict build, the same as CI
 ```
+
+### Code samples
+
+Code that is longer than three lines does not go into a page. It lives in `docs-snippets/` as a checked Python file and a page includes
+the part it needs by section name:
+
+````markdown
+```python
+--8<-- "connection.py:direct-connect"
+```
+````
+
+with the section marked in the file:
+
+```python
+# --8<-- [start:direct-connect]
+driver = webdriver.Remote(...)
+# --8<-- [end:direct-connect]
+```
+
+- `docs-snippets/` is linted with ruff and type-checked with mypy, so a renamed class or a removed method fails the change that broke it.
+- A section that does not exist fails the build.
+- `script/docs_check.py` fails on a new inline Python block longer than three lines. The pages that still have some are listed in
+  `script/docs-legacy-inline-code.txt`; that list may only shrink.

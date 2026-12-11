@@ -2,6 +2,9 @@
   "_comment": "Which CI work a changed path triggers (script/affected.py). Any path that matches nothing here runs everything.",
   "ignore": [
     "docs/**",
+    "docs-snippets/**",
+    "script/docs_check.py",
+    "script/docs-legacy-inline-code.txt",
     "README.md",
     "CHANGELOG.md",
     "LICENSE",

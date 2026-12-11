@@ -34,7 +34,7 @@ class HardwareActions(CanExecuteCommands, CanExecuteScripts):
                 the timeout expires and unlocks the screen automatically.
 
         Returns:
-            Union['WebDriver', 'HardwareActions']: Self instance
+            Self instance
         """
         ext_name = 'mobile: lock'
         args = {'seconds': seconds or 0}
@@ -47,7 +47,7 @@ class HardwareActions(CanExecuteCommands, CanExecuteScripts):
         Requires the Appium driver to support the `mobile: isLocked` and `mobile: unlock` execute methods.
 
         Returns:
-            Union['WebDriver', 'HardwareActions']: Self instance
+            Self instance
         """
         ext_name = 'mobile: unlock'
         if not self.execute_script('mobile: isLocked'):
@@ -72,7 +72,7 @@ class HardwareActions(CanExecuteCommands, CanExecuteScripts):
         Requires the Appium driver to support the `mobile: shake` execute method.
 
         Returns:
-            Union['WebDriver', 'HardwareActions']: Self instance
+            Self instance
         """
         ext_name = 'mobile: shake'
         self.execute_script(ext_name)
@@ -87,7 +87,7 @@ class HardwareActions(CanExecuteCommands, CanExecuteScripts):
             finger_id: Fingerprint identifier stored in the Android Keystore system (from 1 to 10)
 
         Returns:
-            Union['WebDriver', 'HardwareActions']: Self instance
+            Self instance
         """
         ext_name = 'mobile: fingerprint'
         args = {'fingerprintId': finger_id}

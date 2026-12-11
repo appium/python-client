@@ -413,7 +413,7 @@ class WebDriver(
 
         Args:
             capabilities: Read https://github.com/appium/appium/blob/master/docs/en/writing-running-appium/caps.md
-             for more details.
+                for more details.
             browser_profile: Browser profile
         """
         self._supports_get_session = True

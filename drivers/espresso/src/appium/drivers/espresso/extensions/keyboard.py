@@ -36,7 +36,7 @@ class Keyboard(CanExecuteCommands, CanExecuteScripts):
             strategy: Legacy argument retained for compatibility; ignored by `mobile: hideKeyboard`
 
         Returns:
-            Union['WebDriver', 'Keyboard']: Self instance
+            Self instance
         """
         ext_name = 'mobile: hideKeyboard'
         self.execute_script(ext_name, {**({'keys': [key or key_name]} if key or key_name else {})})
@@ -66,7 +66,7 @@ class Keyboard(CanExecuteCommands, CanExecuteScripts):
             metastate: meta information about the keycode being sent
 
         Returns:
-            Union['WebDriver', 'Keyboard']: Self instance
+            Self instance
         """
         return self.press_keycode(keycode=keycode, metastate=metastate)
 
@@ -84,7 +84,7 @@ class Keyboard(CanExecuteCommands, CanExecuteScripts):
             flags: the set of key event flags
 
         Returns:
-            Union['WebDriver', 'Keyboard']: Self instance
+            Self instance
         """
         ext_name = 'mobile: pressKey'
         args = {'keycode': keycode}
@@ -109,7 +109,7 @@ class Keyboard(CanExecuteCommands, CanExecuteScripts):
             flags: the set of key event flags
 
         Returns:
-            Union['WebDriver', 'Keyboard']: Self instance
+            Self instance
         """
         ext_name = 'mobile: pressKey'
         args = {'keycode': keycode}

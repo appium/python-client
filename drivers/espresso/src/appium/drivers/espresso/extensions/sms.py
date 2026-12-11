@@ -36,7 +36,7 @@ class Sms(CanExecuteCommands, CanExecuteScripts):
             self.driver.send_sms('555-123-4567', 'Hey lol')
 
         Returns:
-            Union['WebDriver', 'Sms']: Self instance
+            Self instance
         """
         ext_name = 'mobile: sendSms'
         args = {'phoneNumber': phone_number, 'message': message}

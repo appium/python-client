@@ -25,7 +25,7 @@ class Common(CanExecuteCommands, CanExecuteScripts):
         """Open notification shade in Android (API Level 18 and above)
 
         Returns:
-            Union['WebDriver', 'Common']: Self instance
+            Self instance
         """
         self.execute_script('mobile: openNotifications')
         return self

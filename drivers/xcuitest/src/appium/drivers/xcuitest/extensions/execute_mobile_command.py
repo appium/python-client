@@ -33,7 +33,7 @@ class ExecuteMobileCommand(CanExecuteScripts):
             button_name: the button name to be sent to the device
 
         Returns:
-            Union['WebDriver', 'ExecuteMobileCommand']: Self instance
+            Self instance
 
         """
         data = {'name': button_name}

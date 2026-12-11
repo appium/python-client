@@ -27,11 +27,11 @@ class Applications(CanExecuteCommands, CanExecuteScripts):
 
         Args:
             seconds: the duration for the application to remain in the background.
-            Providing a negative value will continue immediately after putting the app
-            under test to the background.
+                Providing a negative value will continue immediately after putting the app
+                under test to the background.
 
         Returns:
-            Union['WebDriver', 'Applications']: Self instance
+            Self instance
         """
         ext_name = 'mobile: backgroundApp'
         args = {'seconds': seconds}
@@ -74,7 +74,7 @@ class Applications(CanExecuteCommands, CanExecuteScripts):
                 on Android 6+ after the installation completes. False by default
 
         Returns:
-            Union['WebDriver', 'Applications']: Self instance
+            Self instance
         """
         ext_name = 'mobile: installApp'
         self.execute_script(
@@ -100,7 +100,7 @@ class Applications(CanExecuteCommands, CanExecuteScripts):
                 20000ms by default.
 
         Returns:
-            Union['WebDriver', 'Applications']: Self instance
+            Self instance
         """
         ext_name = 'mobile: removeApp'
         self.execute_script(
@@ -144,7 +144,7 @@ class Applications(CanExecuteCommands, CanExecuteScripts):
             app_id: the application id to be activated
 
         Returns:
-            Union['WebDriver', 'Applications']: Self instance
+            Self instance
         """
         ext_name = 'mobile: activateApp'
         self.execute_script(

@@ -83,7 +83,10 @@ docs-check: ## Check the docs samples and build the site (CI runs this on every 
 .PHONY: docs-build
 docs-build: ## Build the documentation site the way CI does (strict)
 	$(DOCS_GENERATE)
-	$(DOCS_RUN) zensical build --clean --strict -f mkdocs.build.yml
+	@mkdir -p build
+	@$(DOCS_RUN) zensical build --clean --strict -f mkdocs.build.yml > build/docs-build.log 2>&1 || { cat build/docs-build.log; exit 1; }
+	@cat build/docs-build.log
+	@! grep -q '^griffe:' build/docs-build.log || { echo 'The docstrings above have warnings (not fatal for Zensical): fix them'; exit 1; }
 
 .PHONY: docs-deploy
 docs-deploy: ## Publish a docs version with mike (CI only): make docs-deploy VERSION=dev [ALIAS=latest]

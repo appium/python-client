@@ -26,9 +26,10 @@ class AppiumClientConfig(ClientConfig):
         about available arguments. Only 'direct_connection' below is AppiumClientConfig
         specific argument.
 
-        Args:
-            direct_connection: If enables [directConnect](https://github.com/appium/python-client?tab=readme-ov-file#direct-connect-urls)
-            feature.
+        Keyword Args:
+            direct_connection (bool): Enables the
+                [direct connect](https://appium.github.io/python-client/latest/concepts/connection/#direct-connect-urls)
+                feature.
         """
         self._direct_connection = kwargs.pop('direct_connection', False)
         super().__init__(remote_server_addr, *args, **kwargs)

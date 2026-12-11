@@ -45,7 +45,7 @@ class ExecuteDriverMixin(CanExecuteCommands):
             script: The string consisting of the script itself
             script_type: The name of the script type. Defaults to 'webdriverio'.
             timeout_ms: The number of `ms` Appium should wait for the script to finish before
-             killing it due to timeout_ms.
+                killing it due to timeout_ms.
 
         Usage:
             | driver.execute_driver(script='return [];')

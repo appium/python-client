@@ -62,7 +62,7 @@ class LogEvent(CanExecuteCommands):
             driver.log_event('appium', 'funEvent')
 
         Returns:
-            Union['WebDriver', 'LogEvent']: Self instance
+            Self instance
         """
         data = {'vendor': vendor, 'event': event}
         self.execute(Command.LOG_EVENT, data)

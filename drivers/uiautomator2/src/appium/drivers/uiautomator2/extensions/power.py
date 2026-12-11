@@ -37,7 +37,7 @@ class Power(CanExecuteCommands, CanExecuteScripts):
             self.driver.set_power_capacity(50)
 
         Returns:
-            Union['WebDriver', 'Power']: Self instance
+            Self instance
         """
         ext_name = 'mobile: powerCapacity'
         args = {'percent': percent}
@@ -59,7 +59,7 @@ class Power(CanExecuteCommands, CanExecuteScripts):
             | self.driver.set_power_ac(Power.AC_ON)
 
         Returns:
-            Union['WebDriver', 'Power']: Self instance
+            Self instance
         """
         ext_name = 'mobile: powerAc'
         args = {'state': ac_state}

@@ -61,3 +61,15 @@ class TestSafariDriver:
     def test_old_options_location_is_gone(self):
         with pytest.raises(ModuleNotFoundError):
             importlib.import_module('appium.options.ios.safari')
+
+    @httpretty.activate
+    def test_stop_screen_recording_wire(self):
+        driver = _driver(SafariOptions())
+        httpretty.register_uri(
+            httpretty.POST,
+            appium_command('/session/1234567890/appium/stop_recording_screen'),
+            body='{"value": "dmlkZW8="}',
+        )
+
+        assert driver.stop_recording_screen(remotePath='http://up') == 'dmlkZW8='
+        assert get_httpretty_request_body(httpretty.last_request()) == {'options': {'remotePath': 'http://up'}}

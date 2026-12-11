@@ -13,8 +13,10 @@
 # limitations under the License.
 
 import httpretty
+import pytest
 
 from appium.drivers.flutter_integration import FlutterBy
+from appium.drivers.flutter_integration.extensions.flutter_finder import FlutterFinder
 from appium_testkit.mock_server import appium_command, get_httpretty_request_body
 from drivers.flutter_integration.tests.helper import flutter_w3c_driver
 
@@ -182,3 +184,20 @@ class TestFlutterSearchContext:
         assert d['value'] == 'Flutter UI Partial Text'
         assert els[0].id == 'child-element-id1'
         assert els[1].id == 'child-element-id2'
+
+
+@pytest.mark.parametrize(
+    ('finder', 'using'),
+    [
+        (FlutterFinder.by_key, '-flutter key'),
+        (FlutterFinder.by_text, '-flutter text'),
+        (FlutterFinder.by_semantics_label, '-flutter semantics label'),
+        (FlutterFinder.by_type, '-flutter type'),
+        (FlutterFinder.by_text_containing, '-flutter text containing'),
+    ],
+)
+def test_finder_strategies_by_name(finder, using):
+    found = finder('Sign in')
+
+    assert found.as_args() == (using, 'Sign in')
+    assert found.to_dict() == {'using': using, 'value': 'Sign in'}

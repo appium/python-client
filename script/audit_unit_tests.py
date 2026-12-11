@@ -70,13 +70,22 @@ def tests_of(test_dirs: list[Path]):
             if 'functional' in path.parts or 'architecture' in path.parts:
                 continue
             source = path.read_text(encoding='utf-8')
-            for fn in (n for n in ast.walk(ast.parse(source)) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))):
+            tree = ast.parse(source)
+            for fn in (n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))):
                 if not fn.name.startswith('test'):
                     continue
                 text = ast.get_source_segment(source, fn) or ''
                 attrs = {n.attr for n in ast.walk(fn) if isinstance(n, ast.Attribute)}
-                if 'cases_for(' in source:  # parametrized over the shared contract
-                    attrs |= contract_attributes()
+                if 'mobile_contract' in source or 'android_contract' in source:  # table-driven: the lambdas of the cases
+                    attrs |= {
+                        n.attr
+                        for lam in ast.walk(tree)
+                        if isinstance(lam, ast.Lambda)
+                        for n in ast.walk(lam)
+                        if isinstance(n, ast.Attribute)
+                    }
+                    if 'android_contract' in source:
+                        attrs |= contract_attributes()
                     text += ' assert_last_wire'
                 yield attrs, any(m in text for m in WIRE_MARKERS) or 'by_' in text
 

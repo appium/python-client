@@ -48,6 +48,38 @@ class TestFlutterActions:
         assert arguments['offset'] == {'x': 10, 'y': 20}
 
     @httpretty.activate
+    def test_long_press(self):
+        driver = flutter_w3c_driver()
+        flutter = FlutterCommand(driver)
+        httpretty.register_uri(httpretty.POST, appium_command('/session/1234567890/execute/sync'))
+
+        flutter.perform_long_press(AppiumWebElement(driver, 'element_id'), (5, 6))
+
+        request_body = get_httpretty_request_body(httpretty.last_request())
+        arguments = request_body['args'][0]
+        assert request_body['script'] == 'flutter: longPress'
+        assert list(arguments['origin'].values())[0] == 'element_id'
+        assert arguments['offset'] == {'x': 5, 'y': 6}
+
+    @httpretty.activate
+    def test_long_press_without_offset_sends_no_offset(self):
+        driver = flutter_w3c_driver()
+        httpretty.register_uri(httpretty.POST, appium_command('/session/1234567890/execute/sync'))
+
+        FlutterCommand(driver).perform_long_press(AppiumWebElement(driver, 'element_id'))
+
+        assert 'offset' not in get_httpretty_request_body(httpretty.last_request())['args'][0]
+
+    @httpretty.activate
+    def test_execute_flutter_command_prefixes_the_script_and_returns_the_value(self):
+        driver = flutter_w3c_driver()
+        httpretty.register_uri(httpretty.POST, appium_command('/session/1234567890/execute/sync'), body='{"value": [1, 2]}')
+
+        assert FlutterCommand(driver).execute_flutter_command('myCommand', {'a': 1}) == [1, 2]
+
+        assert get_httpretty_request_body(httpretty.last_request()) == {'script': 'flutter: myCommand', 'args': [{'a': 1}]}
+
+    @httpretty.activate
     def test_drag_and_drop(self):
         driver = flutter_w3c_driver()
         flutter = FlutterCommand(driver)

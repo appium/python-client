@@ -13,5 +13,7 @@
 # limitations under the License.
 
 from .by import EspressoBy
+from .driver import EspressoDriver
+from .options import EspressoOptions
 
-__all__ = ['EspressoBy']
+__all__ = ['EspressoBy', 'EspressoDriver', 'EspressoOptions']

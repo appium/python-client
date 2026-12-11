@@ -10,7 +10,7 @@ from selenium.webdriver.remote.client_config import ClientConfig
 
 from appium.plugins.storage import StorageClient, StorageItem
 from test.helpers.constants import SERVER_URL_BASE
-from test.unit.helper.test_helper import android_w3c_driver, get_httpretty_request_body
+from test.unit.helper.test_helper import generic_w3c_driver, get_httpretty_request_body
 
 PREFIX = '/appium/storage'
 UPLOAD = {
@@ -136,7 +136,7 @@ class TestStorageClientHttp:
 
     @httpretty.activate
     def test_from_driver_uses_the_driver_server(self):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         _register(httpretty.GET, f'{PREFIX}/list', [])
 
         assert StorageClient.from_driver(driver).list() == []

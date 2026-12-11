@@ -10,6 +10,13 @@ by [python-semantic-release](https://python-semantic-release.readthedocs.io) fro
 | Module, e.g. `appium-python-client-uiautomator2-driver` | `drivers/uiautomator2` | `uiautomator2-driver-v1.0.0-beta.N` | `1.0.0bN` |
 
 - Modules start at `1.0.0` (the `0.0.0` in their `pyproject.toml` is a placeholder). A `feat` in a module never bumps the core, and a core release never forces a module release: modules pin the core as `>=7.0.0b0,<8` (`>=7.0,<8` after GA, in a module commit), the core extras pin the modules as `>=1.0.0b0,<2`.
-- `.github/workflows/publish.yml` runs on every push to `master` and `beta` (one release at a time: every release commit touches `uv.lock`). It releases the core, then `script/release.sh version` releases each module in turn, one PyPI upload publishes every built distribution, then the GitHub releases are created. On `beta` everything is a dry run (`--noop`) until the PyPI projects and their trusted publishers exist.
+- Who triggers what (the same model as the Java client): **modules release automatically** on every push to `master`, from the
+  conventional commits that touched them; nothing is released for a module without releasable commits. The **core is released by
+  hand only**: run the `Release` workflow (`workflow_dispatch`) from `master` or `beta`; it checks the actor against a maintainer
+  allowlist in `publish.yml`. Inputs: `dry_run` (default on) and `units` (`core,mac2-driver,...`; core and all modules by default).
+  A manual run from `beta` with `dry_run` off releases the next `-beta.N` of the selected units.
+- `.github/workflows/publish.yml` runs one release at a time (every release commit touches `uv.lock`). It releases the core (manual runs
+  only), then `script/release.sh version` releases each module in turn, one PyPI upload publishes every built distribution, then the
+  GitHub releases are created. A push to `beta` is only a dry run (`--noop`) until the PyPI projects and their trusted publishers exist.
 - Each new distribution needs a PyPI project with a trusted publisher (repository `appium/python-client`, workflow `publish.yml`) before its first real release; this is done by a PyPI owner of the organization.
-- Locally: `script/release.sh version --noop` on a branch whose name matches `beta` (or `master`) shows what each module would release.
+- Locally: `script/release.sh version --noop [--units mac2-driver]` on a branch whose name matches `beta` (or `master`) shows what each module would release.

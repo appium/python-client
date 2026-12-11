@@ -1,7 +1,20 @@
 name: Release
 
+# Modules (drivers and plugins): released automatically on every push to master (from the conventional commits that touch them);
+# on beta a push only runs a dry run. Core: released by hand only, with this workflow run from master or beta by a maintainer.
 on:
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run: print the next versions and notes, change and publish nothing'
+        required: true
+        type: boolean
+        default: true
+      units:
+        description: 'Only these units, comma separated (e.g. core,mac2-driver,storage-plugin); core and all modules by default'
+        required: false
+        type: string
+        default: ''
   push:
     branches: [ master, beta ]
 
@@ -20,11 +33,21 @@ env:
 jobs:
   release:
     runs-on: ubuntu-latest
+    # Manual runs: Appium TC members and the python-client maintainers, keep in sync with GOVERNANCE.md in appium/appium
+    if: >-
+      github.event_name == 'push' ||
+      ((github.ref == 'refs/heads/master' || github.ref == 'refs/heads/beta') &&
+      contains(fromJSON('["jlipps", "mykola-mokhnach", "eglitise", "KazuCocoa"]'), github.actor))
     steps:
       - uses: actions/checkout@v7
         with:
           # the dry run (--noop) does not unshallow the clone itself
           fetch-depth: 0
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -37,32 +60,53 @@ jobs:
       - name: Install the workspace
         run: uv sync --locked
 
-      # beta: dry-run only until the PyPI projects and publishers are set up (owner-handled)
-      - name: Semantic Release Version of the core (dry run)
-        if: github.ref_name != 'master'
+      # beta: a push is a dry run until the PyPI projects and publishers are set up (owner-handled); manual runs follow dry_run
+      - name: Plan the release
+        id: plan
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: uv run --no-sync semantic-release --noop version
+          EVENT: ${{ github.event_name }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          UNITS: ${{ inputs.units }}
+        run: |
+          core=false; modules=true; noop=false; module_units=""
+          if [ "$EVENT" = "push" ]; then
+            if [ "$GITHUB_REF_NAME" != "master" ]; then noop=true; fi
+          else
+            core=true
+            if [ "$DRY_RUN" = "true" ]; then noop=true; fi
+            if [ -n "${UNITS// /}" ]; then
+              core=false; modules=false
+              IFS=',' read -ra wanted <<< "$UNITS"
+              for unit in "${wanted[@]}"; do
+                unit="${unit// /}"
+                if [ "$unit" = "core" ]; then core=true; elif [ -n "$unit" ]; then modules=true; module_units+="$unit,"; fi
+              done
+            fi
+          fi
+          { echo "core=$core"; echo "modules=$modules"; echo "noop=$noop"; echo "module_units=${module_units%,}"; } >> "$GITHUB_OUTPUT"
+          echo "core=$core modules=$modules noop=$noop units=${module_units%,}" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Semantic Release Version of the core
         id: version
-        if: github.ref_name == 'master'
+        if: steps.plan.outputs.core == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: uv run --no-sync semantic-release version
+          NOOP: ${{ steps.plan.outputs.noop }}
+        run: |
+          args=(); if [ "$NOOP" = "true" ]; then args+=(--noop); fi
+          uv run --no-sync semantic-release "${args[@]}" version
 
-      # The modules pin the core by range, so the core never waits for them and a module release never forces another one.
-      - name: Semantic Release Version of the modules (dry run)
-        if: github.ref_name != 'master'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: script/release.sh version --noop
-
+      # The modules pin the core by range, so a module release never needs a core release
       - name: Semantic Release Version of the modules
-        if: github.ref_name == 'master'
+        if: steps.plan.outputs.modules == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: script/release.sh version
+          NOOP: ${{ steps.plan.outputs.noop }}
+          MODULE_UNITS: ${{ steps.plan.outputs.module_units }}
+        run: |
+          args=(); if [ "$NOOP" = "true" ]; then args+=(--noop); fi
+          if [ -n "$MODULE_UNITS" ]; then args+=(--units "$MODULE_UNITS"); fi
+          script/release.sh version "${args[@]}"
 
       - name: Collect the built distributions
         id: check_dist
@@ -89,7 +133,7 @@ jobs:
         run: uv run --no-sync semantic-release publish
 
       - name: Publish GitHub Releases of the modules
-        if: steps.check_dist.outputs.exists == 'true'
+        if: steps.check_dist.outputs.exists == 'true' && steps.plan.outputs.modules == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: script/release.sh publish

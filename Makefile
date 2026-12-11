@@ -51,6 +51,10 @@ sync-dev:
 unittest: ## Run unittest
 	uv run pytest $(ARGS)
 
+.PHONY: audit-tests
+audit-tests: ## List the public methods no unit test asserts on the wire
+	uv run python script/audit_unit_tests.py
+
 .PHONY: unittest-core
 unittest-core: ## Run the core unit tests only (sync with `uv sync --no-group modules` first)
 	uv run --no-sync pytest $(ARGS) test/unit

@@ -70,7 +70,7 @@ class Gsm(CanExecuteCommands, CanExecuteScripts):
             self.driver.make_gsm_call('5551234567', GsmCallActions.CALL)
 
         Returns:
-            Union['WebDriver', 'Gsm']: Self instance
+            Self instance
         """
         ext_name = 'mobile: gsmCall'
         constants = _const_attributes(GsmCallActions)
@@ -96,7 +96,7 @@ class Gsm(CanExecuteCommands, CanExecuteScripts):
             self.driver.set_gsm_signal(GsmSignalStrength.GOOD)
 
         Returns:
-            Union['WebDriver', 'Gsm']: Self instance
+            Self instance
         """
         ext_name = 'mobile: gsmSignal'
         constants = _const_attributes(GsmSignalStrength)
@@ -121,7 +121,7 @@ class Gsm(CanExecuteCommands, CanExecuteScripts):
             self.driver.set_gsm_voice(GsmVoiceState.HOME)
 
         Returns:
-            Union['WebDriver', 'Gsm']: Self instance
+            Self instance
         """
         ext_name = 'mobile: gsmVoice'
         constants = _const_attributes(GsmVoiceState)

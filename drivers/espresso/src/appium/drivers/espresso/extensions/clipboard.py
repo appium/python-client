@@ -39,7 +39,7 @@ class Clipboard(CanExecuteCommands, CanExecuteScripts):
             label: label argument, which only works for Android
 
         Returns:
-            Union['WebDriver', 'Clipboard']: Self instance
+            Self instance
         """
         ext_name = 'mobile: setClipboard'
         options = {
@@ -61,7 +61,7 @@ class Clipboard(CanExecuteCommands, CanExecuteScripts):
             label:label argument, which only works for Android
 
         Returns:
-            Union['WebDriver', 'Clipboard']: Self instance
+            Self instance
         """
         return self.set_clipboard(bytes(str(text), 'UTF-8'), ClipboardContentType.PLAINTEXT, label)
 

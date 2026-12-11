@@ -36,7 +36,7 @@ class Keyboard(CanExecuteCommands, CanExecuteScripts):
             strategy: Legacy argument retained for compatibility; ignored by `mobile: hideKeyboard`
 
         Returns:
-            Union['WebDriver', 'Keyboard']: Self instance
+            Self instance
         """
         ext_name = 'mobile: hideKeyboard'
         self.execute_script(ext_name, {**({'keys': [key or key_name]} if key or key_name else {})})

@@ -49,7 +49,7 @@ class ActionHelpers:
             driver.scroll(el1, el2)
 
         Returns:
-            Union['WebDriver', 'ActionHelpers']: Self instance
+            Self instance
         """
         # XCUITest x W3C spec has no duration by default in server side
         if duration is None:
@@ -84,7 +84,7 @@ class ActionHelpers:
             pause: how long the action pauses before moving after the tap and hold, in float seconds.
 
         Returns:
-            Union['WebDriver', 'ActionHelpers']: Self instance
+            Self instance
         """
         actions = ActionChains(cast('WebDriver', self))
         # 'mouse' pointer action
@@ -114,7 +114,7 @@ class ActionHelpers:
             driver.tap([(100, 20), (100, 60), (100, 100)], 500)
 
         Returns:
-            Union['WebDriver', 'ActionHelpers']: Self instance
+            Self instance
         """
         if len(positions) == 1:
             actions = ActionChains(cast('WebDriver', self))
@@ -168,7 +168,7 @@ class ActionHelpers:
             driver.swipe(100, 100, 100, 400)
 
         Returns:
-            Union['WebDriver', 'ActionHelpers']: Self instance
+            Self instance
         """
         touch_input = PointerInput(interaction.POINTER_TOUCH, 'touch')
 
@@ -201,7 +201,7 @@ class ActionHelpers:
             driver.flick(100, 100, 100, 400)
 
         Returns:
-            Union['WebDriver', 'ActionHelpers']: Self instance
+            Self instance
         """
         actions = ActionChains(cast('WebDriver', self))
         actions.w3c_actions = ActionBuilder(self, mouse=PointerInput(interaction.POINTER_TOUCH, 'touch'))

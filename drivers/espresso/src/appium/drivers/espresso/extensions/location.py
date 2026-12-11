@@ -32,7 +32,7 @@ class Location(CanExecuteCommands, CanExecuteScripts):
         Android only.
 
         Returns:
-            Union['WebDriver', 'Location']: Self instance
+            Self instance
         """
         self.execute_script('mobile: toggleGps')
         return self
@@ -59,7 +59,7 @@ class Location(CanExecuteCommands, CanExecuteScripts):
             satellites: String or numeric value of active GPS satellites in range 1..12. (Android emulators only)
 
         Returns:
-            Union['WebDriver', 'Location']: Self instance
+            Self instance
         """
         data = {
             'location': {

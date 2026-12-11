@@ -125,7 +125,7 @@ class Network(CanExecuteCommands, CanExecuteScripts):
         `mobile: setConnectivity` execute methods.
 
         Returns:
-            Union['WebDriver', 'Network']: Self instance
+            Self instance
         """
         ext_name = 'mobile: setConnectivity'
         self.execute_script(ext_name, {'wifi': not (self.network_connection & NetworkMask.WIFI)})
@@ -146,7 +146,7 @@ class Network(CanExecuteCommands, CanExecuteScripts):
             self.driver.set_network_speed(NetSpeed.LTE)
 
         Returns:
-            Union['WebDriver', 'Network']: Self instance
+            Self instance
         """
         constants = _const_attributes(NetSpeed)
         if speed_type not in constants.values():

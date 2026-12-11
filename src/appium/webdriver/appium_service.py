@@ -68,7 +68,7 @@ class AppiumService:
 
         The service will be forcefully restarted if it is already running.
 
-        Args:
+        Keyword Args:
             env (dict): Environment variables mapping. The default system environment,
                 which is inherited from the parent process, is assigned by default.
             node (str): The full path to the main NodeJS executable. The service will try

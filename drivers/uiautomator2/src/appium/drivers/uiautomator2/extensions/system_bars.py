@@ -28,19 +28,8 @@ class SystemBars(CanExecuteCommands, CanExecuteScripts):
         Requires the Appium driver to support the `mobile: getSystemBars` execute method.
 
         Returns:
-            A dictionary whose keys are
-               - statusBar
-                   - visible
-                   - x
-                   - y
-                   - width
-                   - height
-               - navigationBar
-                   - visible
-                   - x
-                   - y
-                   - width
-                   - height
+            A dictionary with the keys `statusBar` and `navigationBar`. Each value is a dictionary
+            with the keys `visible`, `x`, `y`, `width` and `height`.
         """
         ext_name = 'mobile: getSystemBars'
         return self.execute_script(ext_name)

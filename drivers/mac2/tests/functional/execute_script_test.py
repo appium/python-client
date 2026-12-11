@@ -13,7 +13,7 @@
 # limitations under the License.
 
 from appium.webdriver.common.appiumby import AppiumBy
-from test.functional.mac.helper.test_helper import BaseTestCase
+from drivers.mac2.tests.functional.helper.test_helper import BaseTestCase
 from test.functional.test_helper import wait_for_element
 
 

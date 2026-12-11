@@ -12,8 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from appium import webdriver
-from appium.drivers.mac2 import Mac2Options
+from appium.drivers.mac2 import Mac2Driver, Mac2Options
 from appium.webdriver.client_config import AppiumClientConfig
 from test.helpers.constants import SERVER_URL_BASE
 
@@ -24,7 +23,7 @@ class BaseTestCase:
     def setup_method(self) -> None:
         client_config = AppiumClientConfig(remote_server_addr=SERVER_URL_BASE)
         client_config.timeout = 600
-        self.driver = webdriver.Remote(
+        self.driver = Mac2Driver(
             SERVER_URL_BASE, options=Mac2Options().load_capabilities(get_desired_capabilities()), client_config=client_config
         )
 

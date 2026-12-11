@@ -13,11 +13,11 @@ ROOT = Path(__file__).resolve().parents[3]
 BASELINE = Path(__file__).with_name('vocabulary_baseline.txt')
 
 CORE = [
-    'appium/common',
-    'appium/_internal',
-    'appium/options',
-    'appium/protocols',
-    'appium/webdriver',
+    'src/appium/common',
+    'src/appium/_internal',
+    'src/appium/options',
+    'src/appium/protocols',
+    'src/appium/webdriver',
 ]
 STRONG = re.compile(r'android|xcuit|uiautomator|espresso|flutter|wincore|mac2|safari|gecko|chromium', re.IGNORECASE)
 WEAK = re.compile(r'(?<![A-Za-z])(?:ios|IOS|iOS)(?![a-z])|(?<![a-z])windows', re.IGNORECASE)

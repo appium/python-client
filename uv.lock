@@ -10,6 +10,12 @@ resolution-markers = [
     "python_full_version < '3.11'",
 ]
 
+[manifest]
+members = [
+    "appium-python-client",
+    "appium-python-client-mac2-driver",
+]
+
 [[package]]
 name = "accessible-pygments"
 version = "0.0.5"
@@ -51,6 +57,7 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "appium-python-client-mac2-driver" },
     { name = "httpretty" },
     { name = "import-linter", version = "2.15", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "import-linter", version = "2.17", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
@@ -80,6 +87,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "appium-python-client-mac2-driver", editable = "drivers/mac2" },
     { name = "httpretty", specifier = "~=1.1" },
     { name = "import-linter", specifier = "~=2.5" },
     { name = "libcst", specifier = "~=1.9" },
@@ -97,6 +105,17 @@ dev = [
     { name = "sphinxcontrib-apidoc", specifier = "~=0.6" },
     { name = "types-python-dateutil", specifier = "~=2.9" },
 ]
+
+[[package]]
+name = "appium-python-client-mac2-driver"
+version = "0.0.0"
+source = { editable = "drivers/mac2" }
+dependencies = [
+    { name = "appium-python-client" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "appium-python-client", editable = "." }]
 
 [[package]]
 name = "ast-serialize"

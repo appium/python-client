@@ -14,6 +14,7 @@ resolution-markers = [
 members = [
     "appium-python-client",
     "appium-python-client-chromium-driver",
+    "appium-python-client-espresso-driver",
     "appium-python-client-flutter-integration-driver",
     "appium-python-client-gecko-driver",
     "appium-python-client-mac2-driver",
@@ -63,6 +64,7 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "appium-python-client-chromium-driver" },
+    { name = "appium-python-client-espresso-driver" },
     { name = "appium-python-client-flutter-integration-driver" },
     { name = "appium-python-client-gecko-driver" },
     { name = "appium-python-client-mac2-driver" },
@@ -98,6 +100,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "appium-python-client-chromium-driver", editable = "drivers/chromium" },
+    { name = "appium-python-client-espresso-driver", editable = "drivers/espresso" },
     { name = "appium-python-client-flutter-integration-driver", editable = "drivers/flutter_integration" },
     { name = "appium-python-client-gecko-driver", editable = "drivers/gecko" },
     { name = "appium-python-client-mac2-driver", editable = "drivers/mac2" },
@@ -125,6 +128,17 @@ dev = [
 name = "appium-python-client-chromium-driver"
 version = "0.0.0"
 source = { editable = "drivers/chromium" }
+dependencies = [
+    { name = "appium-python-client" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "appium-python-client", editable = "." }]
+
+[[package]]
+name = "appium-python-client-espresso-driver"
+version = "0.0.0"
+source = { editable = "drivers/espresso" }
 dependencies = [
     { name = "appium-python-client" },
 ]

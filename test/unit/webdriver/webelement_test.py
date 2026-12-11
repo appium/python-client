@@ -18,8 +18,8 @@ import tempfile
 import httpretty
 
 from appium.protocols.webdriver.can_find_elements import CanFindElements
-from appium.webdriver.mobilecommand import MobileCommand
-from appium.webdriver.webelement import WebElement as MobileWebElement
+from appium.webdriver.appium_command import AppiumCommand
+from appium.webdriver.webelement import WebElement as AppiumWebElement
 from test.unit.helper.test_helper import android_w3c_driver, appium_command, get_httpretty_request_body
 
 
@@ -42,7 +42,7 @@ class TestWebElement:
         driver = android_w3c_driver()
         httpretty.register_uri(httpretty.POST, appium_command('/session/1234567890/element/element_id/value'))
 
-        element = MobileWebElement(driver, 'element_id')
+        element = AppiumWebElement(driver, 'element_id')
         element.send_keys('happy testing')
 
         d = get_httpretty_request_body(httpretty.last_request())
@@ -55,7 +55,7 @@ class TestWebElement:
 
         # Should not send this file
         with tempfile.NamedTemporaryFile() as tmp_f:
-            element = MobileWebElement(driver, 'element_id')
+            element = AppiumWebElement(driver, 'element_id')
             element.send_keys(tmp_f.name)
 
         d = get_httpretty_request_body(httpretty.last_request())
@@ -66,7 +66,7 @@ class TestWebElement:
         driver = android_w3c_driver()
         httpretty.register_uri(httpretty.POST, appium_command('/session/1234567890/element/element_id/clear'))
 
-        element = MobileWebElement(driver, 'element_id')
+        element = AppiumWebElement(driver, 'element_id')
         element.clear()
 
     @httpretty.activate
@@ -79,7 +79,7 @@ class TestWebElement:
             body=json.dumps({'value': rect_dict}),
         )
 
-        element = MobileWebElement(driver, 'element_id')
+        element = AppiumWebElement(driver, 'element_id')
         ef = element.get_attribute('rect')
 
         httpretty.last_request()
@@ -97,7 +97,7 @@ class TestWebElement:
             body=json.dumps({'value': location_in_view}),
         )
 
-        element = MobileWebElement(driver, 'element_id')
+        element = AppiumWebElement(driver, 'element_id')
         loc = element.location_in_view
 
         httpretty.last_request()
@@ -107,7 +107,7 @@ class TestWebElement:
     @httpretty.activate
     def test_find_element_default_by(self):
         driver = android_w3c_driver()
-        element = MobileWebElement(driver, 'element_id')
+        element = AppiumWebElement(driver, 'element_id')
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/element/element_id/element'),
@@ -119,13 +119,13 @@ class TestWebElement:
         d = get_httpretty_request_body(httpretty.last_request())
         assert d['using'] == 'id'
         assert d['value'] == 'child_id'
-        assert isinstance(el, MobileWebElement)
+        assert isinstance(el, AppiumWebElement)
         assert el.id == 'child-element-id'
 
     @httpretty.activate
     def test_find_elements_default_by(self):
         driver = android_w3c_driver()
-        element = MobileWebElement(driver, 'element_id')
+        element = AppiumWebElement(driver, 'element_id')
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/element/element_id/elements'),
@@ -138,15 +138,15 @@ class TestWebElement:
         assert d['using'] == 'id'
         assert d['value'] == 'child_ids'
         assert len(els) == 2
-        assert isinstance(els[0], MobileWebElement)
+        assert isinstance(els[0], AppiumWebElement)
         assert els[0].id == 'child-1'
-        assert isinstance(els[1], MobileWebElement)
+        assert isinstance(els[1], AppiumWebElement)
         assert els[1].id == 'child-2'
 
     @httpretty.activate
     def test_can_find_elements_protocol_conformance(self):
         driver = android_w3c_driver()
-        element = MobileWebElement(driver, 'element_id')
+        element = AppiumWebElement(driver, 'element_id')
 
         assert isinstance(element, CanFindElements)
         assert isinstance(driver, CanFindElements)
@@ -160,7 +160,7 @@ class TestWebElement:
             body=json.dumps({'value': True}),
         )
 
-        element = MobileWebElement(driver, 'element_id')
+        element = AppiumWebElement(driver, 'element_id')
         assert element.is_displayed() is True
 
     @httpretty.activate
@@ -173,6 +173,6 @@ class TestWebElement:
             body=json.dumps({'value': None}),
         )
 
-        driver.execute(MobileCommand.CLEAR, {'id': 'element_id'})
+        driver.execute(AppiumCommand.CLEAR, {'id': 'element_id'})
 
         assert httpretty.last_request().path.endswith('/session/1234567890/element/element_id/clear')

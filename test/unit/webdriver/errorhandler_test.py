@@ -20,7 +20,7 @@ from selenium.common import exceptions
 from selenium.webdriver.common.by import By
 
 from appium.common.exceptions import InvalidSwitchToTargetException, NoSuchContextException
-from appium.webdriver.errorhandler import MobileErrorHandler
+from appium.webdriver.errorhandler import AppiumErrorHandler
 from test.unit.helper.test_helper import android_w3c_driver, appium_command
 
 
@@ -52,7 +52,7 @@ def test_w3c_exception_mapping(error, message, expected):
         ),
     }
     with pytest.raises(expected) as caught:
-        MobileErrorHandler().check_response(response)
+        AppiumErrorHandler().check_response(response)
     assert type(caught.value) is expected
     assert caught.value.msg.startswith(message)
     assert caught.value.stacktrace == ['line1', 'line2']
@@ -92,7 +92,7 @@ def test_driver_unexpected_alert_text(data):
     ],
 )
 def test_non_w3c_errors_are_not_interpreted(response):
-    MobileErrorHandler().check_response(response)
+    AppiumErrorHandler().check_response(response)
 
 
 @pytest.mark.parametrize(
@@ -109,7 +109,7 @@ def test_non_w3c_errors_are_not_interpreted(response):
 )
 def test_non_w3c_http_error_responses_raise(response, expected_msg):
     with pytest.raises(exceptions.WebDriverException) as caught:
-        MobileErrorHandler().check_response(response)
+        AppiumErrorHandler().check_response(response)
     assert type(caught.value) is exceptions.WebDriverException
     assert caught.value.msg is not None
     assert caught.value.msg.startswith(expected_msg)

@@ -16,7 +16,7 @@ from typing import Any
 
 from appium.protocols.webdriver.can_execute_commands import CanExecuteCommands
 
-from ..mobilecommand import MobileCommand as Command
+from ..appium_command import AppiumCommand as Command
 
 
 class Logs(CanExecuteCommands):

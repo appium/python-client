@@ -21,7 +21,7 @@ from selenium.webdriver.remote.remote_connection import RemoteConnection
 from selenium.webdriver.remote.webelement import WebElement as SeleniumWebElement
 from typing_extensions import Self
 
-from .mobilecommand import MobileCommand as Command
+from .appium_command import AppiumCommand as Command
 
 if TYPE_CHECKING:
     from selenium.webdriver.common.by import By

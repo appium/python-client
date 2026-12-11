@@ -18,7 +18,7 @@ from typing_extensions import Self, deprecated
 from appium.protocols.webdriver.can_execute_commands import CanExecuteCommands
 from appium.protocols.webdriver.can_execute_scripts import CanExecuteScripts
 
-from ..mobilecommand import MobileCommand as Command
+from ..appium_command import AppiumCommand as Command
 
 
 class Location(CanExecuteCommands, CanExecuteScripts):

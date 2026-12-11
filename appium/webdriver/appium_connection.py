@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING, Any
 
 from selenium.webdriver.remote.remote_connection import RemoteConnection
 
-from appium.common.helper import library_version
+from appium._internal.helper import library_version
 
 if TYPE_CHECKING:
     from urllib.parse import ParseResult

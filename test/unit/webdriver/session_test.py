@@ -46,7 +46,7 @@ class TestWebDriverSession:
             body=json.dumps({'value': {'platformName': 'Android'}}),
         )
 
-        with caplog.at_level(logging.WARNING, logger='appium.common.logger'):
+        with caplog.at_level(logging.WARNING, logger='appium._internal.logger'):
             result = driver.events
 
         assert result == {}
@@ -62,7 +62,7 @@ class TestWebDriverSession:
             body=json.dumps({'value': {'error': 'unknown error', 'message': 'session lookup failed'}}),
         )
 
-        with caplog.at_level(logging.WARNING, logger='appium.common.logger'):
+        with caplog.at_level(logging.WARNING, logger='appium._internal.logger'):
             result = driver.events
 
         assert result == {}

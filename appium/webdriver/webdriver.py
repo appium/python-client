@@ -29,13 +29,14 @@ from selenium.webdriver.remote.remote_connection import RemoteConnection
 from selenium.webdriver.remote.webdriver import WebDriver as Remote
 from typing_extensions import Self
 
-from appium.common.logger import logger
+from appium._internal.logger import logger
 from appium.options.common.base import APPIUM_PREFIX, AppiumOptions
 
+from .appium_command import AppiumCommand as Command
 from .appium_connection import AppiumConnection
 from .clash_policy import ClashPolicy
 from .client_config import AppiumClientConfig
-from .errorhandler import MobileErrorHandler
+from .errorhandler import AppiumErrorHandler
 from .extensions.action_helpers import ActionHelpers
 from .extensions.android.activities import Activities
 from .extensions.android.common import Common
@@ -63,9 +64,8 @@ from .extensions.screen_record import ScreenRecord
 from .extensions.session import Session
 from .extensions.settings import Settings
 from .locator_converter import AppiumLocatorConverter
-from .mobilecommand import MobileCommand as Command
-from .switch_to import MobileSwitchTo
-from .webelement import WebElement as MobileWebElement
+from .switch_to import AppiumSwitchTo
+from .webelement import WebElement as AppiumWebElement
 
 if TYPE_CHECKING:
     from selenium.webdriver.common.by import By
@@ -289,7 +289,7 @@ class WebDriver(
             command_executor=command_executor,
             options=options,  # type: ignore[arg-type]
             locator_converter=AppiumLocatorConverter(),
-            web_element_cls=MobileWebElement,
+            web_element_cls=AppiumWebElement,
             client_config=client_config,
         )
 
@@ -298,7 +298,7 @@ class WebDriver(
 
         self._add_commands()
 
-        self.error_handler = MobileErrorHandler()
+        self.error_handler = AppiumErrorHandler()
 
         effective_client_config = self.command_executor.client_config
         if (
@@ -355,11 +355,11 @@ class WebDriver(
 
     if TYPE_CHECKING:
 
-        def find_element(self, by: str | By | RelativeBy = By.ID, value: str | dict | None = None) -> 'MobileWebElement': ...
+        def find_element(self, by: str | By | RelativeBy = By.ID, value: str | dict | None = None) -> 'AppiumWebElement': ...
 
         def find_elements(  # type: ignore[override]
             self, by: str | By | RelativeBy = By.ID, value: str | dict | None = None
-        ) -> list['MobileWebElement']: ...
+        ) -> list['AppiumWebElement']: ...
 
     def delete_extensions(self) -> None:
         """Remove the extension methods added to this driver instance."""
@@ -523,7 +523,7 @@ class WebDriver(
         """
         return self.execute(Command.GET_STATUS)['value']
 
-    def create_web_element(self, element_id: int | str) -> MobileWebElement:
+    def create_web_element(self, element_id: int | str) -> AppiumWebElement:
         """Creates a web element with the specified element_id.
 
         Overrides method in Selenium WebDriver in order to always give them
@@ -533,22 +533,22 @@ class WebDriver(
             element_id: The element id to create a web element
 
         Returns:
-            `MobileWebElement`
+            `AppiumWebElement`
         """
-        return MobileWebElement(self, element_id)
+        return AppiumWebElement(self, element_id)
 
     @property
-    def switch_to(self) -> MobileSwitchTo:
+    def switch_to(self) -> AppiumSwitchTo:
         """Returns an object containing all options to switch focus into
 
         Override for appium
 
         Returns:
-            `appium.webdriver.switch_to.MobileSwitchTo`
+            `appium.webdriver.switch_to.AppiumSwitchTo`
 
         """
 
-        return MobileSwitchTo(self)
+        return AppiumSwitchTo(self)
 
     # MJSONWP for Selenium v4
     @property  # type: ignore[override]
@@ -597,7 +597,7 @@ class WebDriver(
                     get_atter(self)
 
         self.command_executor.add_command(Command.GET_STATUS, 'GET', '/status')
-        MobileWebElement.add_commands(self.command_executor)
+        AppiumWebElement.add_commands(self.command_executor)
         self.command_executor.add_command(
             Command.GET_APPIUM_SESSION_CAPABILITIES, 'GET', '/session/$sessionId/appium/capabilities'
         )

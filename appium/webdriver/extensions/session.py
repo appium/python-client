@@ -15,10 +15,10 @@
 
 from selenium.common.exceptions import UnknownMethodException
 
-from appium.common.logger import logger
+from appium._internal.logger import logger
 from appium.protocols.webdriver.can_execute_commands import CanExecuteCommands
 
-from ..mobilecommand import MobileCommand as Command
+from ..appium_command import AppiumCommand as Command
 
 
 class Session(CanExecuteCommands):

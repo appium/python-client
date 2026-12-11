@@ -63,9 +63,11 @@ dev = [
   "appium-python-client-safari-driver",
   "appium-python-client-gecko-driver",
   "appium-python-client-chromium-driver",
+  "appium-python-client-wincore-driver",
 ]
 
 [tool.uv.sources]
+appium-python-client-wincore-driver = { workspace = true }
 appium-python-client-chromium-driver = { workspace = true }
 appium-python-client-gecko-driver = { workspace = true }
 appium-python-client-safari-driver = { workspace = true }
@@ -236,6 +238,7 @@ allow_indirect_imports = true
 [tool.mypy]
 explicit_package_bases = true
 mypy_path = [
+  "$MYPY_CONFIG_FILE_DIR/drivers/wincore/src",
   "$MYPY_CONFIG_FILE_DIR/drivers/chromium/src",
   "$MYPY_CONFIG_FILE_DIR/drivers/gecko/src",
   "$MYPY_CONFIG_FILE_DIR/drivers/safari/src",

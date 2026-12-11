@@ -6,6 +6,7 @@ import pytest
 
 from appium.drivers.uiautomator2 import UiAutomator2By, UiAutomator2Driver, UiAutomator2Options
 from appium.drivers.uiautomator2.extensions.activities import Activities
+from appium.drivers.uiautomator2.extensions.hw_actions import HardwareActions
 from appium.webdriver.webdriver import WebDriver
 from test.helpers.constants import SERVER_URL_BASE
 from test.unit.helper.test_helper import appium_command, get_httpretty_request_body
@@ -96,6 +97,20 @@ class TestUiAutomator2Driver:
 
         driver.open_notifications()
         assert _script_request() == {'script': 'mobile: openNotifications', 'args': []}
+
+    @httpretty.activate
+    def test_battery_info_wire(self):
+        driver = _driver()
+        httpretty.register_uri(
+            httpretty.POST, appium_command(f'{SESSION}/execute/sync'), body='{"value": {"level": 0.5, "state": 2}}'
+        )
+
+        assert driver.battery_info == {'level': 0.5, 'state': 2}
+        assert _script_request() == {'script': 'mobile: batteryInfo', 'args': []}
+
+    def test_extensions_have_no_ios_only_commands(self):
+        assert not hasattr(HardwareActions, 'touch_id')
+        assert not hasattr(HardwareActions, 'toggle_touch_id_enrollment')
 
     def test_remote_adb_host_is_deprecated(self):
         options = UiAutomator2Options()

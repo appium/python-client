@@ -2,7 +2,7 @@ import pytest
 
 from appium.drivers.espresso import EspressoOptions
 from appium.drivers.uiautomator2 import UiAutomator2Options
-from appium.options.ios import XCUITestOptions
+from appium.drivers.xcuitest import XCUITestOptions
 
 
 @pytest.mark.parametrize('options_class', [UiAutomator2Options, EspressoOptions, XCUITestOptions])

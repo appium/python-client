@@ -40,7 +40,7 @@ iOS simulator. This test opens Settings and finds its window:
 .. code-block:: python
 
    from appium import webdriver
-   from appium.options.ios import XCUITestOptions
+   from appium.drivers.xcuitest import XCUITestOptions
    from appium.webdriver.common.appiumby import AppiumBy
 
    options = XCUITestOptions()

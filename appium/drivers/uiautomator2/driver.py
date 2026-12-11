@@ -20,6 +20,7 @@ from .extensions.clipboard import Clipboard
 from .extensions.common import Common
 from .extensions.device_time import DeviceTime
 from .extensions.display import Display
+from .extensions.execute_mobile_command import ExecuteMobileCommand
 from .extensions.gsm import Gsm
 from .extensions.hw_actions import HardwareActions
 from .extensions.keyboard import Keyboard
@@ -42,6 +43,7 @@ class UiAutomator2Driver(
     Common,
     DeviceTime,
     Display,
+    ExecuteMobileCommand,
     Gsm,
     HardwareActions,
     Keyboard,

@@ -18,24 +18,20 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
-SIMPLE_IS_VISIBLE_CHECK = 'simpleIsVisibleCheck'
+BUNDLE_ID = 'bundleId'
 
 
-class SimpleIsVisibleCheckOption(SupportsCapabilities):
+class BundleIdOption(SupportsCapabilities):
     @property
-    def simple_is_visible_check(self) -> bool | None:
+    def bundle_id(self) -> str | None:
         """
-        Whether to use native methods for determining visibility of elements.
+        The bundle identifier of the application to automate.
         """
-        return self.get_capability(SIMPLE_IS_VISIBLE_CHECK)
+        return self.get_capability(BUNDLE_ID)
 
-    @simple_is_visible_check.setter
-    def simple_is_visible_check(self, value: bool) -> None:
+    @bundle_id.setter
+    def bundle_id(self, value: str) -> None:
         """
-        Use native methods for determining visibility of elements.
-        In some cases this takes a long time. Setting this capability to false will
-        cause the system to use the position and size of elements to make sure they
-        are visible on the screen. This can, however, lead to false results in some
-        situations. Defaults to false, except iOS 9.3, where it defaults to true.
+        Set the bundle identifier of the application to automate.
         """
-        self.set_capability(SIMPLE_IS_VISIBLE_CHECK, value)
+        self.set_capability(BUNDLE_ID, value)

@@ -18,23 +18,20 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
-INCLUDE_DEVICE_CAPS_TO_SESSION_INFO = 'includeDeviceCapsToSessionInfo'
+ENABLE_PERFORMANCE_LOGGING = 'enablePerformanceLogging'
 
 
-class IncludeDeviceCapsToSessionInfoOption(SupportsCapabilities):
+class EnablePerformanceLoggingOption(SupportsCapabilities):
     @property
-    def include_device_caps_to_session_info(self) -> bool | None:
+    def enable_performance_logging(self) -> bool | None:
         """
-        Whether to include screen information as the result of Get Session Capabilities.
+        Whether to enable additional performance logging.
         """
-        return self.get_capability(INCLUDE_DEVICE_CAPS_TO_SESSION_INFO)
+        return self.get_capability(ENABLE_PERFORMANCE_LOGGING)
 
-    @include_device_caps_to_session_info.setter
-    def include_device_caps_to_session_info(self, value: bool) -> None:
+    @enable_performance_logging.setter
+    def enable_performance_logging(self, value: bool) -> None:
         """
-        Whether to include screen information as the result of Get Session Capabilities.
-        It includes pixelRatio, statBarHeight and viewportRect, but
-        it causes an extra API call to WDA which may increase the response time.
-        Defaults to true.
+        Set whether to enable additional performance logging.
         """
-        self.set_capability(INCLUDE_DEVICE_CAPS_TO_SESSION_INFO, value)
+        self.set_capability(ENABLE_PERFORMANCE_LOGGING, value)

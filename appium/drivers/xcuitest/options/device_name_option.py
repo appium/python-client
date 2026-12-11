@@ -18,24 +18,20 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
-LAUNCH_WITH_IDB = 'launchWithIDB'
+DEVICE_NAME = 'deviceName'
 
 
-class LaunchWithIdbOption(SupportsCapabilities):
+class DeviceNameOption(SupportsCapabilities):
     @property
-    def launch_with_idb(self) -> bool | None:
+    def device_name(self) -> str | None:
         """
-        Whether to launch WebDriverAgentRunner with idb instead of xcodebuild.
+        The name of the device.
         """
-        return self.get_capability(LAUNCH_WITH_IDB)
+        return self.get_capability(DEVICE_NAME)
 
-    @launch_with_idb.setter
-    def launch_with_idb(self, value: bool) -> None:
+    @device_name.setter
+    def device_name(self, value: str) -> None:
         """
-        Launch WebDriverAgentRunner with idb instead of xcodebuild. This could save
-        a significant amount of time by skipping the xcodebuild process, although the
-        idb might not be very reliable, especially with fresh Xcode SDKs. Check
-        the idb repository for more details on possible compatibility issues.
-        Defaults to false.
+        Set the name of the device to be used in the test.
         """
-        self.set_capability(LAUNCH_WITH_IDB, value)
+        self.set_capability(DEVICE_NAME, value)

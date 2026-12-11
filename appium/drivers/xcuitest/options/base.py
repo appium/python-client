@@ -16,33 +16,27 @@
 # under the License.
 
 
-from appium.options.common.app_option import AppOption
-from appium.options.common.auto_web_view_option import AutoWebViewOption
 from appium.options.common.automation_name_option import AUTOMATION_NAME
 from appium.options.common.base import PLATFORM_NAME, AppiumOptions
-from appium.options.common.bundle_id_option import BundleIdOption
-from appium.options.common.clear_system_files_option import ClearSystemFilesOption
-from appium.options.common.device_name_option import DeviceNameOption
-from appium.options.common.enable_performance_logging_option import EnablePerformanceLoggingOption
-from appium.options.common.is_headless_option import IsHeadlessOption
-from appium.options.common.language_option import LanguageOption
-from appium.options.common.locale_option import LocaleOption
-from appium.options.common.orientation_option import OrientationOption
-from appium.options.common.other_apps_option import OtherAppsOption
-from appium.options.common.platform_version_option import PlatformVersionOption
-from appium.options.common.skip_log_capture_option import SkipLogCaptureOption
-from appium.options.common.udid_option import UdidOption
 
-from .app.app_install_strategy_option import AppInstallStrategyOption
 from .app.app_push_timeout_option import AppPushTimeoutOption
 from .app.localizable_strings_dir_option import LocalizableStringsDirOption
-from .general.include_device_caps_to_session_info_option import IncludeDeviceCapsToSessionInfoOption
+from .app_option import AppOption
+from .auto_web_view_option import AutoWebViewOption
+from .bundle_id_option import BundleIdOption
+from .clear_system_files_option import ClearSystemFilesOption
+from .device_name_option import DeviceNameOption
+from .enable_performance_logging_option import EnablePerformanceLoggingOption
 from .general.reset_location_service_option import ResetLocationServiceOption
+from .is_headless_option import IsHeadlessOption
+from .language_option import LanguageOption
+from .locale_option import LocaleOption
+from .orientation_option import OrientationOption
 from .other.command_timeouts_option import CommandTimeoutsOption
-from .other.launch_with_idb_option import LaunchWithIdbOption
 from .other.show_ios_log_option import ShowIosLogOption
 from .other.use_json_source_option import UseJsonSourceOption
-from .simulator.calendar_access_authorized_option import CalendarAccessAuthorizedOption
+from .other_apps_option import OtherAppsOption
+from .platform_version_option import PlatformVersionOption
 from .simulator.calendar_format_option import CalendarFormatOption
 from .simulator.connect_hardware_keyboard_option import ConnectHardwareKeyboardOption
 from .simulator.custom_ssl_cert_option import CustomSslCertOption
@@ -61,6 +55,8 @@ from .simulator.simulator_pasteboard_automatic_sync_option import SimulatorPaste
 from .simulator.simulator_startup_timeout_option import SimulatorStartupTimeoutOption
 from .simulator.simulator_trace_pointer_option import SimulatorTracePointerOption
 from .simulator.simulator_window_center_option import SimulatorWindowCenterOption
+from .skip_log_capture_option import SkipLogCaptureOption
+from .udid_option import UdidOption
 from .wda.allow_provisioning_device_regitration_option import AllowProvisioningDeviceRegistrationOption
 from .wda.auto_accept_alerts_option import AutoAcceptAlertsOption
 from .wda.auto_disimiss_alerts_option import AutoDismissAlertsOption
@@ -78,16 +74,13 @@ from .wda.screenshot_quality_option import ScreenshotQualityOption
 from .wda.should_terminate_app_option import ShouldTerminateAppOption
 from .wda.should_use_singleton_test_manager_option import ShouldUseSingletonTestManagerOption
 from .wda.show_xcode_log_option import ShowXcodeLogOption
-from .wda.simple_is_visible_check_option import SimpleIsVisibleCheckOption
 from .wda.updated_wda_bundle_id_option import UpdatedWdaBundleIdOption
 from .wda.use_native_caching_strategy_option import UseNativeCachingStrategyOption
 from .wda.use_new_wda_option import UseNewWdaOption
 from .wda.use_prebuilt_wda_option import UsePrebuiltWdaOption
 from .wda.use_preinstalled_wda_option import UsePreinstalledWdaOption
-from .wda.use_simple_build_test_option import UseSimpleBuildTestOption
 from .wda.use_xctestrun_file_option import UseXctestrunFileOption
 from .wda.wait_for_idle_timeout_option import WaitForIdleTimeoutOption
-from .wda.wait_for_quiescence_option import WaitForQuiescenceOption
 from .wda.wda_base_url_option import WdaBaseUrlOption
 from .wda.wda_connection_timeout_option import WdaConnectionTimeoutOption
 from .wda.wda_eventloop_idle_delay_option import WdaEventloopIdleDelayOption
@@ -113,7 +106,6 @@ from .webview.safari_log_all_communication_option import SafariLogAllCommunicati
 from .webview.safari_open_links_in_background_option import SafariOpenLinksInBackgroundOption
 from .webview.safari_socket_chunk_size_option import SafariSocketChunkSizeOption
 from .webview.safari_web_inspector_max_frame_length_option import SafariWebInspectorMaxFrameLengthOption
-from .webview.webkit_response_timeout_option import WebkitResponseTimeoutOption
 from .webview.webview_connect_retries_option import WebviewConnectRetriesOption
 from .webview.webview_connect_timeout_option import WebviewConnectTimeoutOption
 
@@ -134,16 +126,12 @@ class XCUITestOptions(
     EnablePerformanceLoggingOption,
     OtherAppsOption,
     DeviceNameOption,
-    IncludeDeviceCapsToSessionInfoOption,
     ResetLocationServiceOption,
-    AppInstallStrategyOption,
     AppPushTimeoutOption,
     LocalizableStringsDirOption,
     CommandTimeoutsOption,
-    LaunchWithIdbOption,
     ShowIosLogOption,
     UseJsonSourceOption,
-    CalendarAccessAuthorizedOption,
     CalendarFormatOption,
     ConnectHardwareKeyboardOption,
     CustomSslCertOption,
@@ -179,16 +167,13 @@ class XCUITestOptions(
     ShouldTerminateAppOption,
     ShouldUseSingletonTestManagerOption,
     ShowXcodeLogOption,
-    SimpleIsVisibleCheckOption,
     UpdatedWdaBundleIdOption,
     UseNativeCachingStrategyOption,
     UseNewWdaOption,
     UsePrebuiltWdaOption,
     UsePreinstalledWdaOption,
-    UseSimpleBuildTestOption,
     UseXctestrunFileOption,
     WaitForIdleTimeoutOption,
-    WaitForQuiescenceOption,
     WdaBaseUrlOption,
     WdaConnectionTimeoutOption,
     WdaEventloopIdleDelayOption,
@@ -214,7 +199,6 @@ class XCUITestOptions(
     SafariOpenLinksInBackgroundOption,
     SafariSocketChunkSizeOption,
     SafariWebInspectorMaxFrameLengthOption,
-    WebkitResponseTimeoutOption,
     WebviewConnectRetriesOption,
     WebviewConnectTimeoutOption,
 ):

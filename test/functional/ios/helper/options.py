@@ -14,7 +14,7 @@
 
 import os
 
-from appium.options.ios import XCUITestOptions
+from appium.drivers.xcuitest import XCUITestOptions
 from test.functional.test_helper import get_wda_port, get_worker_info
 
 

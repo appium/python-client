@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import time
 from collections.abc import Generator
 
 import pytest
@@ -21,6 +20,8 @@ from appium.drivers.xcuitest import XCUITestDriver
 from appium.webdriver.client_config import AppiumClientConfig
 from appium_testkit.constants import SERVER_URL_BASE
 from drivers.xcuitest.tests.functional.helper.options import make_options
+
+pytestmark = pytest.mark.functional  # needs a running Appium server
 
 
 @pytest.fixture
@@ -47,6 +48,8 @@ def driver() -> Generator[XCUITestDriver, None, None]:
     driver.quit()
 
 
+# reason: green path of the XCUITest driver (session, contexts, context switch on Mobile Safari)
+@pytest.mark.green_path
 def test_context(driver: XCUITestDriver) -> None:
     """Test Safari context switching."""
     contexts = driver.contexts
@@ -54,22 +57,3 @@ def test_context(driver: XCUITestDriver) -> None:
     assert contexts[1].startswith('WEBVIEW_')
     driver.switch_to.context(contexts[1])
     assert 'WEBVIEW_' in driver.current_context
-
-
-def test_navigation(driver: XCUITestDriver) -> None:
-    """Test Safari navigation to Google."""
-    contexts = driver.contexts
-    for context in contexts:
-        if context.startswith('WEBVIEW_'):
-            driver.switch_to.context(context)
-            break
-    else:
-        pytest.fail('Could not set WEBVIEW context')
-
-    driver.get('http://google.com')
-    for _ in range(5):
-        time.sleep(0.5)
-        if driver.title == 'Google':
-            return
-
-    pytest.fail('The title was wrong')

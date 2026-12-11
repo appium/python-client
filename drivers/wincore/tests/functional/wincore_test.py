@@ -15,8 +15,13 @@
 import os
 from pathlib import Path
 
+import pytest
+
 from appium.drivers.wincore import WincoreBy, WincoreDriver, WincoreOptions
 from appium_testkit.constants import SERVER_URL_BASE
+
+# reason: green path of the WinCore driver (session, find by UI Automation)
+pytestmark = [pytest.mark.functional, pytest.mark.green_path]
 
 
 def test_find_character_map_font_selector():

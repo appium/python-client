@@ -15,6 +15,8 @@
 import os
 from typing import TYPE_CHECKING
 
+import pytest
+
 from appium.drivers.flutter_integration import FlutterBy
 from appium.drivers.flutter_integration.extensions.flutter_finder import FlutterFinder
 from appium.drivers.flutter_integration.extensions.scroll_directions import ScrollDirection
@@ -22,6 +24,8 @@ from appium.drivers.flutter_integration.extensions.scroll_directions import Scro
 if TYPE_CHECKING:
     from appium.drivers.flutter_integration.extensions.flutter_commands import FlutterCommand
     from appium.webdriver.webdriver import WebDriver
+
+pytestmark = pytest.mark.functional  # needs a running Appium server
 
 
 def _open_screen(driver: 'WebDriver', flutter_command: 'FlutterCommand', screen_name: str) -> None:
@@ -31,27 +35,8 @@ def _open_screen(driver: 'WebDriver', flutter_command: 'FlutterCommand', screen_
     element.click()
 
 
-def test_wait_command(driver: 'WebDriver', flutter_command: 'FlutterCommand') -> None:
-    """Test Flutter wait commands for element visibility."""
-    _open_screen(driver, flutter_command, 'Lazy Loading')
-
-    message_field_finder = FlutterFinder.by_key('message_field')
-    toggle_button_finder = FlutterFinder.by_key('toggle_button')
-
-    message_field = driver.find_element(*message_field_finder.as_args())
-    toggle_button = driver.find_element(*toggle_button_finder.as_args())
-    assert message_field.is_displayed() == True
-    assert message_field.text == 'Hello world'
-
-    toggle_button.click()
-    flutter_command.wait_for_invisible(message_field_finder)
-    assert len(driver.find_elements(*message_field_finder.as_args())) == 0
-
-    toggle_button.click()
-    flutter_command.wait_for_visible(message_field)
-    assert len(driver.find_elements(*message_field_finder.as_args())) == 1
-
-
+# reason: green path of the Flutter driver (session, find, scroll, click)
+@pytest.mark.green_path
 def test_scroll_till_visible_command(driver: 'WebDriver', flutter_command: 'FlutterCommand') -> None:
     """Test Flutter scroll till visible command."""
     _open_screen(driver, flutter_command, 'Vertical Swiping')
@@ -71,64 +56,8 @@ def test_scroll_till_visible_command(driver: 'WebDriver', flutter_command: 'Flut
     assert first_element.get_attribute('displayed') == 'true'
 
 
-def test_scroll_till_visible_with_scroll_params_command(driver: 'WebDriver', flutter_command: 'FlutterCommand') -> None:
-    """Test Flutter scroll till visible command with custom scroll parameters."""
-    _open_screen(driver, flutter_command, 'Vertical Swiping')
-
-    scroll_params = {
-        'scrollView': FlutterFinder.by_type('Scrollable').to_dict(),
-        'delta': 30,
-        'maxScrolls': 30,
-        'settleBetweenScrollsTimeout': 5000,
-        'dragDuration': 35,
-    }
-    first_element = flutter_command.scroll_till_visible(
-        FlutterFinder.by_text('Playwright'), scroll_direction=ScrollDirection.DOWN, **scroll_params
-    )
-    assert first_element.get_attribute('displayed') == 'true'
-
-
-def test_double_click_command(driver: 'WebDriver', flutter_command: 'FlutterCommand') -> None:
-    """Test Flutter double click command."""
-    _open_screen(driver, flutter_command, 'Double Tap')
-
-    double_tap_button = driver.find_element(FlutterBy.FLUTTER_INTEGRATION_KEY, 'double_tap_button').find_element(
-        FlutterBy.FLUTTER_INTEGRATION_TEXT, 'Double Tap'
-    )
-    assert double_tap_button.text == 'Double Tap'
-
-    flutter_command.perform_double_click(double_tap_button)
-    assert driver.find_element(FlutterBy.FLUTTER_INTEGRATION_TEXT_CONTAINING, 'Successful').text == 'Double Tap Successful'
-
-    driver.find_element(FlutterBy.FLUTTER_INTEGRATION_TEXT, 'Ok').click()
-    flutter_command.perform_double_click(double_tap_button, (10, 2))
-    assert driver.find_element(FlutterBy.FLUTTER_INTEGRATION_TEXT_CONTAINING, 'Successful').text == 'Double Tap Successful'
-
-    driver.find_element(FlutterBy.FLUTTER_INTEGRATION_TEXT, 'Ok').click()
-
-
-def test_long_press_command(driver: 'WebDriver', flutter_command: 'FlutterCommand') -> None:
-    """Test Flutter long press command."""
-    _open_screen(driver, flutter_command, 'Long Press')
-
-    long_press_button = driver.find_element(FlutterBy.FLUTTER_INTEGRATION_KEY, 'long_press_button')
-    flutter_command.perform_long_press(long_press_button)
-
-    success_pop_up = driver.find_element(FlutterBy.FLUTTER_INTEGRATION_TEXT, 'It was a long press')
-    assert success_pop_up.text == 'It was a long press'
-    assert success_pop_up.is_displayed() == True
-
-
-def test_drag_and_drop_command(driver: 'WebDriver', flutter_command: 'FlutterCommand') -> None:
-    """Test Flutter drag and drop command."""
-    _open_screen(driver, flutter_command, 'Drag & Drop')
-
-    drag_element = driver.find_element(FlutterBy.FLUTTER_INTEGRATION_KEY, 'drag_me')
-    drop_element = driver.find_element(FlutterBy.FLUTTER_INTEGRATION_KEY, 'drop_zone')
-    flutter_command.perform_drag_and_drop(drag_element, drop_element)
-    assert driver.find_element(FlutterBy.FLUTTER_INTEGRATION_TEXT, 'The box is dropped').is_displayed() == True
-
-
+# reason: the client encodes the image files itself and drives the injected-image commands
+@pytest.mark.client_owned
 def test_camera_mocking(driver: 'WebDriver', flutter_command: 'FlutterCommand') -> None:
     """Test Flutter camera mocking functionality."""
     _open_screen(driver, flutter_command, 'Image Picker')

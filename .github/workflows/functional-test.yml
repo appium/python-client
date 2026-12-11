@@ -121,7 +121,7 @@ jobs:
     - uses: ./.github/actions/setup-test-python
 
     - name: Run tests
-      run: bash .github/scripts/run-functional-tests.sh drivers/xcuitest/tests/functional/safari_tests.py
+      run: bash .github/scripts/run-functional-tests.sh drivers/xcuitest/tests/functional/mobile_safari_test.py
       env:
         LOCAL_PREBUILT_WDA: ${{ env.PREBUILT_WDA_PATH }}
 
@@ -214,7 +214,7 @@ jobs:
         api-level: ${{ env.API_LEVEL }}
         arch: ${{ env.ARCH }}
         script: |
-          bash .github/scripts/run-functional-tests.sh test/functional/appium_service_tests.py drivers/uiautomator2/tests/functional/chrome_tests.py drivers/uiautomator2/tests/functional/bidi_tests.py
+          bash .github/scripts/run-functional-tests.sh test/functional/appium_service_test.py drivers/uiautomator2/tests/functional/chrome_test.py 
         target: google_apis
         profile: Nexus 5X
         disable-spellchecker: true

@@ -1,0 +1,1886 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Python language bindings for writing Appium tests">
+      
+      
+      
+        <link rel="canonical" href="https://appium.github.io/python-client/beta/migration/v6-to-v7/">
+      
+      
+      
+      
+        <link rel="prev" href="../../concepts/connection/">
+      
+      
+        <link rel="next" href="../older/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.4">
+    
+    
+      
+        <title>v6 to v7 - Appium Python Client</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.5cb9f1ba.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Appium Python Client" class="md-header__button md-logo" aria-label="Appium Python Client" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Appium Python Client
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              v6 to v7
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7.5 2c-1.79 1.15-3 3.18-3 5.5s1.21 4.35 3.03 5.5C4.46 13 2 10.54 2 7.5A5.5 5.5 0 0 1 7.5 2m11.57 1.5 1.43 1.43L4.93 20.5 3.5 19.07zm-6.18 2.43L11.41 5 9.97 6l.42-1.7L9 3.24l1.75-.12.58-1.65L12 3.1l1.73.03-1.35 1.13zm-3.3 3.61-1.16-.73-1.12.78.34-1.32-1.09-.83 1.36-.09.45-1.29.51 1.27 1.36.03-1.05.87zM19 13.5a5.5 5.5 0 0 1-5.5 5.5c-1.22 0-2.35-.4-3.26-1.07l7.69-7.69c.67.91 1.07 2.04 1.07 3.26m-4.4 6.58 2.77-1.15-.24 3.35zm4.33-2.7 1.15-2.77 2.2 2.54zm1.15-4.96-1.14-2.78 3.34.24zM9.63 18.93l2.77 1.15-2.53 2.19z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="deep-purple" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/appium/python-client" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+  </div>
+  <div class="md-source__repository">
+    appium/python-client
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/installation/" class="md-tabs__link">
+          
+  
+  Getting Started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../concepts/connection/" class="md-tabs__link">
+          
+  
+  Concepts
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="././" class="md-tabs__link">
+          
+  
+  Migration
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../extending/driver-client/" class="md-tabs__link">
+          
+  
+  Extending the Client
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../contributing/development/" class="md-tabs__link">
+          
+  
+  Contributing
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Appium Python Client" class="md-nav__button md-logo" aria-label="Appium Python Client" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    Appium Python Client
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/appium/python-client" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+  </div>
+  <div class="md-source__repository">
+    appium/python-client
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Getting Started
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Getting Started
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/first-session/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  First Session
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compatibility
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Concepts
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Concepts
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/connection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Connection
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Migration
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Migration
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  v6 to v7
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  v6 to v7
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#extension-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Extension API
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#terminology-and-internals" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Terminology and internals
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#locators" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Locators
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mac2-driver-module-first-driver-moved" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Mac2 driver module (first driver moved)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#safari-driver-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Safari driver module
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#gecko-driver-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Gecko driver module
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chromium-driver-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Chromium driver module
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#wincore-driver-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        WinCore driver module
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#flutter-integration-driver-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Flutter Integration driver module
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#espresso-driver-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Espresso driver module
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#uiautomator2-driver-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        UiAutomator2 driver module
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#xcuitest-driver-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        XCUITest driver module
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#plugins-images-and-execute-driver" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Plugins: images and execute-driver
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#storage-plugin-new" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Storage plugin (new)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#webdriverremote-is-the-generic-base-driver" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>webdriver.Remote</code> is the generic base driver
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#codemod" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Codemod
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stability-markers" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Stability markers
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#packaging-one-distribution-per-driver-and-plugin" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Packaging: one distribution per driver and plugin
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../older/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Older versions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Extending the Client
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Extending the Client
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../extending/driver-client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Writing a Driver Client
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../extending/plugin-client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Writing a Plugin Client
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../extending/public-modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Public Modules
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contributing
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Contributing
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Development
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/ci/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  What CI Runs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/release/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Release Procedure
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#extension-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Extension API
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#terminology-and-internals" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Terminology and internals
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#locators" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Locators
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mac2-driver-module-first-driver-moved" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Mac2 driver module (first driver moved)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#safari-driver-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Safari driver module
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#gecko-driver-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Gecko driver module
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chromium-driver-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Chromium driver module
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#wincore-driver-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        WinCore driver module
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#flutter-integration-driver-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Flutter Integration driver module
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#espresso-driver-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Espresso driver module
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#uiautomator2-driver-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        UiAutomator2 driver module
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#xcuitest-driver-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        XCUITest driver module
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#plugins-images-and-execute-driver" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Plugins: images and execute-driver
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#storage-plugin-new" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Storage plugin (new)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#webdriverremote-is-the-generic-base-driver" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>webdriver.Remote</code> is the generic base driver
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#codemod" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Codemod
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stability-markers" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Stability markers
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#packaging-one-distribution-per-driver-and-plugin" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Packaging: one distribution per driver and plugin
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../.." class="md-path__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="././" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    Migration
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+    <a href="https://github.com/appium/python-client/edit/master/docs/migration/v6-to-v7.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Edit this page</span>
+    </a>
+  
+  
+
+
+<h1 id="v6-to-v7-migration-notes">v6 to v7 migration notes<a class="headerlink" href="#v6-to-v7-migration-notes" title="Permanent link">&para;</a></h1>
+<p>Collected per change; the guide and the codemod are built from this page.</p>
+<h2 id="extension-api">Extension API<a class="headerlink" href="#extension-api" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>ExtensionBase</code> methods are now bound to the driver <strong>instance</strong>, not to <code>WebDriver</code> (no more class-wide <code>setattr</code>). Code that relied on one driver's
+  extension method appearing on other drivers must pass <code>extensions=[...]</code> to each driver.</li>
+<li>An extension whose method name is already taken (a driver method, e.g. <code>quit</code>) now raises <code>ValueError</code>. Set <code>clash_policy = ClashPolicy.REPLACE</code>
+  (or <code>KEEP_EXISTING</code>) on the extension class to override explicitly. <code>from appium.webdriver.clash_policy import ClashPolicy</code>.</li>
+<li>New <code>driver.add_commands({name: (method, url)}, policy=ClashPolicy.FAIL)</code> registers commands for one driver instance. Command names that are already
+  registered (W3C included) with a different definition raise unless a policy is given.</li>
+<li>Each <code>AppiumConnection</code> owns its command table (Selenium shares one dict between all connections), so commands registered by one driver no longer
+  appear in other drivers.</li>
+</ul>
+<h2 id="terminology-and-internals">Terminology and internals<a class="headerlink" href="#terminology-and-internals" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>appium.webdriver.mobilecommand.MobileCommand</code> -&gt; <code>appium.webdriver.appium_command.AppiumCommand</code> (no alias; the codemod rewrites imports and usages).</li>
+<li><code>MobileErrorHandler</code> -&gt; <code>AppiumErrorHandler</code>, <code>MobileSwitchTo</code> -&gt; <code>AppiumSwitchTo</code> (same modules). The <code>mobile:</code> execute prefix and <code>ExecuteMobileCommand</code> are unchanged.</li>
+<li><code>appium.common.helper</code> and <code>appium.common.logger</code> moved to <code>appium._internal.helper</code> / <code>appium._internal.logger</code> (private, not public API). The logger name changed
+  from <code>appium.common.logger</code> to <code>appium._internal.logger</code>.</li>
+</ul>
+<h2 id="locators">Locators<a class="headerlink" href="#locators" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>AppiumBy</code> keeps only the cross-platform strategies (<code>ACCESSIBILITY_ID</code> + Selenium's <code>By</code> constants). Platform strategies moved to the driver's own <code>*By</code> class, which
+  extends <code>AppiumBy</code> (so <code>UiAutomator2By.ACCESSIBILITY_ID</code>/<code>XPATH</code> work too). Constant names are unchanged, only the class differs:</li>
+<li><code>AppiumBy.ANDROID_PREDICATE</code>, <code>ANDROID_CLASS_CHAIN</code>, <code>ANDROID_UIAUTOMATOR</code> -&gt; <code>appium.drivers.uiautomator2.UiAutomator2By</code></li>
+<li><code>AppiumBy.ANDROID_VIEWTAG</code>, <code>ANDROID_DATA_MATCHER</code>, <code>ANDROID_VIEW_MATCHER</code>, <code>ANDROID_TEXT</code> -&gt; <code>appium.drivers.espresso.EspressoBy</code></li>
+<li><code>AppiumBy.IOS_PREDICATE</code>, <code>IOS_CLASS_CHAIN</code> -&gt; <code>appium.drivers.xcuitest.XCUITestBy</code> (or <code>appium.drivers.mac2.Mac2By</code> for Mac2)</li>
+<li><code>AppiumBy.WINDOWS_UI_AUTOMATION</code> -&gt; <code>appium.drivers.wincore.WincoreBy</code></li>
+<li><code>AppiumBy.FLUTTER_INTEGRATION_*</code> -&gt; <code>appium.drivers.flutter_integration.FlutterBy</code></li>
+<li><code>AppiumBy.IMAGE</code> -&gt; <code>appium.plugins.images.ImagesBy</code></li>
+<li><code>AppiumBy.CUSTOM</code> is removed (never supported by an Appium server component); use <code>AppiumBy.of('-custom')</code> if you need the string.</li>
+<li><code>ByType</code> is now <code>str</code> (was a closed <code>Literal</code>); <code>AppiumBy.of(strategy)</code> names a strategy that has no constant.</li>
+</ul>
+<h2 id="mac2-driver-module-first-driver-moved">Mac2 driver module (first driver moved)<a class="headerlink" href="#mac2-driver-module-first-driver-moved" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>appium.options.mac.Mac2Options</code> -&gt; <code>appium.drivers.mac2.Mac2Options</code> (also <code>appium.drivers.mac2.options</code>); the <code>appium.options.mac</code> package is removed.</li>
+<li>New <code>appium.drivers.mac2.Mac2Driver(WebDriver)</code>: use it instead of <code>webdriver.Remote</code> for Mac2 sessions (the generic <code>Remote</code> loses the device mixins in a later PR).</li>
+<li>The Mac2-only option mixins now live in <code>appium.drivers.mac2.options</code> (<code>SystemHostOption</code> moved; <code>BundleIdOption</code>, <code>PrerunOption</code>, <code>PostrunOption</code>, <code>SystemPortOption</code> are
+  copies, the originals stay in <code>appium.options.common</code> until the other drivers move). <code>ScreenRecord</code> is a copy in <code>appium.drivers.mac2.extensions</code>.</li>
+</ul>
+<h2 id="safari-driver-module">Safari driver module<a class="headerlink" href="#safari-driver-module" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>appium.options.ios.SafariOptions</code> -&gt; <code>appium.drivers.safari.SafariOptions</code>; the <code>appium.options.ios.safari</code> package is removed (<code>appium.options.ios</code> keeps only <code>XCUITestOptions</code> until it moves).</li>
+<li>New <code>appium.drivers.safari.SafariDriver(WebDriver)</code> for Safari sessions (macOS, iOS, iPadOS); the Safari driver has no locator strategies beyond W3C, so there is no <code>SafariBy</code>.</li>
+<li><code>SafariOptions</code> still defaults to <code>platformName: iOS</code> (what the driver itself falls back to); set <code>options.platform_name = 'mac'</code> for desktop Safari.</li>
+</ul>
+<h2 id="gecko-driver-module">Gecko driver module<a class="headerlink" href="#gecko-driver-module" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>appium.options.gecko.GeckoOptions</code> -&gt; <code>appium.drivers.gecko.GeckoOptions</code>; the <code>appium.options.gecko</code> package is removed.</li>
+<li>New <code>appium.drivers.gecko.GeckoDriver(WebDriver)</code> for Gecko (Firefox) sessions; the Gecko driver has no extra commands or locator strategies, so there is no <code>GeckoBy</code>.</li>
+</ul>
+<h2 id="chromium-driver-module">Chromium driver module<a class="headerlink" href="#chromium-driver-module" title="Permanent link">&para;</a></h2>
+<ul>
+<li>New <code>appium.drivers.chromium.ChromiumDriver(WebDriver)</code> and <code>ChromiumOptions</code> for the Chromium driver (Chrome, Edge and other Chromium-based browsers); nothing existed before, so this is additive.</li>
+<li><code>ChromiumOptions</code> covers the driver's capabilities: <code>chromedriver_port</code>, <code>executable</code>, <code>executable_dir</code>, <code>verbose</code>, <code>log_path</code>, <code>disable_build_check</code>, <code>autodownload_enabled</code>, <code>use_system_executable</code> plus the vendor caps <code>chrome_options</code> (<code>goog:chromeOptions</code>) and <code>edge_options</code> (<code>ms:edgeOptions</code>). The browser itself is chosen with the standard <code>browser_name</code>.</li>
+<li>The Chromium driver has no extra commands or locator strategies, so there is no <code>ChromiumBy</code>.</li>
+</ul>
+<h2 id="wincore-driver-module">WinCore driver module<a class="headerlink" href="#wincore-driver-module" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>appium.options.windows.WincoreOptions</code> -&gt; <code>appium.drivers.wincore.WincoreOptions</code>; the <code>appium.options.windows</code> package is removed.</li>
+<li>The legacy <code>appium.options.windows.WindowsOptions</code> (<code>automationName: Windows</code>, WinAppDriver) is removed with no replacement: use <code>WincoreOptions</code> with the WinCore driver, as in the Java client. The four types it shared with WinCore (<code>app_arguments</code>, <code>app_top_level_window</code>, <code>app_working_dir</code>, <code>wait_for_app_launch</code>) now live in <code>appium.drivers.wincore.options</code>; <code>app</code>, <code>prerun</code> and <code>postrun</code> are driver-local copies.</li>
+<li>New <code>appium.drivers.wincore.WincoreDriver(WebDriver)</code> for WinCore sessions; <code>WincoreBy</code> is unchanged and sits next to it.</li>
+</ul>
+<h2 id="flutter-integration-driver-module">Flutter Integration driver module<a class="headerlink" href="#flutter-integration-driver-module" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>appium.options.flutter_integration.FlutterOptions</code> -&gt; <code>appium.drivers.flutter_integration.FlutterOptions</code>; the <code>appium.options.flutter_integration</code> package is removed.</li>
+<li><code>appium.webdriver.extensions.flutter_integration</code> (<code>FlutterCommand</code>, <code>FlutterFinder</code>, <code>ScrollDirection</code>) -&gt; <code>appium.drivers.flutter_integration.extensions</code>.</li>
+<li>New <code>appium.drivers.flutter_integration.FlutterIntegrationDriver(WebDriver)</code>, one class for Android and iOS Flutter sessions (the driver requires Appium 3); <code>FlutterBy</code> sits next to it.</li>
+</ul>
+<h2 id="espresso-driver-module">Espresso driver module<a class="headerlink" href="#espresso-driver-module" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>appium.options.android.EspressoOptions</code> -&gt; <code>appium.drivers.espresso.EspressoOptions</code>; the <code>appium.options.android.espresso</code> package is removed and <code>appium.options.android</code> now exports only <code>UiAutomator2Options</code>.</li>
+<li><code>EspressoOptions</code> no longer offers <code>mjpeg_screenshot_url</code> (UiAutomator2 only; the Espresso driver has no such capability) and <code>skip_log_capture</code> (<code>skipLogCapture</code> is an XCUITest capability; the Espresso driver ignores it). Use <code>skip_logcat_capture</code> on Android.</li>
+<li><code>EspressoOptions.remote_adb_host</code> is deprecated (the driver deprecated <code>remoteAdbHost</code>).</li>
+<li>New <code>appium.drivers.espresso.EspressoDriver(WebDriver)</code> with its own copies of the Android and shared device mixins (<code>appium.drivers.espresso.extensions</code>: activities, applications, clipboard, common, device_time, display, gsm, hw_actions, keyboard, location, network, performance, power, remote_fs, screen_record, sms, system_bars; plus <code>nativekey</code> and <code>clipboard_content_type</code>). <code>Common.open_notifications</code> is not part of the Espresso copy (the Espresso driver has no <code>mobile: openNotifications</code>).</li>
+<li>The Android option mixins <code>EspressoOptions</code> uses are now local copies under <code>appium.drivers.espresso.options</code>; the originals stay in <code>appium.options.android.common</code> until UiAutomator2 moves.</li>
+</ul>
+<h2 id="uiautomator2-driver-module">UiAutomator2 driver module<a class="headerlink" href="#uiautomator2-driver-module" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>appium.options.android.UiAutomator2Options</code> -&gt; <code>appium.drivers.uiautomator2.UiAutomator2Options</code>; the whole <code>appium.options.android</code> package (including <code>appium.options.android.common</code>) is removed. The Android option mixins live as per-driver copies in <code>appium.drivers.uiautomator2.options</code> and <code>appium.drivers.espresso.options</code>.</li>
+<li><code>UiAutomator2Options</code> no longer offers <code>skip_log_capture</code> (<code>skipLogCapture</code> is an XCUITest capability; the UiAutomator2 driver ignores it). Use <code>skip_logcat_capture</code>. <code>remote_adb_host</code> is deprecated (the driver deprecated <code>remoteAdbHost</code>).</li>
+<li><code>EspressoOptions</code> gains <code>disable_window_animation</code>, <code>skip_device_initialization</code> and <code>skip_server_installation</code> (the Espresso driver honours them; the client only offered them on UiAutomator2).</li>
+<li>New <code>appium.drivers.uiautomator2.UiAutomator2Driver(WebDriver)</code> with its own copies of the Android and shared device mixins in <code>appium.drivers.uiautomator2.extensions</code> (same set as Espresso, plus <code>Common.open_notifications</code>, which only UiAutomator2 serves).</li>
+<li><code>appium.webdriver.extensions.android</code> stays in core until <code>webdriver.Remote</code> is reduced to the generic base driver.</li>
+</ul>
+<h2 id="xcuitest-driver-module">XCUITest driver module<a class="headerlink" href="#xcuitest-driver-module" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>appium.options.ios.XCUITestOptions</code> -&gt; <code>appium.drivers.xcuitest.XCUITestOptions</code>; the whole <code>appium.options.ios</code> package is removed.</li>
+<li><code>XCUITestOptions</code> drops eight capabilities the driver no longer supports on Appium 3 and 4: <code>launch_with_idb</code>, <code>simple_is_visible_check</code>, <code>include_device_caps_to_session_info</code>, <code>webkit_response_timeout</code> (never supported), <code>app_install_strategy</code>, <code>calendar_access_authorized</code>, <code>use_simple_build_test</code> and <code>wait_for_quiescence</code> (removed in xcuitest driver 11; use <code>wait_for_idle_timeout</code> instead of <code>wait_for_quiescence</code>).</li>
+<li><code>XCUITestOptions.safari_socket_chunk_size</code> is deprecated: the driver removed <code>safariSocketChunkSize</code> in 13.0.0 and it only has an effect with Appium 3.</li>
+<li><code>skip_log_capture</code> is now offered by <code>XCUITestOptions</code> only (it was dead on the Android options, see the Espresso and UiAutomator2 sections).</li>
+<li>New <code>appium.drivers.xcuitest.XCUITestDriver(WebDriver)</code> with its own copies of the mixins the driver serves (<code>appium.drivers.xcuitest.extensions</code>: applications, clipboard, device_time, hw_actions, keyboard, location, remote_fs, screen_record, execute_mobile_command). The iOS-only parts (<code>press_button</code>, <code>touch_id</code>, <code>toggle_touch_id_enrollment</code>) are not part of the Android drivers' copies any more, nor are the Android-only parts (<code>press_keycode</code>, <code>finger_print</code>, <code>toggle_location_services</code>) part of the XCUITest copies. <code>UiAutomator2Driver</code> gets <code>battery_info</code> through its own <code>ExecuteMobileCommand</code> copy.</li>
+<li>Until <code>webdriver.Remote</code> is reduced to the generic base driver it still offers every command, so existing code keeps working.</li>
+</ul>
+<h2 id="plugins-images-and-execute-driver">Plugins: images and execute-driver<a class="headerlink" href="#plugins-images-and-execute-driver" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>WebDriver</code> (and so <code>webdriver.Remote</code> and every driver class) no longer has <code>match_images_features</code>, <code>find_image_occurrence</code>, <code>get_images_similarity</code> (images plugin) or <code>execute_driver</code> (execute-driver plugin). Wrap any driver instead: <code>ImagesPlugin(driver).get_images_similarity(a, b)</code>, <code>ExecuteDriverPlugin(driver).execute_driver(script=...)</code>; <code>plugin.driver</code> is still the exact driver you passed in.</li>
+<li>Both plugins register their route on the wrapped driver instance in the constructor (<code>driver.add_commands</code>, default <code>ClashPolicy.FAIL</code>, registering the same route again is a no-op); nothing is shared between drivers and nothing is discovered automatically.</li>
+<li>To keep the old call style, mix the plugin into your own driver class: <code>class MyDriver(UiAutomator2Driver, ImagesMixin, ExecuteDriverMixin): ...</code>.</li>
+<li>Moved: <code>appium.webdriver.extensions.images_comparison.ImagesComparison</code> -&gt; <code>appium.plugins.images.ImagesMixin</code> / <code>ImagesPlugin</code>; <code>appium.webdriver.extensions.execute_driver.ExecuteDriver</code> -&gt; <code>appium.plugins.execute_driver.ExecuteDriverMixin</code> / <code>ExecuteDriverPlugin</code>; <code>ExecuteDriver.Result</code> -&gt; <code>appium.plugins.execute_driver.ExecuteDriverResult</code>.</li>
+<li>New: <code>appium.plugins.images.ImagesSetting</code> (names of the plugin settings for <code>driver.update_settings</code>) and the <code>CanAddCommands</code> protocol in <code>appium.protocols.webdriver</code>.</li>
+<li><code>AppiumCommand.COMPARE_IMAGES</code> and <code>AppiumCommand.EXECUTE_DRIVER</code> are removed from core (the plugins own their command names).</li>
+</ul>
+<h2 id="storage-plugin-new">Storage plugin (new)<a class="headerlink" href="#storage-plugin-new" title="Permanent link">&para;</a></h2>
+<ul>
+<li>New <code>appium.plugins.storage.StorageClient</code> for the Appium storage plugin (<code>--use-plugins=storage</code>): <code>add(file, name=None)</code>, <code>list()</code>, <code>delete(name)</code>, <code>reset()</code>. It needs no session: create it from the server address or a client config (<code>StorageClient('http://127.0.0.1:4723/wd/hub')</code>) or from a driver (<code>StorageClient.from_driver(driver)</code>, same address, authentication and proxy; it stays usable after <code>driver.quit()</code>).</li>
+<li>Route roots are tried newest first (under the server base path, the server root, then the legacy <code>/storage</code> prefix); the first one that does not answer 404 is remembered.</li>
+<li>Uploads use the plugin's web sockets through <code>websocket-client</code> (already a dependency of Selenium).</li>
+</ul>
+<h2 id="webdriverremote-is-the-generic-base-driver"><code>webdriver.Remote</code> is the generic base driver<a class="headerlink" href="#webdriverremote-is-the-generic-base-driver" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>appium.webdriver.WebDriver</code> (<code>webdriver.Remote</code>) now only has what every Appium session supports: session/capabilities/status, settings, contexts, logs and log events, action helpers, <code>orientation</code>, <code>add_commands</code>/extensions. The 18 device mixins moved to the driver modules in the previous steps; use the driver class of your session (<code>UiAutomator2Driver</code>, <code>EspressoDriver</code>, <code>XCUITestDriver</code>, ...) to get them back. Calls that only existed on one platform no longer show up on drivers that do not serve them (for example <code>press_keycode</code> on the XCUITest driver or <code>touch_id</code> on the Android drivers).</li>
+<li>Removed from core, with their copies in <code>appium.drivers.uiautomator2</code>, <code>.espresso</code> and <code>.xcuitest</code> (only where the driver serves them): <code>appium.webdriver.extensions.android</code> (<code>Activities</code>, <code>Common</code>, <code>Display</code>, <code>Gsm</code>, <code>Network</code>, <code>Performance</code>, <code>Power</code>, <code>Sms</code>, <code>SystemBars</code>, <code>nativekey</code>), <code>appium.webdriver.extensions.{applications, clipboard, device_time, execute_mobile_command, hw_actions, keyboard, location, remote_fs, screen_record}</code>, and the constants <code>appium.webdriver.applicationstate.ApplicationState</code> (-&gt; <code>&lt;driver&gt;.extensions.applicationstate</code>), <code>appium.webdriver.clipboard_content_type.ClipboardContentType</code> (-&gt; <code>&lt;driver&gt;.extensions.clipboard_content_type</code>) and <code>appium.webdriver.connectiontype.ConnectionType</code> (-&gt; <code>.extensions.connectiontype</code> of the two Android drivers).</li>
+<li><code>appium.options.common</code> only keeps the W3C and base-driver capability mixins (<code>automationName</code>, <code>browserName</code>, <code>eventTimings</code>, <code>fullReset</code>, <code>newCommandTimeout</code>, <code>noReset</code>, <code>printPageSourceOnFindFailure</code>) plus <code>AppiumOptions</code> and <code>SupportsCapabilities</code>. The other 17 mixins were only used by the driver options, which have their own copies.</li>
+<li><code>AppiumCommand</code> keeps only the base-driver command names (session, status, settings, contexts, log events, logs, orientation, element). The 45 constants that nothing referenced or that belong to a driver are removed.</li>
+<li><code>WebElement.location_in_view</code> is deprecated (the route is driver-only and deprecated); use <code>element.rect</code> or <code>element.location</code>. <code>WebDriver.orientation</code> stays in core because the base driver still serves <code>/orientation</code>.</li>
+<li>Both architecture baselines are now empty: the import-linter contract has no <code>ignore_imports</code> and the platform-vocabulary test has no baseline entries and covers the whole core.</li>
+</ul>
+<h2 id="codemod">Codemod<a class="headerlink" href="#codemod" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>python -m tools.migrate_v6_to_v7 [--write] [--driver NAME] PATH...</code> rewrites most of the above (imports, <code>Remote</code> -&gt; driver class, <code>AppiumBy.*</code> -&gt; <code>*By</code>, plugin calls, renames) and reports what it cannot decide; see <code>tools/migrate_v6_to_v7/README.md</code>. It is a libcst script in this repository (dev dependency <code>libcst</code>), not part of the published wheel.</li>
+</ul>
+<h2 id="stability-markers">Stability markers<a class="headerlink" href="#stability-markers" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Every public module now defines <code>__all__</code>, so <code>from appium.&lt;module&gt; import *</code> only brings in the documented names (it used to bring in every imported name too). The list of public and private core modules is <a href="../../extending/public-modules/">public modules</a>; modules under <code>appium._internal</code> and <code>appium.webdriver.locator_converter</code> are private and may change without notice. Driver and plugin modules import only public core modules (import-linter contract).</li>
+<li>Private helpers that were only used by one driver moved into that driver (<code>extract_const_attributes</code> into the <code>gsm</code> and <code>network</code> extensions of the two Android drivers, <code>encode_file_to_base64</code> into the Flutter extension) and are gone from <code>appium._internal.helper</code>. The drivers log through <code>logging.getLogger(__name__)</code> (logger names <code>appium.drivers.&lt;name&gt;.extensions.&lt;module&gt;</code>) instead of the core logger.</li>
+</ul>
+<h2 id="packaging-one-distribution-per-driver-and-plugin">Packaging: one distribution per driver and plugin<a class="headerlink" href="#packaging-one-distribution-per-driver-and-plugin" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The repository is a uv workspace: the core <code>Appium-Python-Client</code> lives in <code>src/appium</code>, each driver or plugin in <code>drivers/&lt;name&gt;</code> / <code>plugins/&lt;name&gt;</code> with its own <code>pyproject.toml</code>, version, tag (<code>&lt;name&gt;-driver-v1.0.0</code>) and release. <code>appium</code>, <code>appium.drivers</code> and <code>appium.plugins</code> are namespace packages (PEP 420): the core wheel ships no <code>appium/__init__.py</code>.</li>
+<li>Extraction order was mac2, safari, gecko, chromium, wincore, flutter_integration, espresso, uiautomator2, xcuitest, then the plugins. A moved module is no longer in the core wheel: install <code>appium-python-client-&lt;name&gt;-driver</code> (or <code>-plugin</code>) next to the core. The import path does not change.</li>
+<li>Moved (all nine drivers and three plugins): <code>appium-python-client-mac2-driver</code> (<code>appium.drivers.mac2</code>), <code>appium-python-client-safari-driver</code> (<code>appium.drivers.safari</code>), <code>appium-python-client-gecko-driver</code> (<code>appium.drivers.gecko</code>), <code>appium-python-client-chromium-driver</code> (<code>appium.drivers.chromium</code>), <code>appium-python-client-wincore-driver</code> (<code>appium.drivers.wincore</code>), <code>appium-python-client-flutter-integration-driver</code> (<code>appium.drivers.flutter_integration</code>), <code>appium-python-client-espresso-driver</code> (<code>appium.drivers.espresso</code>), <code>appium-python-client-uiautomator2-driver</code> (<code>appium.drivers.uiautomator2</code>), <code>appium-python-client-xcuitest-driver</code> (<code>appium.drivers.xcuitest</code>), and the plugins <code>appium-python-client-images-plugin</code>, <code>appium-python-client-execute-driver-plugin</code>, <code>appium-python-client-storage-plugin</code> (<code>appium.plugins.*</code>; the storage plugin declares <code>websocket-client</code> itself).</li>
+<li>Modules pin the core as <code>appium-python-client&gt;=7.0.0b0,&lt;8</code> during the beta. <code>script/check_modules.py</code> keeps every module <code>pyproject.toml</code> equal to <code>script/module-template</code>, and <code>script/check_wheels.py</code> fails when two wheels ship the same file.</li>
+<li>Type information: the core ships <code>appium/py.typed</code> (it covers <code>appium.version</code>, which sits directly in the namespace) and one in each of its sub-packages; each module ships <code>py.typed</code> in its own <code>appium/drivers/&lt;name&gt;</code> or <code>appium/plugins/&lt;name&gt;</code> package.</li>
+<li>Extras: <code>pip install "Appium-Python-Client[uiautomator2]"</code> installs the core and that module (extras: <code>chromium</code>, <code>espresso</code>, <code>flutter-integration</code>, <code>gecko</code>, <code>mac2</code>, <code>safari</code>, <code>uiautomator2</code>, <code>wincore</code>, <code>xcuitest</code>, <code>execute-driver</code>, <code>images</code>, <code>storage</code>), and <code>Appium-Python-Client[all]</code> installs all twelve. This is the one-line swap for code that used 6.x and expects every driver to be there. The module ranges are <code>&gt;=1.0.0b0,&lt;2</code> during the beta.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Apache-2.0 licensed
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["content.action.edit","content.code.copy","navigation.indexes","navigation.path","navigation.sections","navigation.tabs","navigation.top","search.suggest","toc.follow"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"provider":"mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.ef37db6d.min.js"></script>
+      
+      
+    
+  </body>
+</html>

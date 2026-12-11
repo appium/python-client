@@ -18,8 +18,10 @@ from datetime import timedelta
 
 import httpretty
 import pytest
+from selenium.common.exceptions import WebDriverException
 
 from appium.drivers.flutter_integration import FlutterIntegrationDriver, FlutterOptions
+from appium.webdriver.webdriver import WebDriver
 from appium_testkit.constants import SERVER_URL_BASE
 
 
@@ -73,6 +75,65 @@ class TestFlutterIntegrationDriver:
         assert flutterOptions.flutter_server_launch_timeout == timedelta(minutes=2)
         assert flutterOptions.to_capabilities()['appium:flutterElementWaitTimeout'] == 10000
         assert flutterOptions.to_capabilities()['appium:flutterServerLaunchTimeout'] == 120000
+
+
+class PlatformDriver(WebDriver):
+    """Stands for the UiAutomator2, XCUITest or Mac2 driver."""
+
+
+class TestUnwrap:
+    @pytest.fixture
+    def flutter(self):
+        with httpretty.enabled():
+            httpretty.HTTPretty.latest_requests.clear()
+            httpretty.register_uri(
+                httpretty.POST,
+                f'{SERVER_URL_BASE}/session',
+                body='{ "value": {"sessionId": "flutter-session", "capabilities": {"platformName": "Android"}} }',
+            )
+            yield FlutterIntegrationDriver(
+                SERVER_URL_BASE, options=FlutterOptions().load_capabilities({'platformName': 'Android'})
+            )
+
+    def test_the_platform_driver_shares_the_session_and_the_executor(self, flutter):
+        requests_before = len(httpretty.HTTPretty.latest_requests)
+        platform = flutter.unwrap(PlatformDriver)
+
+        assert len(httpretty.HTTPretty.latest_requests) == requests_before  # no second session
+        assert isinstance(platform, PlatformDriver)
+        assert platform.session_id == flutter.session_id == 'flutter-session'
+        assert platform.command_executor is flutter.command_executor
+        assert platform.caps == flutter.caps
+
+    def test_the_platform_driver_sends_its_commands_to_the_same_session(self, flutter):
+        httpretty.register_uri(
+            httpretty.GET, f'{SERVER_URL_BASE}/session/flutter-session/source', body='{"value": "<hierarchy/>"}'
+        )
+
+        assert flutter.unwrap(PlatformDriver).page_source == '<hierarchy/>'
+
+    def test_every_call_creates_a_new_instance(self, flutter):
+        assert flutter.unwrap(PlatformDriver) is not flutter.unwrap(PlatformDriver)
+
+    def test_the_platform_driver_does_not_own_the_session(self, flutter):
+        with pytest.raises(WebDriverException, match='quit the Flutter driver'):
+            flutter.unwrap(PlatformDriver).quit()
+
+        assert not any(r.method == 'DELETE' for r in httpretty.HTTPretty.latest_requests)
+        httpretty.register_uri(httpretty.DELETE, f'{SERVER_URL_BASE}/session/flutter-session', body='{"value": null}')
+        flutter.quit()
+        assert any(r.method == 'DELETE' for r in httpretty.HTTPretty.latest_requests)
+
+    def test_a_quit_driver_cannot_be_unwrapped(self, flutter):
+        flutter.session_id = None
+
+        with pytest.raises(WebDriverException, match='no active session'):
+            flutter.unwrap(PlatformDriver)
+
+    @pytest.mark.parametrize('not_a_driver', [dict, 'UiAutomator2Driver', None])
+    def test_a_class_that_is_not_a_driver_is_rejected(self, flutter, not_a_driver):
+        with pytest.raises(TypeError):
+            flutter.unwrap(not_a_driver)
 
 
 @pytest.mark.parametrize('module', ['appium.options.flutter_integration', 'appium.webdriver.extensions.flutter_integration'])

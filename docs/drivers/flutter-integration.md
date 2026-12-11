@@ -62,6 +62,16 @@ The capabilities of the underlying Android or iOS driver (`platformName`, `devic
 --8<-- "flutter_integration.py:commands"
 ```
 
+### Native Commands
+
+The driver runs the UiAutomator2 or the XCUITest driver next to the Flutter server, and the server forwards the commands it does not handle to it. [`unwrap`][appium.drivers.flutter_integration.driver.FlutterIntegrationDriver.unwrap] returns a driver of that platform for the **same session**, so you can call its commands, such as installing an app:
+
+```python
+--8<-- "flutter_integration.py:native"
+```
+
+The platform driver module has to be installed (extra `uiautomator2` or `xcuitest`). The returned driver shares the command executor, so it uses the same HTTP client and configuration. It does not own the session: its `quit()` raises, quit the Flutter driver instead. Every call creates a new instance.
+
 ## Requirements and Known Limitations
 
 - The driver requires Appium 3 (the Flutter Integration driver 2.x does not support Appium 4 yet).

@@ -23,12 +23,14 @@ from typing import Any, Union, get_args, get_origin, get_type_hints
 import pytest
 
 import appium.drivers.mac2.options as mac2_options_pkg
+import appium.drivers.safari.options as safari_options_pkg
 import appium.options as options_pkg
 from appium.drivers.mac2 import Mac2Options
+from appium.drivers.safari import SafariOptions
 from appium.options.android import EspressoOptions
 from appium.options.common.base import APPIUM_PREFIX, AppiumOptions
 from appium.options.gecko import GeckoOptions
-from appium.options.ios import SafariOptions, XCUITestOptions
+from appium.options.ios import XCUITestOptions
 from appium.options.windows import WincoreOptions, WindowsOptions
 
 # Most capabilities use appium:<lowerCamelCase property name>. Keep only the
@@ -59,7 +61,7 @@ def _expected_wire_key(mixin: type, prop_name: str) -> str:
         return _WIRE_KEY_EXCEPTIONS[prop_name]
     first, *rest = prop_name.split('_')
     name = first + ''.join(word.capitalize() for word in rest)
-    prefix = 'safari:' if mixin.__module__.startswith('appium.options.ios.safari.') else 'appium:'
+    prefix = 'safari:' if mixin.__module__.startswith('appium.drivers.safari.options.') else 'appium:'
     return prefix + name
 
 
@@ -83,7 +85,11 @@ def _discover_options_classes() -> tuple[list[type[AppiumOptions]], list[tuple[t
     concrete_classes: list[type[AppiumOptions]] = []
     mixin_entries: list[tuple[type, str, str]] = []
 
-    packages = [options_pkg, mac2_options_pkg]  # driver option packages are added as drivers move out of appium.options
+    packages = [
+        options_pkg,
+        mac2_options_pkg,
+        safari_options_pkg,
+    ]  # driver option packages are added as drivers move out of appium.options
     walked = [m for pkg in packages for m in pkgutil.walk_packages(pkg.__path__, pkg.__name__ + '.')]
     for modinfo in walked:
         module = importlib.import_module(modinfo.name)

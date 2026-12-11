@@ -2,7 +2,8 @@
 
 | Appium Python Client | Selenium binding    | Python version |
 |----------------------|---------------------|----------------|
-| `6.0.0`+             | `4.37.0`+           | 3.10+          |
+| `7.0.0`+             | `4.51.0`+           | 3.10+          |
+| `6.0.0` - `6.x`      | `4.37.0`+           | 3.10+          |
 | `5.1.1` - `5.3.1`    | `4.26.0` - `4.46.0` | 3.9+           |
 | `4.5.0` - `5.1.0`    | `4.26.0` - `4.31.0` | 3.9+           |
 | `4.3.0` -  `4.4.0`   | `4.26.0` - `4.31.0` | 3.8+           |
@@ -12,6 +13,8 @@
 | `2.0.0` - `2.1.4`    | `4.0.0`             | 3.7+           |
 | `1.0.0` - `1.3.0`    | `3.x`               | 3.7+           |
 | `0.52` and below     | `3.x`               | 2.7, 3.4 - 3.7 |
+
+Appium server 3 and 4 are supported by v7.
 
 The Appium Python Client depends on [Selenium Python binding](https://pypi.org/project/selenium/), thus
 the Selenium Python binding update might affect the Appium Python Client behavior.

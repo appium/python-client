@@ -24,6 +24,7 @@ nav:
       - Installation: getting-started/installation.md
       - First Session: getting-started/first-session.md
       - Compatibility: compatibility.md
+      - Troubleshooting: getting-started/troubleshooting.md
   - Drivers:
       - Overview: drivers/index.md
       - UiAutomator2: drivers/uiautomator2.md
@@ -46,6 +47,7 @@ nav:
       - Events and Logs: guides/events-and-logs.md
   - Concepts:
       - Settings and Contexts: concepts/settings-and-contexts.md
+      - Local Appium Server: concepts/local-server.md
       - Connection: concepts/connection.md
   - API Reference: api/index.md
   - Migration:

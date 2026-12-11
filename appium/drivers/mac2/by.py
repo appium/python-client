@@ -14,6 +14,8 @@
 
 from appium.webdriver.common.appiumby import AppiumBy, ByType
 
+__all__ = ['Mac2By']
+
 
 class Mac2By(AppiumBy):
     """Locator strategies of the Mac2 driver."""

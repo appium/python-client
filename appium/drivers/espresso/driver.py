@@ -32,6 +32,8 @@ from .extensions.screen_record import ScreenRecord
 from .extensions.sms import Sms
 from .extensions.system_bars import SystemBars
 
+__all__ = ['EspressoDriver']
+
 
 # WebDriver goes first: it owns _add_commands(). Its generic copies of these mixins go away in a later PR
 class EspressoDriver(

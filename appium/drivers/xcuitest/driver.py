@@ -24,6 +24,8 @@ from .extensions.location import Location
 from .extensions.remote_fs import RemoteFS
 from .extensions.screen_record import ScreenRecord
 
+__all__ = ['XCUITestDriver']
+
 
 # WebDriver goes first: it owns _add_commands(). Its generic copies of these mixins go away in a later PR
 class XCUITestDriver(

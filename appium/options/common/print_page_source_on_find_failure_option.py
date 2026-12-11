@@ -18,6 +18,8 @@
 
 from .supports_capabilities import SupportsCapabilities
 
+__all__ = ['PRINT_PAGE_SOURCE_ON_FIND_FAILURE', 'PrintPageSourceOnFindFailureOption']
+
 PRINT_PAGE_SOURCE_ON_FIND_FAILURE = 'printPageSourceOnFindFailure'
 
 

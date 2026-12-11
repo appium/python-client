@@ -33,6 +33,8 @@ Connection types are specified here:
 
 """
 
+__all__ = ['ConnectionType']
+
 
 class ConnectionType:
     NO_CONNECTION = 0

@@ -20,6 +20,8 @@ from appium.protocols.webdriver.can_execute_commands import CanExecuteCommands
 
 from ..appium_command import AppiumCommand as Command
 
+__all__ = ['Session']
+
 
 class Session(CanExecuteCommands):
     _supports_get_session: bool

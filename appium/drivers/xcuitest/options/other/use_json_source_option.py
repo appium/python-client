@@ -18,6 +18,8 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['UseJsonSourceOption']
+
 USE_JSON_SOURCE = 'useJSONSource'
 
 

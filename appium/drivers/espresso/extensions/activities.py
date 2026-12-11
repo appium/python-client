@@ -18,6 +18,8 @@ from selenium.webdriver.support.ui import WebDriverWait
 from appium.protocols.webdriver.can_execute_commands import CanExecuteCommands
 from appium.protocols.webdriver.can_execute_scripts import CanExecuteScripts
 
+__all__ = ['Activities']
+
 
 class Activities(CanExecuteCommands, CanExecuteScripts):
     @property

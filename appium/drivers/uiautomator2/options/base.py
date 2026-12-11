@@ -119,6 +119,8 @@ from .uiautomator2_server_install_timeout_option import Uiautomator2ServerInstal
 from .uiautomator2_server_launch_timeout_option import Uiautomator2ServerLaunchTimeoutOption
 from .uiautomator2_server_read_timeout_option import Uiautomator2ServerReadTimeoutOption
 
+__all__ = ['UiAutomator2Options']
+
 
 class UiAutomator2Options(
     AppiumOptions,

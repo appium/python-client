@@ -34,6 +34,8 @@ from appium.webdriver.errorhandler import AppiumErrorHandler
 
 from .item import StorageItem
 
+__all__ = ['StorageClient']
+
 CHUNK_SIZE = 64 * 1024  # the plugin recommends 64 KB chunks
 
 _ADD = 'storageAdd'

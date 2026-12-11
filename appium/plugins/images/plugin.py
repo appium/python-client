@@ -19,6 +19,8 @@ from appium.webdriver.clash_policy import ClashPolicy
 
 from .mixin import COMPARE_IMAGES, COMPARE_IMAGES_ROUTE, ImagesMixin
 
+__all__ = ['ImagesPlugin']
+
 D = TypeVar('D', bound=CanAddCommands)
 
 

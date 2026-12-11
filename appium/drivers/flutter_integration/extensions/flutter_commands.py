@@ -12,14 +12,21 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import base64
 import os
 from typing import Any, Union
 
-from appium._internal.helper import encode_file_to_base64
 from appium.drivers.flutter_integration.extensions.flutter_finder import FlutterFinder
 from appium.drivers.flutter_integration.extensions.scroll_directions import ScrollDirection
 from appium.webdriver.webdriver import WebDriver
 from appium.webdriver.webelement import WebElement
+
+__all__ = ['FlutterCommand']
+
+
+def _encode_file_to_base64(file_path: str) -> str:
+    with open(file_path, 'rb') as file:
+        return base64.b64encode(file.read()).decode('utf-8')
 
 
 class FlutterCommand:
@@ -158,7 +165,7 @@ class FlutterCommand:
         Returns:
             str: Image ID of the injected image.
         """
-        base64_encoded_image = encode_file_to_base64(value) if os.path.isfile(value) else value
+        base64_encoded_image = _encode_file_to_base64(value) if os.path.isfile(value) else value
         return self.execute_flutter_command('injectImage', {'base64Image': base64_encoded_image})
 
     def activate_injected_image(self, image_id: str) -> None:

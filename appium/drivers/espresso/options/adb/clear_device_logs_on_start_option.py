@@ -18,6 +18,8 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['ClearDeviceLogsOnStartOption']
+
 CLEAR_DEVICE_LOGS_ON_START = 'clearDeviceLogsOnStart'
 
 

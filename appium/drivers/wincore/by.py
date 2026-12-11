@@ -14,6 +14,8 @@
 
 from appium.webdriver.common.appiumby import AppiumBy, ByType
 
+__all__ = ['WincoreBy']
+
 
 class WincoreBy(AppiumBy):
     """Locator strategies of the WinCore driver."""

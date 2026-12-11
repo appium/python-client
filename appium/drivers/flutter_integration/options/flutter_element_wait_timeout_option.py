@@ -19,6 +19,8 @@ from datetime import timedelta
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['FlutterElementWaitTimeOutOption']
+
 FLUTTER_ELEMENT_WAIT_TIMEOUT = 'flutterElementWaitTimeout'
 
 

@@ -16,6 +16,8 @@ from typing import Any
 
 from appium.protocols.webdriver.can_execute_scripts import CanExecuteScripts
 
+__all__ = ['ExecuteMobileCommand']
+
 
 class ExecuteMobileCommand(CanExecuteScripts):
     @property

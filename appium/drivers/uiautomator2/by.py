@@ -16,6 +16,8 @@ from typing_extensions import deprecated
 
 from appium.webdriver.common.appiumby import AppiumBy, ByType
 
+__all__ = ['UiAutomator2By']
+
 
 class _AndroidUiAutomator:
     @deprecated('ANDROID_UIAUTOMATOR is deprecated. Use ANDROID_PREDICATE or ANDROID_CLASS_CHAIN for element lookup.')

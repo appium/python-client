@@ -18,6 +18,8 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['ResetOnSessionStartOnlyOption']
+
 RESET_ON_SESSION_START_ONLY = 'resetOnSessionStartOnly'
 
 

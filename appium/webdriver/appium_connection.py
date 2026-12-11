@@ -22,6 +22,8 @@ from appium._internal.helper import library_version
 if TYPE_CHECKING:
     from urllib.parse import ParseResult
 
+__all__ = ['AppiumConnection']
+
 
 PREFIX_HEADER = 'appium/'
 

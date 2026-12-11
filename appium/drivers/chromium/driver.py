@@ -14,6 +14,8 @@
 
 from appium.webdriver.webdriver import WebDriver
 
+__all__ = ['ChromiumDriver']
+
 
 class ChromiumDriver(WebDriver):
     """WebDriver client for the Appium Chromium driver (https://github.com/appium/appium-chromium-driver)."""

@@ -43,6 +43,8 @@ from .wait_for_app_launch_option import WAIT_FOR_APP_LAUNCH, WaitForAppLaunchOpt
 from .webview_devtools_port_option import WebviewDevtoolsPortOption
 from .webview_enabled_option import WebviewEnabledOption
 
+__all__ = ['WincoreOptions']
+
 T = TypeVar('T', bound='WincoreOptions')
 
 _CAPABILITY_ALIASES: dict[str, str] = {

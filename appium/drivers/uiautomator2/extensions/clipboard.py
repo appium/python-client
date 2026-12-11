@@ -21,6 +21,8 @@ from appium.protocols.webdriver.can_execute_scripts import CanExecuteScripts
 
 from .clipboard_content_type import ClipboardContentType
 
+__all__ = ['Clipboard']
+
 
 class Clipboard(CanExecuteCommands, CanExecuteScripts):
     def set_clipboard(

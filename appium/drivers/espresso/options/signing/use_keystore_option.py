@@ -18,6 +18,8 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['UseKeystoreOption']
+
 USE_KEYSTORE = 'useKeystore'
 
 

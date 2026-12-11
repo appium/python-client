@@ -20,6 +20,8 @@ from typing_extensions import Self
 from appium.protocols.webdriver.can_execute_commands import CanExecuteCommands
 from appium.protocols.webdriver.can_execute_scripts import CanExecuteScripts
 
+__all__ = ['RemoteFS']
+
 
 class RemoteFS(CanExecuteCommands, CanExecuteScripts):
     def pull_file(self, path: str) -> str:

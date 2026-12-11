@@ -24,6 +24,16 @@ from typing import Any
 
 from selenium.webdriver.remote.remote_connection import urllib3
 
+__all__ = [
+    'AppiumService',
+    'AppiumServiceError',
+    'AppiumStartupError',
+    'get_main_script',
+    'get_node',
+    'get_npm',
+    'is_service_listening',
+]
+
 DEFAULT_HOST = '127.0.0.1'
 DEFAULT_PORT = 4723
 STARTUP_TIMEOUT_MS = 60000

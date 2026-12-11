@@ -19,6 +19,8 @@ from typing import Any
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['FirefoxOptionsOption']
+
 FIREFOX_OPTIONS = 'moz:firefoxOptions'
 
 

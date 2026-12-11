@@ -19,6 +19,8 @@ from datetime import timedelta
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['WdaEventloopIdleDelayOption']
+
 WDA_EVENTLOOP_IDLE_DELAY = 'wdaEventloopIdleDelay'
 
 

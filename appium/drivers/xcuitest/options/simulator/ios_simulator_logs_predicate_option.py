@@ -18,6 +18,8 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['IosSimulatorLogsPredicateOption']
+
 IOS_SIMULATOR_LOGS_PREDICATE = 'iosSimulatorLogsPredicate'
 
 

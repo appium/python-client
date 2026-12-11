@@ -13,6 +13,9 @@
 # limitations under the License.
 
 
+__all__ = ['AndroidKey', 'AndroidKeyMetastate']
+
+
 class AndroidKeyMetastate:
     """Keyboard metastate constants for Android key events.
 

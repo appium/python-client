@@ -18,6 +18,8 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['ShowServerLogsOption']
+
 SHOW_SERVER_LOGS = 'showServerLogs'
 
 

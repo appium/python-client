@@ -18,6 +18,8 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['AppWaitForLaunchOption']
+
 APP_WAIT_FOR_LAUNCH = 'appWaitForLaunch'
 
 

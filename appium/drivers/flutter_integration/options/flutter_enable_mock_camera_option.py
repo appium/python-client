@@ -18,6 +18,8 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['FlutterEnableMockCameraOption']
+
 FLUTTER_ENABLE_MOCK_CAMERA = 'flutterEnableMockCamera'
 
 

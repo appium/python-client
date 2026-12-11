@@ -18,6 +18,8 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['LocalizableStringsDirOption']
+
 LOCALIZABLE_STRINGS_DIR = 'localizableStringsDir'
 
 

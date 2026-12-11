@@ -19,6 +19,8 @@ from datetime import timedelta
 
 from .supports_capabilities import SupportsCapabilities
 
+__all__ = ['NEW_COMMAND_TIMEOUT', 'NewCommandTimeoutOption']
+
 NEW_COMMAND_TIMEOUT = 'newCommandTimeout'
 
 

@@ -13,6 +13,9 @@
 # limitations under the License.
 
 
+__all__ = ['ApplicationState']
+
+
 class ApplicationState:
     NOT_INSTALLED = 0
     NOT_RUNNING = 1

@@ -13,6 +13,9 @@
 # limitations under the License.
 
 
+__all__ = ['ClipboardContentType']
+
+
 class ClipboardContentType:
     PLAINTEXT = 'plaintext'
     IMAGE = 'image'

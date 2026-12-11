@@ -12,6 +12,8 @@
 
 from enum import Enum
 
+__all__ = ['ClashPolicy']
+
 
 class ClashPolicy(Enum):
     """What to do when a command or a driver method name is already taken."""

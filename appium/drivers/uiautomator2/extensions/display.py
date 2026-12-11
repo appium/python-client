@@ -15,6 +15,8 @@
 from appium.protocols.webdriver.can_execute_commands import CanExecuteCommands
 from appium.protocols.webdriver.can_execute_scripts import CanExecuteScripts
 
+__all__ = ['Display']
+
 
 class Display(CanExecuteCommands, CanExecuteScripts):
     def get_display_density(self) -> int:

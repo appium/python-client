@@ -18,6 +18,8 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['PlatformBuildVersionOption']
+
 PLATFORM_BUILD_VERSION = 'safari:platformBuildVersion'
 
 

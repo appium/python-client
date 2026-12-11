@@ -28,6 +28,8 @@ from .new_command_timeout_option import NewCommandTimeoutOption
 from .no_reset_option import NoResetOption
 from .print_page_source_on_find_failure_option import PrintPageSourceOnFindFailureOption
 
+__all__ = ['APPIUM_PREFIX', 'AppiumOptions', 'PLATFORM_NAME']
+
 APPIUM_PREFIX = 'appium:'
 T = TypeVar('T', bound='AppiumOptions')
 PLATFORM_NAME = 'platformName'

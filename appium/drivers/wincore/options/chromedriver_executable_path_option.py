@@ -19,6 +19,8 @@ from os import PathLike, fspath
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['ChromedriverExecutablePathOption']
+
 CHROMEDRIVER_EXECUTABLE_PATH = 'chromedriverExecutablePath'
 
 

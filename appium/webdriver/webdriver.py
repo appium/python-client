@@ -51,6 +51,8 @@ if TYPE_CHECKING:
     from selenium.webdriver.common.by import By
     from selenium.webdriver.support.relative_locator import RelativeBy
 
+__all__ = ['ExtensionBase', 'WebDriver']
+
 
 class ExtensionBase:
     """

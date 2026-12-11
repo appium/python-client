@@ -18,6 +18,8 @@
 
 from .supports_capabilities import SupportsCapabilities
 
+__all__ = ['BROWSER_NAME', 'BrowserNameOption']
+
 BROWSER_NAME = 'browserName'
 
 

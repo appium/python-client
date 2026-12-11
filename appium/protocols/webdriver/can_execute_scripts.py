@@ -14,6 +14,8 @@
 
 from typing import Any, Protocol
 
+__all__ = ['CanExecuteScripts']
+
 
 class CanExecuteScripts(Protocol):
     def pin_script(self, script: str, script_key: Any | None = None) -> Any: ...

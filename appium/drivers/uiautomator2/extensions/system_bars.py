@@ -16,6 +16,8 @@
 from appium.protocols.webdriver.can_execute_commands import CanExecuteCommands
 from appium.protocols.webdriver.can_execute_scripts import CanExecuteScripts
 
+__all__ = ['SystemBars']
+
 
 class SystemBars(CanExecuteCommands, CanExecuteScripts):
     def get_system_bars(self) -> dict[str, dict[str, int | bool]]:

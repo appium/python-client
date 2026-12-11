@@ -18,6 +18,8 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['ChromedriverPortsOption']
+
 CHROMEDRIVER_PORTS = 'chromedriverPorts'
 
 

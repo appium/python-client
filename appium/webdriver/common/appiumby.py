@@ -16,6 +16,8 @@ from typing import TypeAlias
 
 from selenium.webdriver.common.by import By
 
+__all__ = ['AppiumBy', 'ByType']
+
 ByType: TypeAlias = str
 """A locator strategy name. Open on purpose: drivers and plugins define their own."""
 

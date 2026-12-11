@@ -18,6 +18,8 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['AutoWebViewOption']
+
 AUTO_WEB_VIEW = 'autoWebview'
 
 

@@ -12,12 +12,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import base64
 import os
+from pathlib import Path
 
 import httpretty
 import pytest
 
-from appium._internal.helper import encode_file_to_base64
 from appium.drivers.flutter_integration.extensions.flutter_commands import FlutterCommand
 from appium.drivers.flutter_integration.extensions.flutter_finder import FlutterFinder
 from appium.drivers.flutter_integration.extensions.scroll_directions import ScrollDirection
@@ -180,7 +181,7 @@ class TestFlutterActions:
         )
 
         success_qr_file_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'file', 'success_qr.png')
-        base64_encoded_image = encode_file_to_base64(success_qr_file_path)
+        base64_encoded_image = base64.b64encode(Path(success_qr_file_path).read_bytes()).decode('utf-8')
         flutter.inject_mock_image(success_qr_file_path)
 
         request_body = get_httpretty_request_body(httpretty.last_request())

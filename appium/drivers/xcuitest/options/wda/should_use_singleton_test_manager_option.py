@@ -18,6 +18,8 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['ShouldUseSingletonTestManagerOption']
+
 SHOULD_USE_SINGLETON_TEST_MANAGER = 'shouldUseSingletonTestManager'
 
 

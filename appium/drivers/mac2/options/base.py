@@ -33,6 +33,8 @@ from .system_host_option import SystemHostOption
 from .system_port_option import SystemPortOption
 from .web_driver_agent_mac_url_option import WebDriverAgentMacUrlOption
 
+__all__ = ['Mac2Options']
+
 
 class Mac2Options(
     AppiumOptions,

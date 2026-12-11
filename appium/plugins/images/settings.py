@@ -13,6 +13,9 @@
 # limitations under the License.
 
 
+__all__ = ['ImagesSetting']
+
+
 class ImagesSetting:
     """Names of the settings of the images plugin, for `driver.update_settings({...})`."""
 

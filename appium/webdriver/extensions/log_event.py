@@ -21,6 +21,8 @@ from appium.protocols.webdriver.can_execute_commands import CanExecuteCommands
 
 from ..appium_command import AppiumCommand as Command
 
+__all__ = ['LogEvent']
+
 
 class LogEvent(CanExecuteCommands):
     def get_events(self, type: list[str] | None = None) -> dict[str, Any]:

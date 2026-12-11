@@ -19,6 +19,8 @@ import json
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['PermissionsOption']
+
 PERMISSIONS = 'permissions'
 
 

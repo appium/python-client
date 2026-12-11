@@ -18,6 +18,8 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['SafariOpenLinksInBackgroundOption']
+
 SAFARI_OPEN_LINKS_IN_BACKGROUND = 'safariOpenLinksInBackground'
 
 

@@ -198,3 +198,17 @@ modules = [
   "appium.plugins.storage",
 ]
 ignore_imports = []
+
+# The modules listed as private in architecture/public-modules.md
+[[tool.importlinter.contracts]]
+name = "Drivers and plugins import only public core modules"
+type = "forbidden"
+source_modules = [
+  "appium.drivers",
+  "appium.plugins",
+]
+forbidden_modules = [
+  "appium._internal",
+  "appium.webdriver.locator_converter",
+]
+allow_indirect_imports = true

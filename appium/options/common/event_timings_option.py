@@ -18,6 +18,8 @@
 
 from .supports_capabilities import SupportsCapabilities
 
+__all__ = ['EVENT_TIMINGS', 'EventTimingsOption']
+
 EVENT_TIMINGS = 'eventTimings'
 
 

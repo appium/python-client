@@ -16,6 +16,8 @@ from typing import Any
 
 from appium.protocols.webdriver.can_execute_commands import CanExecuteCommands
 
+__all__ = ['ImagesMixin']
+
 COMPARE_IMAGES = 'compareImages'
 COMPARE_IMAGES_ROUTE = ('POST', '/session/$sessionId/appium/compare_images')
 

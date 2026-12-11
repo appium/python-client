@@ -16,6 +16,8 @@
 from appium.protocols.webdriver.can_execute_commands import CanExecuteCommands
 from appium.protocols.webdriver.can_execute_scripts import CanExecuteScripts
 
+__all__ = ['DeviceTime']
+
 
 class DeviceTime(CanExecuteCommands, CanExecuteScripts):
     @property

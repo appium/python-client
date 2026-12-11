@@ -18,6 +18,8 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['DerivedDataPathOption']
+
 DERIVED_DATA_PATH = 'derivedDataPath'
 
 

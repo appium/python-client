@@ -18,6 +18,8 @@
 
 from .supports_capabilities import SupportsCapabilities
 
+__all__ = ['AUTOMATION_NAME', 'AutomationNameOption']
+
 AUTOMATION_NAME = 'automationName'
 
 

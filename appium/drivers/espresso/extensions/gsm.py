@@ -12,12 +12,22 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import logging
+from typing import Any
+
 from typing_extensions import Self
 
-from appium._internal.helper import extract_const_attributes
-from appium._internal.logger import logger
 from appium.protocols.webdriver.can_execute_commands import CanExecuteCommands
 from appium.protocols.webdriver.can_execute_scripts import CanExecuteScripts
+
+__all__ = ['Gsm', 'GsmCallActions', 'GsmSignalStrength', 'GsmVoiceState']
+
+logger = logging.getLogger(__name__)
+
+
+def _const_attributes(cls: type) -> dict[str, Any]:
+    """Constants (upper-case non-callable attributes) of a class, e.g. {'VAL1': 1}."""
+    return {attr: value for attr, value in vars(cls).items() if not callable(getattr(cls, attr)) and attr.isupper()}
 
 
 class GsmCallActions:
@@ -63,7 +73,7 @@ class Gsm(CanExecuteCommands, CanExecuteScripts):
             Union['WebDriver', 'Gsm']: Self instance
         """
         ext_name = 'mobile: gsmCall'
-        constants = extract_const_attributes(GsmCallActions)
+        constants = _const_attributes(GsmCallActions)
         if action not in constants.values():
             logger.warning(
                 f'{action} is unknown. Consider using one of {list(constants.keys())} constants. '
@@ -89,7 +99,7 @@ class Gsm(CanExecuteCommands, CanExecuteScripts):
             Union['WebDriver', 'Gsm']: Self instance
         """
         ext_name = 'mobile: gsmSignal'
-        constants = extract_const_attributes(GsmSignalStrength)
+        constants = _const_attributes(GsmSignalStrength)
         if strength not in constants.values():
             logger.warning(
                 f'{strength} is out of range. Consider using one of {list(constants.keys())} constants. '
@@ -114,7 +124,7 @@ class Gsm(CanExecuteCommands, CanExecuteScripts):
             Union['WebDriver', 'Gsm']: Self instance
         """
         ext_name = 'mobile: gsmVoice'
-        constants = extract_const_attributes(GsmVoiceState)
+        constants = _const_attributes(GsmVoiceState)
         if state not in constants.values():
             logger.warning(
                 f'{state} is unknown. Consider using one of {list(constants.keys())} constants. '

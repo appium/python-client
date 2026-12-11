@@ -14,6 +14,8 @@
 
 import enum
 
+__all__ = ['CommandMethod']
+
 
 class CommandMethod(enum.Enum):
     GET = 'GET'

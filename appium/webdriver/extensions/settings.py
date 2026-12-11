@@ -20,6 +20,8 @@ from appium.protocols.webdriver.can_execute_commands import CanExecuteCommands
 
 from ..appium_command import AppiumCommand as Command
 
+__all__ = ['Settings']
+
 
 class Settings(CanExecuteCommands):
     def get_settings(self) -> dict[str, Any]:

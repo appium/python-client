@@ -17,7 +17,7 @@ select = [
     # import violations
     "E402"
 ]
-"**/{test,docs}/*" = [
+"**/{test,tests,docs}/**" = [
     # https://docs.astral.sh/ruff/rules/magic-value-comparison/
     "PLR2004"
 ]

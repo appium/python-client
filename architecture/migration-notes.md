@@ -87,3 +87,8 @@
 - Moved: `appium.webdriver.extensions.images_comparison.ImagesComparison` -> `appium.plugins.images.ImagesMixin` / `ImagesPlugin`; `appium.webdriver.extensions.execute_driver.ExecuteDriver` -> `appium.plugins.execute_driver.ExecuteDriverMixin` / `ExecuteDriverPlugin`; `ExecuteDriver.Result` -> `appium.plugins.execute_driver.ExecuteDriverResult`.
 - New: `appium.plugins.images.ImagesSetting` (names of the plugin settings for `driver.update_settings`) and the `CanAddCommands` protocol in `appium.protocols.webdriver`.
 - `AppiumCommand.COMPARE_IMAGES` and `AppiumCommand.EXECUTE_DRIVER` are removed from core (the plugins own their command names).
+
+## Storage plugin (new)
+- New `appium.plugins.storage.StorageClient` for the Appium storage plugin (`--use-plugins=storage`): `add(file, name=None)`, `list()`, `delete(name)`, `reset()`. It needs no session: create it from the server address or a client config (`StorageClient('http://127.0.0.1:4723/wd/hub')`) or from a driver (`StorageClient.from_driver(driver)`, same address, authentication and proxy; it stays usable after `driver.quit()`).
+- Route roots are tried newest first (under the server base path, the server root, then the legacy `/storage` prefix); the first one that does not answer 404 is remembered.
+- Uploads use the plugin's web sockets through `websocket-client` (already a dependency of Selenium).

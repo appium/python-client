@@ -16,11 +16,11 @@ import os
 from typing import TYPE_CHECKING
 
 from appium.drivers.flutter_integration import FlutterBy
-from appium.webdriver.extensions.flutter_integration.flutter_finder import FlutterFinder
-from appium.webdriver.extensions.flutter_integration.scroll_directions import ScrollDirection
+from appium.drivers.flutter_integration.extensions.flutter_finder import FlutterFinder
+from appium.drivers.flutter_integration.extensions.scroll_directions import ScrollDirection
 
 if TYPE_CHECKING:
-    from appium.webdriver.extensions.flutter_integration.flutter_commands import FlutterCommand
+    from appium.drivers.flutter_integration.extensions.flutter_commands import FlutterCommand
     from appium.webdriver.webdriver import WebDriver
 
 

@@ -15,7 +15,7 @@
 import os
 from typing import Any
 
-from appium.options.flutter_integration.base import FlutterOptions
+from appium.drivers.flutter_integration.options import FlutterOptions
 from test.functional.test_helper import get_wda_port, get_worker_info
 
 

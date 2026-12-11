@@ -52,3 +52,8 @@
 - `appium.options.windows.WincoreOptions` -> `appium.drivers.wincore.WincoreOptions`; the `appium.options.windows` package is removed.
 - The legacy `appium.options.windows.WindowsOptions` (`automationName: Windows`, WinAppDriver) is removed with no replacement: use `WincoreOptions` with the WinCore driver, as in the Java client. The four types it shared with WinCore (`app_arguments`, `app_top_level_window`, `app_working_dir`, `wait_for_app_launch`) now live in `appium.drivers.wincore.options`; `app`, `prerun` and `postrun` are driver-local copies.
 - New `appium.drivers.wincore.WincoreDriver(WebDriver)` for WinCore sessions; `WincoreBy` is unchanged and sits next to it.
+
+## Flutter Integration driver module
+- `appium.options.flutter_integration.FlutterOptions` -> `appium.drivers.flutter_integration.FlutterOptions`; the `appium.options.flutter_integration` package is removed.
+- `appium.webdriver.extensions.flutter_integration` (`FlutterCommand`, `FlutterFinder`, `ScrollDirection`) -> `appium.drivers.flutter_integration.extensions`.
+- New `appium.drivers.flutter_integration.FlutterIntegrationDriver(WebDriver)`, one class for Android and iOS Flutter sessions (the driver requires Appium 3); `FlutterBy` sits next to it.

@@ -15,10 +15,10 @@
 from typing import TYPE_CHECKING
 
 from appium.drivers.flutter_integration import FlutterBy
-from appium.webdriver.extensions.flutter_integration.flutter_finder import FlutterFinder
+from appium.drivers.flutter_integration.extensions.flutter_finder import FlutterFinder
 
 if TYPE_CHECKING:
-    from appium.webdriver.extensions.flutter_integration.flutter_commands import FlutterCommand
+    from appium.drivers.flutter_integration.extensions.flutter_commands import FlutterCommand
     from appium.webdriver.webdriver import WebDriver
 
 LOGIN_BUTTON_FINDER = FlutterFinder.by_text('Login')

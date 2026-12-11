@@ -12,13 +12,14 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import importlib
 import json
 from datetime import timedelta
 
 import httpretty
+import pytest
 
-from appium import webdriver
-from appium.options.flutter_integration.base import FlutterOptions
+from appium.drivers.flutter_integration import FlutterIntegrationDriver, FlutterOptions
 from test.helpers.constants import SERVER_URL_BASE
 
 
@@ -43,7 +44,7 @@ class TestFlutterIntegrationDriver:
             'deviceName': 'Android Emulator',
             'app': 'path/to/app',
         }
-        driver = webdriver.Remote(SERVER_URL_BASE, options=flutterOptions.load_capabilities(desired_caps))
+        driver = FlutterIntegrationDriver(SERVER_URL_BASE, options=flutterOptions.load_capabilities(desired_caps))
 
         request_json = json.loads(httpretty.HTTPretty.latest_requests[0].body.decode('utf-8'))
         assert request_json.get('capabilities') is not None
@@ -72,3 +73,9 @@ class TestFlutterIntegrationDriver:
         assert flutterOptions.flutter_server_launch_timeout == timedelta(minutes=2)
         assert flutterOptions.to_capabilities()['appium:flutterElementWaitTimeout'] == 10000
         assert flutterOptions.to_capabilities()['appium:flutterServerLaunchTimeout'] == 120000
+
+
+@pytest.mark.parametrize('module', ['appium.options.flutter_integration', 'appium.webdriver.extensions.flutter_integration'])
+def test_old_locations_are_gone(module):
+    with pytest.raises(ModuleNotFoundError):
+        importlib.import_module(module)

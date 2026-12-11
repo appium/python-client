@@ -4,6 +4,8 @@ from appium.drivers.flutter_integration import FlutterBy, FlutterIntegrationDriv
 from appium.drivers.flutter_integration.extensions.flutter_commands import FlutterCommand
 from appium.drivers.flutter_integration.extensions.flutter_finder import FlutterFinder
 from appium.drivers.flutter_integration.extensions.scroll_directions import ScrollDirection
+from appium.drivers.uiautomator2 import UiAutomator2Driver
+from appium.drivers.xcuitest import XCUITestDriver
 
 
 def session() -> None:
@@ -38,3 +40,13 @@ def commands(driver: FlutterIntegrationDriver) -> None:
     command.wait_for_visible(FlutterFinder.by_key('counter'), timeout=10)
     command.perform_double_click(button)
     # --8<-- [end:commands]
+
+
+def native(driver: FlutterIntegrationDriver) -> None:
+    # --8<-- [start:native]
+    android = driver.unwrap(UiAutomator2Driver)
+    android.install_app('/path/to/app.apk')
+
+    ios = driver.unwrap(XCUITestDriver)
+    ios.get_clipboard_text()
+    # --8<-- [end:native]

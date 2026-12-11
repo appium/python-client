@@ -81,6 +81,25 @@ def test_the_sample_client_only_runs_its_own_tests():
     assert result['core'] is False
 
 
+@pytest.mark.parametrize(
+    'path',
+    [
+        'tools/migrate_v6_to_v7/rules.py',
+        'tools/migrate_v6_to_v7/README.md',
+        'test/unit/tools/migrate_v6_to_v7_test.py',
+        'docs/migration/v6-to-v7.md',
+    ],
+)
+def test_the_codemod_and_its_guide_only_run_the_codemod_tests(path):
+    result = affected([path])
+
+    assert result['pytest_args'] == 'test/unit/tools'
+    assert result['unit'] is True
+    assert result['modules'] == []
+    assert result['core'] is False
+    assert result['e2e'] == []
+
+
 def test_the_core_functional_test_only_runs_the_appium_service_e2e_job():
     result = affected(['test/service/appium_service_test.py'])
 

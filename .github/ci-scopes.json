@@ -19,11 +19,15 @@
     "mkdocs.yml"
   ],
   "keep": [
-    "docs/extending/public-modules.md"
+    "docs/extending/public-modules.md",
+    "docs/migration/v6-to-v7.md"
   ],
-  "unit_only": [
-    "examples/**"
-  ],
+  "unit_only": {
+    "examples/**": "examples",
+    "tools/**": "test/unit/tools",
+    "test/unit/tools/**": "test/unit/tools",
+    "docs/migration/v6-to-v7.md": "test/unit/tools"
+  },
   "e2e": {
     "drivers/wincore": ["wincore_test"],
     "drivers/xcuitest": ["xcuitest_test"],

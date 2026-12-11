@@ -1,0 +1,29 @@
+{
+  "_comment": "Which CI work a changed path triggers (script/affected.py). Any path that matches nothing here runs everything.",
+  "ignore": [
+    "docs/**",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "architecture/*.md",
+    ".gitignore",
+    ".pre-commit-config.yaml",
+    ".github/dependabot.yml",
+    ".github/issue_template.md",
+    ".github/workflows/publish.yml",
+    ".github/workflows/pr-title.yml"
+  ],
+  "keep": [
+    "architecture/public-modules.md"
+  ],
+  "unit_only": [
+    "examples/**"
+  ],
+  "e2e": {
+    "drivers/wincore": ["wincore_test"],
+    "drivers/xcuitest": ["ios_test"],
+    "drivers/uiautomator2": ["android_test"],
+    "drivers/flutter_integration": ["flutter_e2e_test"],
+    "test/functional": ["android_test"]
+  }
+}

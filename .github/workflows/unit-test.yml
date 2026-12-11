@@ -16,6 +16,8 @@ env:
 
 jobs:
   package-check:
+    needs: changes
+    if: needs.changes.outputs.scope != 'none'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -48,17 +50,41 @@ jobs:
             assert files(package).joinpath("py.typed").is_file(), f"Missing py.typed in {package}"
         PY
 
-  list-modules:
+  # Only what a change can affect runs (script/affected.py, .github/ci-scopes.json): a module change runs that module, anything shared
+  # runs everything, documentation runs nothing. Pushes to master/beta and manual runs always test everything.
+  changes:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      modules: ${{ steps.list.outputs.modules }}
+      scope: ${{ steps.affected.outputs.scope }}
+      unit: ${{ steps.affected.outputs.unit }}
+      core: ${{ steps.affected.outputs.core }}
+      modules: ${{ steps.affected.outputs.modules }}
+      pytest_args: ${{ steps.affected.outputs.pytest_args }}
     steps:
     - uses: actions/checkout@v7
-    - id: list
-      run: echo "modules=$(python3 script/check_modules.py --list)" >> "$GITHUB_OUTPUT"
+      with:
+        fetch-depth: 0
+    - id: affected
+      env:
+        EVENT: ${{ github.event_name }}
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      run: |
+        if [ "$EVENT" = "pull_request" ]; then
+          git diff --name-only --no-renames "$BASE_SHA" HEAD | python3 script/affected.py > "$RUNNER_TEMP/affected.json"
+        else
+          echo | python3 script/affected.py --all > "$RUNNER_TEMP/affected.json"
+        fi
+        cat "$RUNNER_TEMP/affected.json"
+        python3 - <<'PY' >> "$GITHUB_OUTPUT"
+        import json, os
+        for key, value in json.load(open(os.environ['RUNNER_TEMP'] + '/affected.json')).items():
+            print(f'{key}={json.dumps(value) if not isinstance(value, str) else value}')
+        PY
 
   core-tests:
+    needs: changes
+    if: needs.changes.outputs.core == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -70,13 +96,14 @@ jobs:
         make unittest-core
 
   module-tests:
-    needs: list-modules
+    needs: changes
+    if: needs.changes.outputs.modules != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        module: ${{ fromJSON(needs.list-modules.outputs.modules) }}
+        module: ${{ fromJSON(needs.changes.outputs.modules) }}
     steps:
     - uses: actions/checkout@v7
     - uses: ./.github/actions/setup-test-python
@@ -87,6 +114,8 @@ jobs:
         uv run --no-sync pytest ${{ matrix.module }}
 
   lint:
+    needs: changes
+    if: needs.changes.outputs.scope != 'none'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -100,6 +129,8 @@ jobs:
         uv run python script/check_modules.py
 
   test-ubuntu:
+    needs: changes
+    if: needs.changes.outputs.unit == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -113,4 +144,6 @@ jobs:
     - name: Check types
       run: make check-types
     - name: Run Unit Tests
-      run: make unittest
+      env:
+        PYTEST_ARGS: ${{ needs.changes.outputs.pytest_args }}
+      run: make unittest ARGS="$PYTEST_ARGS"

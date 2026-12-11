@@ -16,7 +16,33 @@ env:
   UV_LOCKED: 'true'
 
 jobs:
+  # Only the jobs a change can affect (script/affected.py, .github/ci-scopes.json): a module change runs that module's job,
+  # anything shared runs all of them, documentation runs none. Manual runs run everything.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      e2e: ${{ steps.affected.outputs.e2e }}
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+    - id: affected
+      env:
+        EVENT: ${{ github.event_name }}
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      run: |
+        if [ "$EVENT" = "pull_request" ]; then
+          git diff --name-only --no-renames "$BASE_SHA" HEAD | python3 script/affected.py > "$RUNNER_TEMP/affected.json"
+        else
+          echo | python3 script/affected.py --all > "$RUNNER_TEMP/affected.json"
+        fi
+        cat "$RUNNER_TEMP/affected.json"
+        python3 -c "import json, os; print('e2e=' + json.dumps(json.load(open(os.environ['RUNNER_TEMP'] + '/affected.json'))['e2e']))" >> "$GITHUB_OUTPUT"
+
   wincore_test:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.e2e), 'wincore_test')
     name: WinCore (Appium ${{ matrix.appium.version }})
     strategy:
       fail-fast: false
@@ -71,6 +97,8 @@ jobs:
           junit/
 
   ios_test:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.e2e), 'ios_test')
     name: iOS func_test_ios1 (Appium ${{ matrix.appium.version }})
     timeout-minutes: 60
     strategy:
@@ -137,6 +165,8 @@ jobs:
           htmlcov/
 
   android_test:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.e2e), 'android_test')
     name: Android func_test_android1 (Appium ${{ matrix.appium.version }})
     timeout-minutes: 60
     strategy:
@@ -237,6 +267,8 @@ jobs:
           htmlcov/
 
   flutter_e2e_test:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.e2e), 'flutter_e2e_test')
     name: flutter_e2e_test (${{ matrix.platform }}, ${{ matrix.e2e-tests }})
     # appium-flutter-integration-driver@2 requires Appium 3.
     timeout-minutes: 60

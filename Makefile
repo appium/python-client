@@ -14,7 +14,7 @@ check-lint:
 
 .PHONY: check-types
 check-types:
-	uv run mypy src testkit/src $(wildcard drivers/*/src plugins/*/src)
+	uv run mypy src testkit/src examples/acme_driver/src $(wildcard drivers/*/src plugins/*/src)
 
 .PHONY: check-format
 check-format:

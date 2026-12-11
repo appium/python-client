@@ -1,5 +1,7 @@
 # Public and private modules
 
+This list is the extension API for driver and plugin authors: see [writing-a-driver-client.md](writing-a-driver-client.md) and [writing-a-plugin-client.md](writing-a-plugin-client.md); `examples/acme_driver` is a sample third-party client that is held to it.
+
 The stability rule of the v7 client: a module is public when it is listed here, and then it defines `__all__` with the names that
 are part of the API. Everything else under `appium` is private. `test/unit/architecture/test_stability_markers.py` fails when a
 core module is missing from this page, when a public module has no `__all__` or when a name in `__all__` does not exist, and the

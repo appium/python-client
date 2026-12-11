@@ -11,12 +11,18 @@ import zipfile
 from pathlib import Path
 
 
+def _is_private(archive: zipfile.ZipFile) -> bool:
+    """Workspace-only distributions (testkit, examples) are never published nor installed with the others."""
+    metadata = next(n for n in archive.namelist() if n.endswith('.dist-info/METADATA'))
+    return 'Classifier: Private :: Do Not Upload' in archive.read(metadata).decode('utf-8')
+
+
 def wheel_files(wheel_dir: Path) -> dict[str, list[str]]:
     owners: dict[str, list[str]] = collections.defaultdict(list)
     for wheel in sorted(wheel_dir.glob('*.whl')):
-        if 'testkit' in wheel.name:  # workspace-only test helpers, never installed with the others
-            continue
         with zipfile.ZipFile(wheel) as archive:
+            if _is_private(archive):
+                continue
             for name in archive.namelist():
                 if '.dist-info/' not in name and not name.endswith('/'):
                     owners[name].append(wheel.name)
@@ -41,7 +47,7 @@ def main(wheel_dir: Path, import_all: bool) -> int:
     if import_all:
         modules = sorted(n.removesuffix('.py').removesuffix('/__init__').replace('/', '.') for n in owners if n.endswith('.py'))
         errors += [e for e in map(_try_import, modules) if e]
-        print(f'imported {len(modules)} modules from {len(list(wheel_dir.glob("*.whl"))) - 1} wheels')
+        print(f'imported {len(modules)} modules from {len({w for ws in owners.values() for w in ws})} wheels')
     print('\n'.join(errors) or 'ok')
     return 1 if errors else 0
 

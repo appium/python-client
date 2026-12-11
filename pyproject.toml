@@ -86,6 +86,7 @@ modules = [
 ]
 dev = [
   "appium-python-client-testkit",
+  "acme-appium-example",
   "httpretty~=1.1",
   "import-linter~=2.5",
   "mock~=5.2",
@@ -110,6 +111,7 @@ dev = [
 default-groups = ["dev", "modules"]
 
 [tool.uv.sources]
+acme-appium-example = { workspace = true }
 appium-python-client-testkit = { workspace = true }
 appium-python-client-storage-plugin = { workspace = true }
 appium-python-client-execute-driver-plugin = { workspace = true }
@@ -129,7 +131,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.uv.workspace]
-members = ["drivers/*", "plugins/*", "testkit"]
+members = ["drivers/*", "plugins/*", "testkit", "examples/*"]
 
 [tool.hatch.build]
 exclude = [
@@ -139,6 +141,7 @@ exclude = [
   "/drivers/",
   "/plugins/",
   "/testkit/",
+  "/examples/",
 ]
 
 # Core ships no appium/__init__.py or appium/{drivers,plugins}/__init__.py: those are namespaces shared with the module distributions
@@ -223,7 +226,7 @@ dist_glob_patterns = ["dist/*"]
 upload_to_vcs_release = true
 
 [tool.importlinter]
-root_package = "appium"
+root_packages = ["appium", "acme_appium"]
 include_external_packages = false
 
 # Target edges: core never imports driver or plugin code; drivers and plugins are independent of each other.
@@ -290,6 +293,7 @@ allow_indirect_imports = true
 [tool.mypy]
 explicit_package_bases = true
 mypy_path = [
+  "$MYPY_CONFIG_FILE_DIR/examples/acme_driver/src",
   "$MYPY_CONFIG_FILE_DIR/testkit/src",
   "$MYPY_CONFIG_FILE_DIR/plugins/storage/src",
   "$MYPY_CONFIG_FILE_DIR/plugins/execute_driver/src",
@@ -310,10 +314,23 @@ mypy_path = [
 [tool.pytest.ini_options]
 addopts = "-ra -q --cov=appium --import-mode=importlib"
 pythonpath = ["."]
-testpaths = ["test/unit", "test/integration", "drivers", "plugins", "testkit"]
+testpaths = ["test/unit", "test/integration", "drivers", "plugins", "testkit", "examples"]
 # The functional (e2e) tests of a module live in <module>/tests/functional and need a running Appium server
 norecursedirs = ["functional", "*.egg", ".*", "build", "dist", "node_modules", "venv"]
 
 [[tool.mypy.overrides]]
 module = ["httpretty", "httpretty.*"]
 ignore_missing_imports = true
+
+# The sample third-party client must manage with the public API: no private core module, nothing of this repository's modules
+[[tool.importlinter.contracts]]
+name = "Third-party sample imports only the public extension API"
+type = "forbidden"
+source_modules = ["acme_appium"]
+forbidden_modules = [
+  "appium._internal",
+  "appium.webdriver.locator_converter",
+  "appium.drivers",
+  "appium.plugins",
+]
+allow_indirect_imports = true

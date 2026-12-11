@@ -32,6 +32,35 @@ dependencies = [
   "typing-extensions~=4.16",
 ]
 
+# One extra per module distribution, plus `all`. The range follows the module releases (>=1.0,<2 once 1.0.0 is out).
+[project.optional-dependencies]
+chromium = ["appium-python-client-chromium-driver>=1.0.0b0,<2"]
+espresso = ["appium-python-client-espresso-driver>=1.0.0b0,<2"]
+flutter-integration = ["appium-python-client-flutter-integration-driver>=1.0.0b0,<2"]
+gecko = ["appium-python-client-gecko-driver>=1.0.0b0,<2"]
+mac2 = ["appium-python-client-mac2-driver>=1.0.0b0,<2"]
+safari = ["appium-python-client-safari-driver>=1.0.0b0,<2"]
+uiautomator2 = ["appium-python-client-uiautomator2-driver>=1.0.0b0,<2"]
+wincore = ["appium-python-client-wincore-driver>=1.0.0b0,<2"]
+xcuitest = ["appium-python-client-xcuitest-driver>=1.0.0b0,<2"]
+execute-driver = ["appium-python-client-execute-driver-plugin>=1.0.0b0,<2"]
+images = ["appium-python-client-images-plugin>=1.0.0b0,<2"]
+storage = ["appium-python-client-storage-plugin>=1.0.0b0,<2"]
+all = [
+  "appium-python-client-chromium-driver>=1.0.0b0,<2",
+  "appium-python-client-espresso-driver>=1.0.0b0,<2",
+  "appium-python-client-flutter-integration-driver>=1.0.0b0,<2",
+  "appium-python-client-gecko-driver>=1.0.0b0,<2",
+  "appium-python-client-mac2-driver>=1.0.0b0,<2",
+  "appium-python-client-safari-driver>=1.0.0b0,<2",
+  "appium-python-client-uiautomator2-driver>=1.0.0b0,<2",
+  "appium-python-client-wincore-driver>=1.0.0b0,<2",
+  "appium-python-client-xcuitest-driver>=1.0.0b0,<2",
+  "appium-python-client-execute-driver-plugin>=1.0.0b0,<2",
+  "appium-python-client-images-plugin>=1.0.0b0,<2",
+  "appium-python-client-storage-plugin>=1.0.0b0,<2",
+]
+
 [project.urls]
 Homepage = "https://appium.io/"
 Repository = "https://github.com/appium/python-client"

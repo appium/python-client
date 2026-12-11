@@ -6,6 +6,7 @@ The template placeholders are {slug} (e.g. mac2-driver), {description}, {version
 """
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -72,6 +73,8 @@ def check_root(members: list[Path]) -> list[str]:
     mypy_path = {p.removeprefix('$MYPY_CONFIG_FILE_DIR/') for p in root['tool']['mypy']['mypy_path']}
     modules = set(root['dependency-groups']['modules'])
     sources = root['tool']['uv']['sources']
+    extras = root['project']['optional-dependencies']
+    all_extra = {re.split(r'[<>=!~ ]', d, maxsplit=1)[0] for d in extras.get('all', [])}
     for m in members:
         rel = m.relative_to(ROOT).as_posix()
         name = f'appium-python-client-{slug_of(m)}'
@@ -79,6 +82,11 @@ def check_root(members: list[Path]) -> list[str]:
             errors.append(f'pyproject.toml: [tool.mypy] mypy_path lacks {rel}/src')
         if name not in modules or sources.get(name) != {'workspace': True}:
             errors.append(f'pyproject.toml: modules group and [tool.uv.sources] must list {name}')
+        extra = m.name.replace('_', '-')
+        if [re.split(r'[<>=!~ ]', d, maxsplit=1)[0] for d in extras.get(extra, [])] != [name]:
+            errors.append(f'pyproject.toml: [project.optional-dependencies] {extra} must be exactly {name}')
+        if name not in all_extra:
+            errors.append(f'pyproject.toml: the `all` extra must list {name}')
     return errors
 
 

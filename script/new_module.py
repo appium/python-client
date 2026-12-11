@@ -34,7 +34,9 @@ def main(kind: str, name: str, description: str) -> None:
             dependencies=json.dumps(['appium-python-client>=7.0.0b0,<8']),
         )
     )
-    print(f'Created {module_dir.relative_to(ROOT)}; add it to the import-linter contracts and run `uv lock`')
+    print(
+        f'Created {module_dir.relative_to(ROOT)}; add it to the import-linter contracts, the root `modules` group, [tool.uv.sources], mypy_path and the extras, then run `uv lock` (script/check_modules.py lists what is missing)'
+    )
 
 
 if __name__ == '__main__':

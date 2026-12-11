@@ -14,6 +14,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # the dry run (--noop) does not unshallow the clone itself
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v7

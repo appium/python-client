@@ -119,8 +119,8 @@ class ExtensionBase:
 
                 # New commands are added to this driver only. This removes them
                 # from it. A command named after a property of the driver, such as
-                # 'orientation', replaces it on the class for every driver, so delete
-                # it to get the property back.
+                # 'orientation', replaces it on the class for every driver, until
+                # each driver that added it has deleted it.
                 driver.delete_extensions()
 
 
@@ -235,6 +235,20 @@ def _get_direct_connect_value(caps: dict[str, Any], key: str) -> Any:
     return None
 
 
+class _PropertyExtension:
+    """Extensions named after a property of the driver, which only the WebDriver class can replace"""
+
+    def __init__(self, replaced: Any) -> None:
+        # What the WebDriver class itself had under that name, if anything
+        self.replaced = replaced
+        # The drivers that added one, in order. The method of the last one is on the class.
+        self.methods: list[tuple[WebDriver, Callable[..., Any]]] = []
+
+
+# By the name of the property
+_property_extensions: dict[str, _PropertyExtension] = {}
+
+
 class WebDriver(
     Remote,
     ActionHelpers,
@@ -317,11 +331,13 @@ class WebDriver(
             if hasattr(type(self), method_name):
                 logger.debug(f"Overriding the method '{method_name}'")
 
-            if isinstance(inspect.getattr_static(type(self), method_name, None), property):
+            if method_name in _property_extensions or isinstance(
+                inspect.getattr_static(type(self), method_name, None), property
+            ):
                 # An instance attribute cannot shadow a property, so replace it on the class, as
-                # before. That replaces it for every driver, until delete_extensions().
-                setattr(WebDriver, method_name, getattr(instance, method_name))
-                self._class_extension_names.add(method_name)
+                # before. That replaces it for every driver, until each driver that added it calls
+                # delete_extensions().
+                self._add_property_extension(method_name, getattr(instance, method_name))
             else:
                 # Add the method to this driver only: on the class, it would call the session of
                 # the driver created last, from every driver
@@ -364,16 +380,40 @@ class WebDriver(
         ) -> list['MobileWebElement']: ...
 
     def delete_extensions(self) -> None:
-        """Delete the extension methods added to this driver, and give back the properties that
-        extensions named after them replaced on the class"""
+        """Delete the extension methods added to this driver. An extension named after a property
+        of the driver stays on the class while another driver that added it has not deleted it,
+        and the last one to delete it gives the property back."""
         for extension in self._extensions:
             instance = extension(self.execute)
             method_name = instance.method_name()
             if method_name in self._class_extension_names:
-                if method_name in vars(WebDriver):
-                    delattr(WebDriver, method_name)
+                self._class_extension_names.discard(method_name)
+                self._delete_property_extension(method_name)
             elif method_name in vars(self):
                 delattr(self, method_name)
+
+    def _add_property_extension(self, name: str, method: Callable[..., Any]) -> None:
+        extension = _property_extensions.get(name)
+        if extension is None:
+            extension = _property_extensions[name] = _PropertyExtension(vars(WebDriver).get(name))
+        extension.methods.append((self, method))
+        setattr(WebDriver, name, method)
+        self._class_extension_names.add(name)
+
+    def _delete_property_extension(self, name: str) -> None:
+        extension = _property_extensions[name]
+        extension.methods = [(driver, method) for driver, method in extension.methods if driver is not self]
+        if extension.methods:
+            # Another driver still has one, so its method goes back on the class
+            setattr(WebDriver, name, extension.methods[-1][1])
+            return
+        del _property_extensions[name]
+        if extension.replaced is None:
+            # The property is inherited, as 'contexts' is
+            delattr(WebDriver, name)
+        else:
+            # The property is defined on WebDriver itself, as 'orientation' is
+            setattr(WebDriver, name, extension.replaced)
 
     def _update_command_executor(self, keep_alive: bool) -> None:
         """Update command executor following directConnect feature"""

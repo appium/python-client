@@ -841,6 +841,63 @@ class TestWebDriverWebDriver:
             driver.delete_extensions()
         assert isinstance(inspect.getattr_static(WebDriver, 'contexts'), property)
 
+    @pytest.mark.parametrize('cleaned_up_first', ['first', 'second'])
+    @httpretty.activate
+    def test_two_drivers_add_a_command_named_after_a_property(self, cleaned_up_first):
+        class ContextsCommand(ExtensionBase):
+            def method_name(self):
+                return 'contexts'
+
+            def contexts(self):
+                return self.execute()['value']
+
+            def add_command(self):
+                return 'get', '/session/$sessionId/custom/contexts'
+
+        for session_id in ('first', 'second'):
+            httpretty.register_uri(
+                httpretty.GET,
+                appium_command(f'/session/{session_id}/custom/contexts'),
+                body=json.dumps({'value': [session_id]}),
+            )
+        drivers = {
+            session_id: WebDriver.attach_to(session_id, SERVER_URL_BASE, extensions=[ContextsCommand])
+            for session_id in ('first', 'second')
+        }
+        cleaned_up_last = 'second' if cleaned_up_first == 'first' else 'first'
+        try:
+            drivers[cleaned_up_first].delete_extensions()
+            assert drivers[cleaned_up_last].contexts() == [cleaned_up_last]
+        finally:
+            drivers[cleaned_up_last].delete_extensions()
+        assert isinstance(inspect.getattr_static(WebDriver, 'contexts'), property)
+
+    @httpretty.activate
+    def test_delete_extensions_gives_back_a_property_defined_on_the_driver_class(self):
+        class OrientationCommand(ExtensionBase):
+            def method_name(self):
+                return 'orientation'
+
+            def orientation(self):
+                return self.execute()['value']
+
+            def add_command(self):
+                return 'get', '/session/$sessionId/custom/orientation'
+
+        httpretty.register_uri(
+            httpretty.GET,
+            appium_command('/session/first/custom/orientation'),
+            body=json.dumps({'value': 'custom'}),
+        )
+        orientation = vars(WebDriver)['orientation']
+        driver = WebDriver.attach_to('first', SERVER_URL_BASE, extensions=[OrientationCommand])
+        try:
+            assert driver.orientation() == 'custom'
+        finally:
+            driver.delete_extensions()
+        # The getter and the setter of WebDriver, not the ones it overrides
+        assert vars(WebDriver).get('orientation') is orientation
+
     @httpretty.activate
     def test_create_session_with_custom_connection(self):
         httpretty.register_uri(

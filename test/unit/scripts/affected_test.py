@@ -40,7 +40,7 @@ def test_a_core_or_shared_change_runs_everything(path):
     assert result['core'] is True
     assert result['pytest_args'] == ''
     assert 'drivers/mac2' in result['modules'] and 'plugins/storage' in result['modules']
-    assert result['e2e'] == ['android_test', 'flutter_e2e_test', 'ios_test', 'storage_test', 'wincore_test']
+    assert result['e2e'] == ['android_test', 'fake_driver_test', 'flutter_e2e_test', 'ios_test', 'storage_test', 'wincore_test']
 
 
 @pytest.mark.parametrize(

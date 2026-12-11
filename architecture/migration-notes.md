@@ -100,3 +100,6 @@
 - `AppiumCommand` keeps only the base-driver command names (session, status, settings, contexts, log events, logs, orientation, element). The 45 constants that nothing referenced or that belong to a driver are removed.
 - `WebElement.location_in_view` is deprecated (the route is driver-only and deprecated); use `element.rect` or `element.location`. `WebDriver.orientation` stays in core because the base driver still serves `/orientation`.
 - Both architecture baselines are now empty: the import-linter contract has no `ignore_imports` and the platform-vocabulary test has no baseline entries and covers the whole core.
+
+## Codemod
+- `python -m tools.migrate_v6_to_v7 [--write] [--driver NAME] PATH...` rewrites most of the above (imports, `Remote` -> driver class, `AppiumBy.*` -> `*By`, plugin calls, renames) and reports what it cannot decide; see `tools/migrate_v6_to_v7/README.md`. It is a libcst script in this repository (dev dependency `libcst`), not part of the published wheel.

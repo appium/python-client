@@ -355,6 +355,59 @@ jobs:
           appium.log
           junit/
 
+  espresso_test:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.e2e), 'espresso_test')
+    name: Espresso (Appium ${{ matrix.appium.version }})
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        appium: *appium_versions
+    runs-on: ubuntu-latest
+    env:
+      API_LEVEL: 29
+      ARCH: x86
+    steps:
+    - uses: actions/checkout@v7
+
+    - uses: actions/setup-java@v6.3.0
+      with:
+        distribution: 'temurin'
+        java-version: '17'
+
+    - uses: ./.github/actions/install-appium
+      with:
+        version: ${{ matrix.appium.version }}
+
+    - name: Install the Espresso driver
+      run: appium driver install ${{ matrix.appium.espresso }}
+
+    - name: Start Appium server
+      uses: ./.github/actions/setup-appium-server
+      with:
+        port: ${{ env.APPIUM_TEST_SERVER_PORT }}
+        host: ${{ env.APPIUM_TEST_SERVER_HOST }}
+        server_args: '--relaxed-security'
+
+    - uses: ./.github/actions/setup-test-python
+
+    - name: Run tests on the emulator
+      uses: ./.github/actions/android-emulator
+      with:
+        api-level: ${{ env.API_LEVEL }}
+        arch: ${{ env.ARCH }}
+        script: bash .github/scripts/run-functional-tests.sh drivers/espresso/tests/functional/espresso_test.py
+
+    - name: Save test diagnostics
+      if: ${{ always() }}
+      uses: actions/upload-artifact@master
+      with:
+        name: appium-${{ matrix.appium.version }}-espresso-diagnostics
+        path: |
+          appium.log
+          junit/
+
   ios_test:
     needs: changes
     if: contains(fromJSON(needs.changes.outputs.e2e), 'ios_test')
@@ -454,7 +507,6 @@ jobs:
     - name: Install drivers
       run: |
         appium driver install ${{ matrix.appium.uiautomator2 }}
-        appium driver install ${{ matrix.appium.espresso }}
         appium plugin install ${{ matrix.appium.execute_driver }}
 
     - name: Start Appium server
@@ -464,46 +516,14 @@ jobs:
         host: ${{ env.APPIUM_TEST_SERVER_HOST }}
         server_args: '--relaxed-security --use-plugins=execute-driver'
 
-    - name: Enable KVM group perms
-      run: &enable_kvm |
-        echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-        sudo udevadm control --reload-rules
-        sudo udevadm trigger --name-match=kvm
-
-    - name: AVD cache
-      uses: actions/cache@v6
-      id: avd-cache
-      with:
-        path: |
-          ~/.android/avd/*
-          ~/.android/adb*
-        key: avd-${{ env.API_LEVEL }}
-    - name: Create AVD and generate snapshot for caching
-      if: steps.avd-cache.outputs.cache-hit != 'true'
-      uses: reactivecircus/android-emulator-runner@v2
-      with:
-        api-level: ${{ env.API_LEVEL }}
-        arch: ${{ env.ARCH }}
-        target: google_apis
-        force-avd-creation: false
-        emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-        disable-animations: false
-        script: echo "Generated AVD snapshot for caching."
-
     - uses: ./.github/actions/setup-test-python
 
-    - name: Run tests
-      uses: reactivecircus/android-emulator-runner@v2
+    - name: Run tests on the emulator
+      uses: ./.github/actions/android-emulator
       with:
         api-level: ${{ env.API_LEVEL }}
         arch: ${{ env.ARCH }}
-        script: |
-          bash .github/scripts/run-functional-tests.sh test/functional/appium_service_test.py drivers/uiautomator2/tests/functional/chrome_test.py drivers/espresso/tests/functional/espresso_test.py
-        target: google_apis
-        profile: Nexus 5X
-        disable-spellchecker: true
-        disable-animations: true
-
+        script: bash .github/scripts/run-functional-tests.sh test/functional/appium_service_test.py drivers/uiautomator2/tests/functional/chrome_test.py
       env:
         ANDROID_SDK_VERSION: ${{ env.API_LEVEL }}
         IGNORE_VERSION_SKIP: true
@@ -565,7 +585,10 @@ jobs:
 
     - name: Enable KVM group perms
       if: matrix.e2e-tests == 'flutter-android'
-      run: *enable_kvm
+      run: |
+        echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+        sudo udevadm control --reload-rules
+        sudo udevadm trigger --name-match=kvm
 
     - uses: ./.github/actions/install-appium
       with:

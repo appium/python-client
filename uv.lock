@@ -19,6 +19,7 @@ members = [
     "appium-python-client-gecko-driver",
     "appium-python-client-mac2-driver",
     "appium-python-client-safari-driver",
+    "appium-python-client-uiautomator2-driver",
     "appium-python-client-wincore-driver",
 ]
 
@@ -69,6 +70,7 @@ dev = [
     { name = "appium-python-client-gecko-driver" },
     { name = "appium-python-client-mac2-driver" },
     { name = "appium-python-client-safari-driver" },
+    { name = "appium-python-client-uiautomator2-driver" },
     { name = "appium-python-client-wincore-driver" },
     { name = "httpretty" },
     { name = "import-linter", version = "2.15", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
@@ -105,6 +107,7 @@ dev = [
     { name = "appium-python-client-gecko-driver", editable = "drivers/gecko" },
     { name = "appium-python-client-mac2-driver", editable = "drivers/mac2" },
     { name = "appium-python-client-safari-driver", editable = "drivers/safari" },
+    { name = "appium-python-client-uiautomator2-driver", editable = "drivers/uiautomator2" },
     { name = "appium-python-client-wincore-driver", editable = "drivers/wincore" },
     { name = "httpretty", specifier = "~=1.1" },
     { name = "import-linter", specifier = "~=2.5" },
@@ -183,6 +186,17 @@ requires-dist = [{ name = "appium-python-client", editable = "." }]
 name = "appium-python-client-safari-driver"
 version = "0.0.0"
 source = { editable = "drivers/safari" }
+dependencies = [
+    { name = "appium-python-client" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "appium-python-client", editable = "." }]
+
+[[package]]
+name = "appium-python-client-uiautomator2-driver"
+version = "0.0.0"
+source = { editable = "drivers/uiautomator2" }
 dependencies = [
     { name = "appium-python-client" },
 ]

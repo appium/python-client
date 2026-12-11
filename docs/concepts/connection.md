@@ -12,7 +12,7 @@ If your Selenium/Appium server decorates the new session capabilities response w
 Then python client will switch its endpoint to the one specified by the values of those keys.
 
 ```python
---8 < --'connection.py:direct-connect'
+--8<-- "connection.py:direct-connect"
 ```
 
 Only the endpoint the client talks to is replaced. The rest of the given `client_config`,
@@ -25,7 +25,7 @@ Set `ignore_certificates=True` in the client configuration to send commands to a
 self-signed one. (The `strict_ssl` argument of `webdriver.Remote` was removed in v5, see [older versions](../migration/older.md).)
 
 ```python
---8 < --'connection.py:ssl'
+--8<-- "connection.py:ssl"
 ```
 
 ## Custom `AppiumConnection`
@@ -35,19 +35,19 @@ The first argument of `webdriver.Remote` can set an arbitrary command executor f
 1. Set init arguments for the pool manager Appium Python Client uses to manage HTTP requests.
 
     ```python
-    --8 < --'connection.py:pool-manager'
+    --8<-- "connection.py:pool-manager"
     ```
 
 2. Define a subclass of [`AppiumConnection`][appium.webdriver.appium_connection.AppiumConnection]
 
     ```python
-    --8 < --'connection.py:custom-connection'
+    --8<-- "connection.py:custom-connection"
     ```
 
     and pass an instance of it as the command executor
 
     ```python
-    --8 < --'connection.py:custom-connection-use'
+    --8<-- "connection.py:custom-connection-use"
     ```
 
 The `AppiumConnection` can set `selenium.webdriver.remote.client_config.ClientConfig` as well.

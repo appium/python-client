@@ -9,7 +9,7 @@ CI runs the tests a change can affect, not always all of them (the same idea as 
 | `examples/` | the sample's tests | none |
 | `tools/`, `test/unit/tools/`, `docs/migration/v6-to-v7.md` | the codemod's tests (the guide is checked against its rules) | none |
 | `test/service/` | none | the jobs listed for it |
-| `docs/`, `*.md` (except `docs/extending/public-modules.md`, which tests read), release/PR-title workflows | none | none |
+| `docs/`, every `*.md` (the README of the repository, of a module or of the sample too; except the two pages that tests read: `docs/extending/public-modules.md` and the migration guide), release/PR-title workflows | none | none |
 | anything else: `src/`, `testkit/`, `test/unit`, `test/integration`, `pyproject.toml`, `uv.lock`, `script/`, other workflows | everything | all jobs |
 
 - `unit-test.yml` and `functional-test.yml` start with a `changes` job that prints the decision. Both run the affected work on pull requests

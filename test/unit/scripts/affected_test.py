@@ -53,6 +53,9 @@ def test_a_core_or_shared_change_runs_everything(path):
     'path',
     [
         'README.md',
+        'drivers/mac2/README.md',
+        'examples/acme_driver/README.md',
+        'tools/migrate_v6_to_v7/README.md',
         'docs/index.rst',
         'CHANGELOG.md',
         'docs/contributing/release.md',
@@ -85,7 +88,6 @@ def test_the_sample_client_only_runs_its_own_tests():
     'path',
     [
         'tools/migrate_v6_to_v7/rules.py',
-        'tools/migrate_v6_to_v7/README.md',
         'test/unit/tools/migrate_v6_to_v7_test.py',
         'docs/migration/v6-to-v7.md',
     ],

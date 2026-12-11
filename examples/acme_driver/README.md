@@ -1,8 +1,8 @@
 # Acme: a sample third-party driver client
 
 A minimal driver client and plugin client written the way a third party would write them, on the public extension API only
-(`architecture/public-modules.md`). It is the contract test of that API: if a change makes it impossible to write this package
-with public modules, the tests here fail. Never published. See `architecture/writing-a-driver-client.md` and `architecture/writing-a-plugin-client.md`.
+(`docs/extending/public-modules.md`). It is the contract test of that API: if a change makes it impossible to write this package
+with public modules, the tests here fail. Never published. See `docs/extending/driver-client.md` and `docs/extending/plugin-client.md`.
 
 | File | What it shows |
 | --- | --- |

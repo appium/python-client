@@ -1,4 +1,4 @@
-"""The v6 -> v7 rewrite tables. Keep them in sync with architecture/migration-notes.md."""
+"""The v6 -> v7 rewrite tables. Keep them in sync with docs/migration/v6-to-v7.md."""
 
 from __future__ import annotations
 

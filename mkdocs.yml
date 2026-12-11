@@ -1,0 +1,101 @@
+site_name: Appium Python Client
+site_description: Python language bindings for writing Appium tests
+site_url: https://appium.github.io/python-client/
+repo_name: appium/python-client
+repo_url: https://github.com/appium/python-client
+edit_uri: edit/master/docs/
+copyright: Apache-2.0 licensed
+
+docs_dir: docs
+site_dir: build/docs-site
+# The Sphinx sources of the legacy site (built by appium/python-client-sphinx) and tooling files are not pages
+exclude_docs: |
+  requirements.txt
+  README.md
+  *.rst
+  conf.py
+  generate.sh
+  Makefile
+  make.bat
+
+nav:
+  - Home: index.md
+  - Getting Started:
+      - Installation: getting-started/installation.md
+      - First Session: getting-started/first-session.md
+      - Compatibility: compatibility.md
+  - Concepts:
+      - Connection: concepts/connection.md
+  - Migration:
+      - v6 to v7: migration/v6-to-v7.md
+      - Older versions: migration/older.md
+  - Extending the Client:
+      - Writing a Driver Client: extending/driver-client.md
+      - Writing a Plugin Client: extending/plugin-client.md
+      - Public Modules: extending/public-modules.md
+  - Contributing:
+      - Development: contributing/development.md
+      - What CI Runs: contributing/ci.md
+      - Release Procedure: contributing/release.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - footnotes
+  - md_in_html
+  - meta
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - tables
+  - toc:
+      permalink: true
+
+plugins:
+  - search
+
+theme:
+  palette:
+    - media: '(prefers-color-scheme)'
+      primary: deep purple
+      toggle:
+        icon: material/theme-light-dark
+        name: Switch to light mode
+    - media: '(prefers-color-scheme: light)'
+      scheme: default
+      primary: deep purple
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to dark mode
+    - media: '(prefers-color-scheme: dark)'
+      scheme: slate
+      primary: deep purple
+      toggle:
+        icon: material/weather-night
+        name: Switch to system preference
+  icon:
+    repo: fontawesome/brands/github
+  features:
+    - content.action.edit
+    - content.code.copy
+    - navigation.indexes
+    - navigation.path
+    - navigation.sections
+    - navigation.tabs
+    - navigation.top
+    - search.suggest
+    - toc.follow
+
+extra:
+  version:
+    provider: mike

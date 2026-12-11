@@ -5,16 +5,17 @@
     "README.md",
     "CHANGELOG.md",
     "LICENSE",
-    "architecture/*.md",
     ".gitignore",
     ".pre-commit-config.yaml",
     ".github/dependabot.yml",
     ".github/issue_template.md",
     ".github/workflows/publish.yml",
-    ".github/workflows/pr-title.yml"
+    ".github/workflows/pr-title.yml",
+    ".github/workflows/docs.yml",
+    "mkdocs.yml"
   ],
   "keep": [
-    "architecture/public-modules.md"
+    "docs/extending/public-modules.md"
   ],
   "unit_only": [
     "examples/**"

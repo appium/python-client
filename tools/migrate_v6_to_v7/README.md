@@ -14,7 +14,7 @@ uv run python -m tools.migrate_v6_to_v7 --write --driver uiautomator2 path/to/yo
 ruff check --select I,F401 --fix path/to/your/tests
 ```
 
-What it rewrites (the same list as `architecture/migration-notes.md`):
+What it rewrites (the same list as `docs/migration/v6-to-v7.md`):
 
 | v6 | v7 |
 | --- | --- |

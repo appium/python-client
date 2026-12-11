@@ -275,7 +275,7 @@ modules = [
 ]
 ignore_imports = []
 
-# The modules listed as private in architecture/public-modules.md
+# The modules listed as private in docs/extending/public-modules.md
 [[tool.importlinter.contracts]]
 name = "Drivers and plugins import only public core modules"
 type = "forbidden"

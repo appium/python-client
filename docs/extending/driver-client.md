@@ -9,7 +9,7 @@ contract test of the extension API.
 - **Own package name.** Use your own top-level package or namespace (`acme_appium`, `acme_appium.flutter`). `appium.drivers.*` and
   `appium.plugins.*` are reserved for the modules built from this repository: two distributions that write the same file path silently
   overwrite each other on install. Nothing is registered globally; everything hangs off the driver instance.
-- **Public API only.** Import from the modules listed in [public-modules.md](public-modules.md) (each has an `__all__`). The private ones
+- **Public API only.** Import from the modules listed in [public modules](public-modules.md) (each has an `__all__`). The private ones
   (`appium._internal.*`, `appium.webdriver.locator_converter`) change without notice. The sample is under an import-linter contract that
   fails when it imports anything else; copy that contract into your project.
 - **Depend on the core by range**, e.g. `appium-python-client>=7,<8`, and version your package on its own.

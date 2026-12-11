@@ -8,7 +8,7 @@ CI runs the tests a change can affect, not always all of them (the same idea as 
 | `drivers/<name>`, `plugins/<name>` | that module's tests plus `test/integration` | the jobs listed for it in `ci-scopes.json` (`e2e`) |
 | `examples/` | the sample's tests | none |
 | `test/service/` | none | the jobs listed for it |
-| docs, `*.md`, `architecture/*.md` (except `public-modules.md`, which tests read), release/PR-title workflows | none | none |
+| `docs/`, `*.md` (except `docs/extending/public-modules.md`, which tests read), release/PR-title workflows | none | none |
 | anything else: `src/`, `testkit/`, `test/unit`, `test/integration`, `pyproject.toml`, `uv.lock`, `script/`, other workflows | everything | all jobs |
 
 - `unit-test.yml` and `functional-test.yml` start with a `changes` job that prints the decision. Both run the affected work on pull requests

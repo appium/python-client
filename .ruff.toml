@@ -31,3 +31,5 @@ max-args = 6
 
 [format]
 quote-style = "single"
+# The docs include samples as `--8<-- "file.py:section"` in python blocks, which the Markdown formatting would turn into an expression
+exclude = ["*.md"]

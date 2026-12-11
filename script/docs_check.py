@@ -40,12 +40,20 @@ def legacy_pages() -> set[str]:
     return {line.strip() for line in LEGACY.read_text().splitlines() if line.strip() and not line.startswith('#')}
 
 
+MANGLED = re.compile(r'--8\s+<|--8<\s+--')  # what ruff format makes of a snippet include
+
+
 def check() -> list[str]:
     problems = []
     legacy = legacy_pages()
     for page in sorted(DOCS.rglob('*.md')):
         name = page.relative_to(ROOT).as_posix()
-        blocks = long_python_blocks(page.read_text(encoding='utf-8'))
+        text = page.read_text(encoding='utf-8')
+        if MANGLED.search(text):
+            problems.append(
+                f'{name}: a snippet include was rewritten by a formatter (--8 < --): it must be --8<-- "file.py:section"'
+            )
+        blocks = long_python_blocks(text)
         if blocks and name not in legacy:
             where = ', '.join(f'line {line} ({length} lines)' for line, length in blocks)
             problems.append(f'{name}: inline Python block longer than {MAX_LINES} lines at {where}: move it to docs-snippets/')

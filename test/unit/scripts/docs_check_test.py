@@ -1,4 +1,4 @@
-from script.docs_check import check, long_python_blocks
+from script.docs_check import MANGLED, check, long_python_blocks
 
 LONG = '```python\n' + '\n'.join(f'line_{i} = {i}' for i in range(5)) + '\n```\n'
 
@@ -21,3 +21,8 @@ def test_an_indented_block_in_a_list_is_found():
 
 def test_the_docs_have_no_new_inline_blocks():
     assert check() == []
+
+
+def test_a_snippet_include_rewritten_by_a_formatter_is_found():
+    assert MANGLED.search("--8 < --'file.py:section'")
+    assert not MANGLED.search('--8<-- "file.py:section"')

@@ -12,6 +12,8 @@ driver and plugin is its own distribution that you install next to it (for examp
 
 - **[Installation](getting-started/installation.md)**: the core, the drivers and plugins, and their extras.
 - **[First session](getting-started/first-session.md)**: start a session and find an element.
+- **[Drivers](drivers/index.md)** and **[plugins](plugins/index.md)**: one page for each, with its install line, options, locators and commands.
+- **[API reference](api/index.md)**: generated from the docstrings.
 - **[Compatibility](compatibility.md)**: client, Selenium and Python versions.
 - **[Connection](concepts/connection.md)**: direct connect, SSL, custom connections and timeouts.
 - **[Migration](migration/v6-to-v7.md)**: from v6 to v7, and the older guides.

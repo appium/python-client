@@ -17,7 +17,7 @@ As a base for the following code examples, the following set up the [UnitTest](h
 environment:
 
 ```python
---8 < --'first_session.py:pytest'
+--8<-- "first_session.py:pytest"
 ```
 
 With the WinCore driver, use `WincoreBy.WINDOWS_UI_AUTOMATION` (`from appium.drivers.wincore import WincoreBy`) to find Windows elements by a UI Automation condition.

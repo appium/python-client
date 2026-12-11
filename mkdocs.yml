@@ -24,6 +24,22 @@ nav:
       - Installation: getting-started/installation.md
       - First Session: getting-started/first-session.md
       - Compatibility: compatibility.md
+  - Drivers:
+      - Overview: drivers/index.md
+      - UiAutomator2: drivers/uiautomator2.md
+      - Espresso: drivers/espresso.md
+      - XCUITest: drivers/xcuitest.md
+      - Mac2: drivers/mac2.md
+      - WinCore: drivers/wincore.md
+      - Safari: drivers/safari.md
+      - Gecko: drivers/gecko.md
+      - Chromium: drivers/chromium.md
+      - Flutter Integration: drivers/flutter-integration.md
+  - Plugins:
+      - Overview: plugins/index.md
+      - Storage: plugins/storage.md
+      - Images: plugins/images.md
+      - Execute Driver: plugins/execute-driver.md
   - Concepts:
       - Connection: concepts/connection.md
   - API Reference: api/index.md

@@ -13,6 +13,7 @@ resolution-markers = [
 [manifest]
 members = [
     "appium-python-client",
+    "appium-python-client-chromium-driver",
     "appium-python-client-gecko-driver",
     "appium-python-client-mac2-driver",
     "appium-python-client-safari-driver",
@@ -59,6 +60,7 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "appium-python-client-chromium-driver" },
     { name = "appium-python-client-gecko-driver" },
     { name = "appium-python-client-mac2-driver" },
     { name = "appium-python-client-safari-driver" },
@@ -91,6 +93,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "appium-python-client-chromium-driver", editable = "drivers/chromium" },
     { name = "appium-python-client-gecko-driver", editable = "drivers/gecko" },
     { name = "appium-python-client-mac2-driver", editable = "drivers/mac2" },
     { name = "appium-python-client-safari-driver", editable = "drivers/safari" },
@@ -111,6 +114,17 @@ dev = [
     { name = "sphinxcontrib-apidoc", specifier = "~=0.6" },
     { name = "types-python-dateutil", specifier = "~=2.9" },
 ]
+
+[[package]]
+name = "appium-python-client-chromium-driver"
+version = "0.0.0"
+source = { editable = "drivers/chromium" }
+dependencies = [
+    { name = "appium-python-client" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "appium-python-client", editable = "." }]
 
 [[package]]
 name = "appium-python-client-gecko-driver"

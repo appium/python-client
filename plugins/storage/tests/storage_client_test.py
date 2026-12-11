@@ -85,6 +85,18 @@ class TestStorageClientHttp:
         assert httpretty.last_request().path == f'{PREFIX}/reset'
 
     @httpretty.activate
+    def test_close_releases_the_connection_also_as_a_context_manager(self, monkeypatch):
+        closed = []
+        client = StorageClient(SERVER_URL_BASE)
+        monkeypatch.setattr(client._connection, 'close', lambda: closed.append('close'))
+
+        client.close()
+        with client:
+            pass
+
+        assert closed == ['close', 'close']
+
+    @httpretty.activate
     def test_server_error_is_raised(self):
         httpretty.register_uri(
             httpretty.POST,

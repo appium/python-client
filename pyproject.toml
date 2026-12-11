@@ -67,9 +67,11 @@ dev = [
   "appium-python-client-flutter-integration-driver",
   "appium-python-client-espresso-driver",
   "appium-python-client-uiautomator2-driver",
+  "appium-python-client-xcuitest-driver",
 ]
 
 [tool.uv.sources]
+appium-python-client-xcuitest-driver = { workspace = true }
 appium-python-client-uiautomator2-driver = { workspace = true }
 appium-python-client-espresso-driver = { workspace = true }
 appium-python-client-flutter-integration-driver = { workspace = true }
@@ -244,6 +246,7 @@ allow_indirect_imports = true
 [tool.mypy]
 explicit_package_bases = true
 mypy_path = [
+  "$MYPY_CONFIG_FILE_DIR/drivers/xcuitest/src",
   "$MYPY_CONFIG_FILE_DIR/drivers/uiautomator2/src",
   "$MYPY_CONFIG_FILE_DIR/drivers/espresso/src",
   "$MYPY_CONFIG_FILE_DIR/drivers/flutter_integration/src",

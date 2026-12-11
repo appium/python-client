@@ -14,22 +14,17 @@
 
 import time
 from collections.abc import Generator
-from typing import TYPE_CHECKING
 
 import pytest
 
-from appium import webdriver
+from appium.drivers.xcuitest import XCUITestDriver
 from appium.webdriver.client_config import AppiumClientConfig
+from drivers.xcuitest.tests.functional.helper.options import make_options
 from test.helpers.constants import SERVER_URL_BASE
-
-from .helper.options import make_options
-
-if TYPE_CHECKING:
-    from appium.webdriver.webdriver import WebDriver
 
 
 @pytest.fixture
-def driver() -> Generator['WebDriver', None, None]:
+def driver() -> Generator[XCUITestDriver, None, None]:
     """Create and configure Safari driver for testing."""
     options = make_options()
     options.bundle_id = 'com.apple.mobilesafari'
@@ -39,7 +34,7 @@ def driver() -> Generator['WebDriver', None, None]:
 
     client_config = AppiumClientConfig(remote_server_addr=SERVER_URL_BASE)
     client_config.timeout = 600
-    driver = webdriver.Remote(options=options, client_config=client_config)
+    driver = XCUITestDriver(options=options, client_config=client_config)
 
     # Fresh iOS 17.4 simulator may not show up the webview context with "safari"
     # after a fresh simlator instance creation.
@@ -52,7 +47,7 @@ def driver() -> Generator['WebDriver', None, None]:
     driver.quit()
 
 
-def test_context(driver: 'WebDriver') -> None:
+def test_context(driver: XCUITestDriver) -> None:
     """Test Safari context switching."""
     contexts = driver.contexts
     assert contexts[0] == 'NATIVE_APP'
@@ -61,7 +56,7 @@ def test_context(driver: 'WebDriver') -> None:
     assert 'WEBVIEW_' in driver.current_context
 
 
-def test_navigation(driver: 'WebDriver') -> None:
+def test_navigation(driver: XCUITestDriver) -> None:
     """Test Safari navigation to Google."""
     contexts = driver.contexts
     for context in contexts:

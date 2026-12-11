@@ -298,7 +298,7 @@ any | `appium.options.common.base.AppiumOptions`
 `mac2` | `appium.drivers.mac2.Mac2Options`
 `windows` | `appium.options.WindowsOptions`
 `wincore` | `appium.options.windows.WincoreOptions`
-`gecko` | `appium.options.GeckoOptions`
+`gecko` | `appium.drivers.gecko.GeckoOptions`
 `flutterintegration` | `appium.options.flutter_integration.FlutterOptions`
 
 ## Direct Connect URLs

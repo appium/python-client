@@ -16,12 +16,12 @@ import json
 
 import httpretty
 
-from appium.webdriver.extensions.flutter_integration.flutter_commands import (
+from appium.drivers.flutter_integration.extensions.flutter_commands import (
     FlutterCommand,
 )
+from test.unit.drivers.flutter_integration.helper import flutter_w3c_driver
 from test.unit.helper.test_helper import (
     appium_command,
-    flutter_w3c_driver,
     get_httpretty_request_body,
 )
 

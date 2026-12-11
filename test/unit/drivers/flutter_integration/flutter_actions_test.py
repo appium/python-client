@@ -18,11 +18,12 @@ import httpretty
 import pytest
 
 from appium._internal.helper import encode_file_to_base64
-from appium.webdriver.extensions.flutter_integration.flutter_commands import FlutterCommand
-from appium.webdriver.extensions.flutter_integration.flutter_finder import FlutterFinder
-from appium.webdriver.extensions.flutter_integration.scroll_directions import ScrollDirection
+from appium.drivers.flutter_integration.extensions.flutter_commands import FlutterCommand
+from appium.drivers.flutter_integration.extensions.flutter_finder import FlutterFinder
+from appium.drivers.flutter_integration.extensions.scroll_directions import ScrollDirection
 from appium.webdriver.webelement import WebElement as AppiumWebElement
-from test.unit.helper.test_helper import appium_command, flutter_w3c_driver, get_httpretty_request_body
+from test.unit.drivers.flutter_integration.helper import flutter_w3c_driver
+from test.unit.helper.test_helper import appium_command, get_httpretty_request_body
 
 
 class TestFlutterActions:

@@ -13,30 +13,26 @@
 # limitations under the License.
 
 from collections.abc import Generator
-from typing import TYPE_CHECKING
 
 import pytest
 
-from appium import webdriver
+from appium.drivers.flutter_integration import FlutterIntegrationDriver
+from appium.drivers.flutter_integration.extensions.flutter_commands import FlutterCommand
 from appium.webdriver.client_config import AppiumClientConfig
-from appium.webdriver.extensions.flutter_integration.flutter_commands import FlutterCommand
 from test.helpers.constants import SERVER_URL_BASE
 
 from .helper.options import make_options
 
-if TYPE_CHECKING:
-    from appium.webdriver.webdriver import WebDriver
-
 
 @pytest.fixture
-def driver() -> Generator['WebDriver', None, None]:
+def driver() -> Generator[FlutterIntegrationDriver, None, None]:
     """Create and configure Flutter driver for testing."""
     options = make_options()
 
     client_config = AppiumClientConfig(remote_server_addr=SERVER_URL_BASE)
     client_config.timeout = 600
 
-    driver = webdriver.Remote(options=options, client_config=client_config)
+    driver = FlutterIntegrationDriver(options=options, client_config=client_config)
 
     yield driver
 
@@ -44,6 +40,6 @@ def driver() -> Generator['WebDriver', None, None]:
 
 
 @pytest.fixture
-def flutter_command(driver: 'WebDriver') -> FlutterCommand:
+def flutter_command(driver: FlutterIntegrationDriver) -> FlutterCommand:
     """Create FlutterCommand instance for the driver."""
     return FlutterCommand(driver)

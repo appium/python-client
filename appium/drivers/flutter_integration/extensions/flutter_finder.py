@@ -17,7 +17,7 @@
 
 from selenium.webdriver.common.by import ByType as SeleniumByType
 
-from appium.drivers.flutter_integration import FlutterBy
+from appium.drivers.flutter_integration.by import FlutterBy
 from appium.webdriver.common.appiumby import ByType as AppiumByType
 
 

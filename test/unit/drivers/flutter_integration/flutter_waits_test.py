@@ -14,10 +14,11 @@
 
 import httpretty
 
-from appium.webdriver.extensions.flutter_integration.flutter_commands import FlutterCommand
-from appium.webdriver.extensions.flutter_integration.flutter_finder import FlutterFinder
+from appium.drivers.flutter_integration.extensions.flutter_commands import FlutterCommand
+from appium.drivers.flutter_integration.extensions.flutter_finder import FlutterFinder
 from appium.webdriver.webelement import WebElement as AppiumWebElement
-from test.unit.helper.test_helper import appium_command, flutter_w3c_driver, get_httpretty_request_body
+from test.unit.drivers.flutter_integration.helper import flutter_w3c_driver
+from test.unit.helper.test_helper import appium_command, get_httpretty_request_body
 
 
 class TestFlutterWaits:

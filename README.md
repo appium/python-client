@@ -299,7 +299,7 @@ any | `appium.options.common.base.AppiumOptions`
 `wincore` | `appium.drivers.wincore.WincoreOptions`
 `gecko` | `appium.drivers.gecko.GeckoOptions`
 `chromium` | `appium.drivers.chromium.ChromiumOptions`
-`flutterintegration` | `appium.options.flutter_integration.FlutterOptions`
+`flutterintegration` | `appium.drivers.flutter_integration.FlutterOptions`
 
 ## Direct Connect URLs
 

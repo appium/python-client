@@ -13,5 +13,7 @@
 # limitations under the License.
 
 from .by import FlutterBy
+from .driver import FlutterIntegrationDriver
+from .options import FlutterOptions
 
-__all__ = ['FlutterBy']
+__all__ = ['FlutterBy', 'FlutterIntegrationDriver', 'FlutterOptions']

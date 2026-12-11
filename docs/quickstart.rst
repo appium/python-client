@@ -20,7 +20,7 @@ Settings and find the Settings app's content view:
 .. code-block:: python
 
    from appium import webdriver
-   from appium.options.android import UiAutomator2Options
+   from appium.drivers.uiautomator2 import UiAutomator2Options
    from appium.webdriver.common.appiumby import AppiumBy
 
    options = UiAutomator2Options()

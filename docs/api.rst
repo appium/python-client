@@ -12,7 +12,7 @@ Session options
    :toctree: generated
    :nosignatures:
 
-   appium.options.android.UiAutomator2Options
+   appium.drivers.uiautomator2.UiAutomator2Options
    appium.options.ios.XCUITestOptions
 
 WebDriver modules

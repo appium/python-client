@@ -28,6 +28,7 @@ import appium.drivers.flutter_integration.options as flutter_options_pkg
 import appium.drivers.gecko.options as gecko_options_pkg
 import appium.drivers.mac2.options as mac2_options_pkg
 import appium.drivers.safari.options as safari_options_pkg
+import appium.drivers.uiautomator2.options as uiautomator2_options_pkg
 import appium.drivers.wincore.options as wincore_options_pkg
 import appium.options as options_pkg
 from appium.drivers.espresso import EspressoOptions
@@ -98,6 +99,7 @@ def _discover_options_classes() -> tuple[list[type[AppiumOptions]], list[tuple[t
         chromium_options_pkg,
         flutter_options_pkg,
         espresso_options_pkg,
+        uiautomator2_options_pkg,
         wincore_options_pkg,
         safari_options_pkg,
     ]  # driver option packages are added as drivers move out of appium.options

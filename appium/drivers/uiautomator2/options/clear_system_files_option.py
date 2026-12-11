@@ -18,21 +18,20 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
-REMOTE_ADB_HOST = 'remoteAdbHost'
+CLEAR_SYSTEM_FILES = 'clearSystemFiles'
 
 
-class RemoteAdbHostOption(SupportsCapabilities):
+class ClearSystemFilesOption(SupportsCapabilities):
     @property
-    def remote_adb_host(self) -> str | None:
+    def clear_system_files(self) -> bool | None:
         """
-        Address of the host where ADB is running.
+        Whether the driver should delete generated files at the end of a session.
         """
-        return self.get_capability(REMOTE_ADB_HOST)
+        return self.get_capability(CLEAR_SYSTEM_FILES)
 
-    @remote_adb_host.setter
-    def remote_adb_host(self, value: str) -> None:
+    @clear_system_files.setter
+    def clear_system_files(self, value: bool) -> None:
         """
-        Address of the host where ADB is running (the value of -H ADB command line option).
-        Localhost by default.
+        Set whether the driver should delete generated files at the end of a session.
         """
-        self.set_capability(REMOTE_ADB_HOST, value)
+        self.set_capability(CLEAR_SYSTEM_FILES, value)

@@ -187,7 +187,7 @@ from appium import webdriver
 # Options are only available since client version 2.3.0
 # If you use an older client then switch to desired_capabilities
 # instead: https://github.com/appium/python-client/pull/720
-from appium.options.android import UiAutomator2Options
+from appium.drivers.uiautomator2 import UiAutomator2Options
 from appium.options.ios import XCUITestOptions
 from appium.webdriver.appium_service import AppiumService
 from appium.webdriver.common.appiumby import AppiumBy
@@ -291,7 +291,7 @@ Please use proper options for your automaiton usage.
 `automationName` | Package path
 |:---|:-----|
 any | `appium.options.common.base.AppiumOptions`
-`uiautomator2` | `appium.options.android.Uiautomator2Options`
+`uiautomator2` | `appium.drivers.uiautomator2.UiAutomator2Options`
 `espresso` | `appium.drivers.espresso.EspressoOptions`
 `xcuitest` | `appium.options.ios.XCUITestOptions`
 `safari` | `appium.drivers.safari.SafariOptions`

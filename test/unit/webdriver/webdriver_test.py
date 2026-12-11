@@ -22,7 +22,7 @@ from selenium.common.exceptions import InvalidArgumentException, WebDriverExcept
 from selenium.webdriver.common.by import By
 
 from appium import webdriver
-from appium.options.android import UiAutomator2Options
+from appium.drivers.uiautomator2 import UiAutomator2Options
 from appium.webdriver.appium_command import AppiumCommand
 from appium.webdriver.appium_connection import AppiumConnection
 from appium.webdriver.client_config import AppiumClientConfig

@@ -1,7 +1,7 @@
 import pytest
 
 from appium.drivers.espresso import EspressoOptions
-from appium.options.android import UiAutomator2Options
+from appium.drivers.uiautomator2 import UiAutomator2Options
 from appium.options.ios import XCUITestOptions
 
 

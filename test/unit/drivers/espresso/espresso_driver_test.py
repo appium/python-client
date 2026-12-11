@@ -41,12 +41,16 @@ class TestEspressoDriver:
         options.force_espresso_rebuild = True
         options.espresso_server_launch_timeout = 60000
         options.app_package = 'io.appium.espressodriver.test'
+        options.skip_server_installation = True
+        options.disable_window_animation = True
         _driver(options)
 
         caps = get_httpretty_request_body(httpretty.latest_requests()[0])['capabilities']['alwaysMatch']
         assert caps['appium:forceEspressoRebuild'] is True
         assert caps['appium:espressoServerLaunchTimeout'] == 60000
         assert caps['appium:appPackage'] == 'io.appium.espressodriver.test'
+        assert caps['appium:skipServerInstallation'] is True
+        assert caps['appium:disableWindowAnimation'] is True
 
     @httpretty.activate
     def test_driver_carries_its_own_android_mixins(self):

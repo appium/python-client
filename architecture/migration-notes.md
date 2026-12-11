@@ -38,3 +38,7 @@
 - `appium.options.ios.SafariOptions` -> `appium.drivers.safari.SafariOptions`; the `appium.options.ios.safari` package is removed (`appium.options.ios` keeps only `XCUITestOptions` until it moves).
 - New `appium.drivers.safari.SafariDriver(WebDriver)` for Safari sessions (macOS, iOS, iPadOS); the Safari driver has no locator strategies beyond W3C, so there is no `SafariBy`.
 - `SafariOptions` still defaults to `platformName: iOS` (what the driver itself falls back to); set `options.platform_name = 'mac'` for desktop Safari.
+
+## Gecko driver module
+- `appium.options.gecko.GeckoOptions` -> `appium.drivers.gecko.GeckoOptions`; the `appium.options.gecko` package is removed.
+- New `appium.drivers.gecko.GeckoDriver(WebDriver)` for Gecko (Firefox) sessions; the Gecko driver has no extra commands or locator strategies, so there is no `GeckoBy`.

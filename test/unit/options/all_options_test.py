@@ -22,14 +22,15 @@ from typing import Any, Union, get_args, get_origin, get_type_hints
 
 import pytest
 
+import appium.drivers.gecko.options as gecko_options_pkg
 import appium.drivers.mac2.options as mac2_options_pkg
 import appium.drivers.safari.options as safari_options_pkg
 import appium.options as options_pkg
+from appium.drivers.gecko import GeckoOptions
 from appium.drivers.mac2 import Mac2Options
 from appium.drivers.safari import SafariOptions
 from appium.options.android import EspressoOptions
 from appium.options.common.base import APPIUM_PREFIX, AppiumOptions
-from appium.options.gecko import GeckoOptions
 from appium.options.ios import XCUITestOptions
 from appium.options.windows import WincoreOptions, WindowsOptions
 
@@ -67,7 +68,6 @@ def _expected_wire_key(mixin: type, prop_name: str) -> str:
 
 # Overridden property setters defined directly on concrete AppiumOptions subclasses.
 CONCRETE_OVERRIDDEN_SETTERS: list[tuple[type[AppiumOptions], str, Any, str]] = [
-    (GeckoOptions, 'system_port', 4444, 'appium:systemPort'),
     (Mac2Options, 'prerun', {'script': 'return 1'}, 'appium:prerun'),
     (Mac2Options, 'postrun', {'command': 'echo done'}, 'appium:postrun'),
     (Mac2Options, 'system_port', 10101, 'appium:systemPort'),
@@ -88,6 +88,7 @@ def _discover_options_classes() -> tuple[list[type[AppiumOptions]], list[tuple[t
     packages = [
         options_pkg,
         mac2_options_pkg,
+        gecko_options_pkg,
         safari_options_pkg,
     ]  # driver option packages are added as drivers move out of appium.options
     walked = [m for pkg in packages for m in pkgutil.walk_packages(pkg.__path__, pkg.__name__ + '.')]

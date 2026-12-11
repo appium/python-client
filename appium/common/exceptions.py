@@ -14,6 +14,8 @@
 
 from selenium.common.exceptions import InvalidSwitchToTargetException
 
+__all__ = ['NoSuchContextException']
+
 
 class NoSuchContextException(InvalidSwitchToTargetException):
     """Thrown when context target to be switched doesn't exist.

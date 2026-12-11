@@ -14,6 +14,8 @@
 
 from appium.webdriver.webdriver import WebDriver
 
+__all__ = ['GeckoDriver']
+
 
 class GeckoDriver(WebDriver):
     """WebDriver client for the Appium Gecko driver (https://github.com/appium/appium-geckodriver)."""

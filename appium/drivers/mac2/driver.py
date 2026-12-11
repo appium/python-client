@@ -16,6 +16,8 @@ from appium.webdriver.webdriver import WebDriver
 
 from .extensions.screen_record import ScreenRecord
 
+__all__ = ['Mac2Driver']
+
 
 class Mac2Driver(WebDriver, ScreenRecord):
     """WebDriver client for the Appium Mac2 driver (https://github.com/appium/appium-mac2-driver)."""

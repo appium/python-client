@@ -20,6 +20,8 @@ from typing_extensions import deprecated
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['RemoteAdbHostOption']
+
 REMOTE_ADB_HOST = 'remoteAdbHost'
 
 

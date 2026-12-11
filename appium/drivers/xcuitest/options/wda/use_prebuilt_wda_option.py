@@ -18,6 +18,8 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['UsePrebuiltWdaOption']
+
 USE_PREBUILT_WDA = 'usePrebuiltWDA'
 
 

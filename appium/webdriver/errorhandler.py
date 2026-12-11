@@ -21,6 +21,8 @@ from selenium.webdriver.remote import errorhandler
 
 import appium.common.exceptions as appium_exceptions
 
+__all__ = ['AppiumErrorHandler']
+
 
 class AppiumErrorHandler(errorhandler.ErrorHandler):
     def check_response(self, response: dict[str, Any]) -> None:

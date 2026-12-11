@@ -16,6 +16,8 @@ from typing import Protocol
 
 from selenium.webdriver.remote.remote_connection import RemoteConnection
 
+__all__ = ['CanExecuteCommands']
+
 
 class CanExecuteCommands(Protocol):
     command_executor: RemoteConnection

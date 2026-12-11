@@ -14,4 +14,6 @@
 
 from importlib.metadata import version as _metadata_version
 
+__all__ = ['version']
+
 version = _metadata_version('Appium-Python-Client')

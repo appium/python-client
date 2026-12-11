@@ -25,6 +25,8 @@ from .marionette_port_option import MarionettePortOption
 from .system_port_option import SystemPortOption
 from .verbosity_option import VerbosityOption
 
+__all__ = ['GeckoOptions']
+
 
 class GeckoOptions(
     AppiumOptions,

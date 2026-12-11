@@ -18,6 +18,8 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['SafariIgnoreFraudWarningOption']
+
 SAFARI_IGNORE_FRAUD_WARNING = 'safariIgnoreFraudWarning'
 
 

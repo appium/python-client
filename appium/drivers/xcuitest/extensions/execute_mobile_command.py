@@ -18,6 +18,8 @@ from typing_extensions import Self
 
 from appium.protocols.webdriver.can_execute_scripts import CanExecuteScripts
 
+__all__ = ['ExecuteMobileCommand']
+
 
 class ExecuteMobileCommand(CanExecuteScripts):
     def press_button(self, button_name: str) -> Self:

@@ -26,6 +26,8 @@ from .appium_command import AppiumCommand as Command
 if TYPE_CHECKING:
     from selenium.webdriver.common.by import By
 
+__all__ = ['WebElement']
+
 
 class WebElement(SeleniumWebElement):
     _execute: Callable

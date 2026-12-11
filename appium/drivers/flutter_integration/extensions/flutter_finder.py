@@ -20,6 +20,8 @@ from selenium.webdriver.common.by import ByType as SeleniumByType
 from appium.drivers.flutter_integration.by import FlutterBy
 from appium.webdriver.common.appiumby import ByType as AppiumByType
 
+__all__ = ['FlutterFinder']
+
 
 class FlutterFinder:
     def __init__(self, using: SeleniumByType | AppiumByType, value: str) -> None:

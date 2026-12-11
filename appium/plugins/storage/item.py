@@ -14,6 +14,8 @@
 
 from dataclasses import dataclass
 
+__all__ = ['StorageItem']
+
 
 @dataclass(frozen=True)
 class StorageItem:

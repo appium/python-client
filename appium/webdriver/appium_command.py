@@ -13,6 +13,9 @@
 # limitations under the License.
 
 
+__all__ = ['AppiumCommand']
+
+
 class AppiumCommand:
     # Common
     GET_SESSION = 'getSession'

@@ -103,3 +103,7 @@
 
 ## Codemod
 - `python -m tools.migrate_v6_to_v7 [--write] [--driver NAME] PATH...` rewrites most of the above (imports, `Remote` -> driver class, `AppiumBy.*` -> `*By`, plugin calls, renames) and reports what it cannot decide; see `tools/migrate_v6_to_v7/README.md`. It is a libcst script in this repository (dev dependency `libcst`), not part of the published wheel.
+
+## Stability markers
+- Every public module now defines `__all__`, so `from appium.<module> import *` only brings in the documented names (it used to bring in every imported name too). The list of public and private core modules is `architecture/public-modules.md`; modules under `appium._internal` and `appium.webdriver.locator_converter` are private and may change without notice. Driver and plugin modules import only public core modules (import-linter contract).
+- Private helpers that were only used by one driver moved into that driver (`extract_const_attributes` into the `gsm` and `network` extensions of the two Android drivers, `encode_file_to_base64` into the Flutter extension) and are gone from `appium._internal.helper`. The drivers log through `logging.getLogger(__name__)` (logger names `appium.drivers.<name>.extensions.<module>`) instead of the core logger.

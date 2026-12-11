@@ -18,6 +18,8 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['SkipServerInstallationOption']
+
 SKIP_SERVER_INSTALLATION = 'skipServerInstallation'
 
 

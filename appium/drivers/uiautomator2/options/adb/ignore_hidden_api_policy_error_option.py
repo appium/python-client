@@ -18,6 +18,8 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['IgnoreHiddenApiPolicyErrorOption']
+
 IGNORE_HIDDEN_API_POLICY_ERROR = 'ignoreHiddenApiPolicyError'
 
 

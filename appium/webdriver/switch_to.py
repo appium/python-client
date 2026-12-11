@@ -23,6 +23,8 @@ from .appium_command import AppiumCommand
 if TYPE_CHECKING:
     from .webelement import WebElement as AppiumWebElement
 
+__all__ = ['AppiumSwitchTo']
+
 
 class AppiumSwitchTo(SwitchTo):
     if TYPE_CHECKING:

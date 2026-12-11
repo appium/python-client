@@ -14,6 +14,8 @@
 
 from appium.webdriver.common.appiumby import AppiumBy, ByType
 
+__all__ = ['FlutterBy']
+
 
 class FlutterBy(AppiumBy):
     """Locator strategies of the Flutter integration driver.

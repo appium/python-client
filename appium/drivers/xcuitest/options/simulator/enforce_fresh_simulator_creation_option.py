@@ -18,6 +18,8 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['EnforceFreshSimulatorCreationOption']
+
 ENFORCE_FRESH_SIMULATOR_CREATION = 'enforceFreshSimulatorCreation'
 
 

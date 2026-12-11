@@ -16,6 +16,8 @@
 from appium.protocols.webdriver.can_execute_commands import CanExecuteCommands
 from appium.protocols.webdriver.can_execute_scripts import CanExecuteScripts
 
+__all__ = ['Performance']
+
 
 class Performance(CanExecuteCommands, CanExecuteScripts):
     def get_performance_data(self, package_name: str, data_type: str, data_read_timeout: int | None = None) -> list[list[str]]:

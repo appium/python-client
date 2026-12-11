@@ -19,6 +19,8 @@ from appium.webdriver.clash_policy import ClashPolicy
 
 from .mixin import EXECUTE_DRIVER, EXECUTE_DRIVER_ROUTE, ExecuteDriverMixin
 
+__all__ = ['ExecuteDriverPlugin']
+
 D = TypeVar('D', bound=CanAddCommands)
 
 

@@ -30,6 +30,8 @@ from .log_path_option import LogPathOption
 from .use_system_executable_option import UseSystemExecutableOption
 from .verbose_option import VerboseOption
 
+__all__ = ['ChromiumOptions']
+
 
 class ChromiumOptions(
     AppiumOptions,

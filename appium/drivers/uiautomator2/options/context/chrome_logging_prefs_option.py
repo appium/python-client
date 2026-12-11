@@ -19,6 +19,8 @@ from typing import Any
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['ChromeLoggingPrefsOption']
+
 CHROME_LOGGING_PREFS = 'chromeLoggingPrefs'
 
 

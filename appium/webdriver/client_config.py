@@ -12,6 +12,8 @@
 
 from selenium.webdriver.remote.client_config import ClientConfig
 
+__all__ = ['AppiumClientConfig']
+
 
 class AppiumClientConfig(ClientConfig):
     """ClientConfig class for Appium Python client.

@@ -14,6 +14,8 @@
 
 from appium.webdriver.common.appiumby import AppiumBy, ByType
 
+__all__ = ['EspressoBy']
+
 
 class EspressoBy(AppiumBy):
     """Locator strategies of the Espresso driver."""

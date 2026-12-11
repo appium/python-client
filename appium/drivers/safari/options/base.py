@@ -29,6 +29,8 @@ from .platform_version_option import PlatformVersionOption
 from .use_simulator_option import UseSimulatorOption
 from .webkit_webrtc_option import WebkitWebrtcOption
 
+__all__ = ['SafariOptions']
+
 
 class SafariOptions(
     AppiumOptions,

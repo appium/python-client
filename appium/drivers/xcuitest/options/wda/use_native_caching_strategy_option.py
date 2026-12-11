@@ -18,6 +18,8 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['UseNativeCachingStrategyOption']
+
 USE_NATIVE_CACHING_STRATEGY = 'useNativeCachingStrategy'
 
 

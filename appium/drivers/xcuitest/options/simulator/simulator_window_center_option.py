@@ -18,6 +18,8 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['SimulatorWindowCenterOption']
+
 SIMULATOR_WINDOW_CENTER = 'simulatorWindowCenter'
 
 

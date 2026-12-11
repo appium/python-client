@@ -17,6 +17,8 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['ChromedriverCdnUrlOption']
+
 CHROMEDRIVER_CDN_URL = 'chromedriverCdnUrl'
 
 

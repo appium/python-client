@@ -17,6 +17,8 @@
 
 from typing import Any, Protocol, TypeVar
 
+__all__ = ['SupportsCapabilities']
+
 T = TypeVar('T')
 
 

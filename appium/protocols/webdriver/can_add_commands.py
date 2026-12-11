@@ -18,6 +18,8 @@ from typing import Protocol
 from appium.protocols.webdriver.can_execute_commands import CanExecuteCommands
 from appium.webdriver.clash_policy import ClashPolicy
 
+__all__ = ['CanAddCommands']
+
 
 class CanAddCommands(CanExecuteCommands, Protocol):
     """A driver that accepts extra command definitions (see `WebDriver.add_commands`)."""

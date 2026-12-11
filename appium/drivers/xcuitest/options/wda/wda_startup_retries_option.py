@@ -18,6 +18,8 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['WdaStartupRetriesOption']
+
 WDA_STARTUP_RETRIES = 'wdaStartupRetries'
 
 

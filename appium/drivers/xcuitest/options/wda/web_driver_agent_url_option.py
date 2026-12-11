@@ -18,6 +18,8 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['WebDriverAgentUrlOption']
+
 WEB_DRIVER_AGENT_URL = 'webDriverAgentUrl'
 
 

@@ -19,6 +19,8 @@ from selenium.webdriver.common.by import By
 if TYPE_CHECKING:
     from appium.webdriver.webelement import WebElement
 
+__all__ = ['CanFindElements']
+
 
 @runtime_checkable
 class CanFindElements(Protocol):

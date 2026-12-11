@@ -14,6 +14,8 @@
 
 from appium.webdriver.common.appiumby import AppiumBy, ByType
 
+__all__ = ['ImagesBy']
+
 
 class ImagesBy(AppiumBy):
     """Locator strategies of the images plugin."""

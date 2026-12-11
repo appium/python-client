@@ -27,6 +27,8 @@ if TYPE_CHECKING:
     # noinspection PyUnresolvedReferences
     from appium.webdriver.webdriver import WebDriver
 
+__all__ = ['ActionHelpers']
+
 
 class ActionHelpers:
     @deprecated('Please use W3C actions (ActionChains/ActionBuilder) or mobile: gesture extensions instead.')

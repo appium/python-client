@@ -14,6 +14,8 @@
 
 from appium.webdriver.webdriver import WebDriver
 
+__all__ = ['FlutterIntegrationDriver']
+
 
 class FlutterIntegrationDriver(WebDriver):
     """WebDriver client for the Appium Flutter Integration driver.

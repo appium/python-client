@@ -14,6 +14,8 @@
 
 from appium.webdriver.webdriver import WebDriver
 
+__all__ = ['WincoreDriver']
+
 
 class WincoreDriver(WebDriver):
     """WebDriver client for the Appium WinCore driver (https://github.com/appium/appium-wincore-driver)."""

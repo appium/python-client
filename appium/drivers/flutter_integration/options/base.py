@@ -23,6 +23,8 @@ from appium.drivers.flutter_integration.options.flutter_system_port_option impor
 from appium.options.common.automation_name_option import AUTOMATION_NAME
 from appium.options.common.base import AppiumOptions
 
+__all__ = ['FlutterOptions']
+
 
 class FlutterOptions(
     AppiumOptions,

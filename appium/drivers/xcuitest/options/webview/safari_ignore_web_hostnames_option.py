@@ -18,6 +18,8 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['SafariIgnoreWebHostnamesOption']
+
 SAFARI_IGNORE_WEB_HOSTNAMES = 'safariIgnoreWebHostnames'
 
 

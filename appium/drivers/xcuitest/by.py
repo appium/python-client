@@ -14,6 +14,8 @@
 
 from appium.webdriver.common.appiumby import AppiumBy, ByType
 
+__all__ = ['XCUITestBy']
+
 
 class XCUITestBy(AppiumBy):
     """Locator strategies of the XCUITest driver."""

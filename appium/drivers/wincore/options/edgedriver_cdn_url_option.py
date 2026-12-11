@@ -17,6 +17,8 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['EdgedriverCdnUrlOption']
+
 EDGEDRIVER_CDN_URL = 'edgedriverCdnUrl'
 
 

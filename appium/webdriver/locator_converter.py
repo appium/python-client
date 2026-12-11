@@ -15,6 +15,8 @@
 
 from selenium.webdriver.remote.locator_converter import LocatorConverter
 
+__all__ = ['AppiumLocatorConverter']
+
 
 class AppiumLocatorConverter(LocatorConverter):
     """A custom locator converter in Appium.

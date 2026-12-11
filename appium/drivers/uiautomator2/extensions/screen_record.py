@@ -16,6 +16,8 @@ from typing import Any
 
 from appium.protocols.webdriver.can_execute_commands import CanExecuteCommands
 
+__all__ = ['ScreenRecord']
+
 START_RECORDING_SCREEN = 'startRecordingScreen'
 STOP_RECORDING_SCREEN = 'stopRecordingScreen'
 

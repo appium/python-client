@@ -16,6 +16,8 @@ from appium.webdriver.webdriver import WebDriver
 
 from .extensions.screen_record import ScreenRecord
 
+__all__ = ['SafariDriver']
+
 
 class SafariDriver(WebDriver, ScreenRecord):
     """WebDriver client for the Appium Safari driver (https://github.com/appium/appium-safari-driver)."""

@@ -18,6 +18,8 @@ from typing_extensions import Self, deprecated
 from appium.protocols.webdriver.can_execute_commands import CanExecuteCommands
 from appium.protocols.webdriver.can_execute_scripts import CanExecuteScripts
 
+__all__ = ['Location']
+
 GET_LOCATION = 'getLocation'
 SET_LOCATION = 'setLocation'
 

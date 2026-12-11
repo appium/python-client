@@ -19,6 +19,8 @@ from datetime import timedelta
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['WdaLaunchTimeoutOption']
+
 WDA_LAUNCH_TIMEOUT = 'wdaLaunchTimeout'
 
 

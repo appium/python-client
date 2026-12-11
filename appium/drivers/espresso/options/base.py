@@ -121,6 +121,8 @@ from .skip_server_installation_option import SkipServerInstallationOption
 from .system_port_option import SystemPortOption
 from .udid_option import UdidOption
 
+__all__ = ['EspressoOptions']
+
 
 class EspressoOptions(
     AppiumOptions,

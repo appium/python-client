@@ -18,6 +18,8 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['FlutterSystemPortOption']
+
 FLUTTER_SYSTEM_PORT = 'flutterSystemPort'
 
 

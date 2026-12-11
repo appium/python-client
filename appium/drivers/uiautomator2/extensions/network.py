@@ -12,12 +12,22 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import logging
+from typing import Any
+
 from typing_extensions import Self
 
-from appium._internal.helper import extract_const_attributes
-from appium._internal.logger import logger
 from appium.protocols.webdriver.can_execute_commands import CanExecuteCommands
 from appium.protocols.webdriver.can_execute_scripts import CanExecuteScripts
+
+__all__ = ['NetSpeed', 'Network', 'NetworkMask']
+
+logger = logging.getLogger(__name__)
+
+
+def _const_attributes(cls: type) -> dict[str, Any]:
+    """Constants (upper-case non-callable attributes) of a class, e.g. {'VAL1': 1}."""
+    return {attr: value for attr, value in vars(cls).items() if not callable(getattr(cls, attr)) and attr.isupper()}
 
 
 class NetSpeed:
@@ -138,7 +148,7 @@ class Network(CanExecuteCommands, CanExecuteScripts):
         Returns:
             Union['WebDriver', 'Network']: Self instance
         """
-        constants = extract_const_attributes(NetSpeed)
+        constants = _const_attributes(NetSpeed)
         if speed_type not in constants.values():
             logger.warning(
                 f'{speed_type} is unknown. Consider using one of {list(constants.keys())} constants. '

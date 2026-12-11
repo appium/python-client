@@ -18,6 +18,8 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['EnsureWebviewsHavePagesOption']
+
 ENSURE_WEBVIEWS_HAVE_PAGES = 'ensureWebviewsHavePages'
 
 

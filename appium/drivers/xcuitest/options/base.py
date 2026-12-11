@@ -109,6 +109,8 @@ from .webview.safari_web_inspector_max_frame_length_option import SafariWebInspe
 from .webview.webview_connect_retries_option import WebviewConnectRetriesOption
 from .webview.webview_connect_timeout_option import WebviewConnectTimeoutOption
 
+__all__ = ['XCUITestOptions']
+
 
 class XCUITestOptions(
     AppiumOptions,

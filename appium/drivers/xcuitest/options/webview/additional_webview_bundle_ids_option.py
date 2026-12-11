@@ -18,6 +18,8 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['AdditionalWebviewBundleIdsOption']
+
 ADDITIONAL_WEBVIEW_BUNDLE_IDS = 'additionalWebviewBundleIds'
 
 

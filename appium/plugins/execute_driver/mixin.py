@@ -16,6 +16,8 @@ from typing import Any
 
 from appium.protocols.webdriver.can_execute_commands import CanExecuteCommands
 
+__all__ = ['ExecuteDriverMixin', 'ExecuteDriverResult']
+
 EXECUTE_DRIVER = 'executeDriver'
 EXECUTE_DRIVER_ROUTE = ('POST', '/session/$sessionId/appium/execute_driver')
 

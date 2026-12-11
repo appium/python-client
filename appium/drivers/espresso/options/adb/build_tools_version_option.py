@@ -18,6 +18,8 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['BuildToolsVersionOption']
+
 BUILD_TOOLS_VERSION = 'buildToolsVersion'
 
 

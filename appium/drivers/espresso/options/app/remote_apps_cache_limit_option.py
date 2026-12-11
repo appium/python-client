@@ -18,6 +18,8 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
+__all__ = ['RemoteAppsCacheLimitOption']
+
 REMOTE_APPS_CACHE_LIMIT = 'remoteAppsCacheLimit'
 
 

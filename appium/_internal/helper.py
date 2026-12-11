@@ -12,31 +12,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import base64
-from typing import Any
-
 from appium import version as appium_version
-
-
-def extract_const_attributes(cls: type) -> dict[str, Any]:
-    """Return dict with constants attributes and values in the class(e.g. {'VAL1': 1, 'VAL2': 2})
-
-    Args:
-        cls: Class to be extracted constants
-
-    Returns:
-        dict with constants attributes and values in the class
-    """
-    return {attr: value for attr, value in vars(cls).items() if not callable(getattr(cls, attr)) and attr.isupper()}
 
 
 def library_version() -> str:
     """Return a version of this python library"""
 
     return appium_version.version
-
-
-def encode_file_to_base64(file_path: str) -> str:
-    """Return base64 encoded string for given file"""
-    with open(file_path, 'rb') as file:
-        return base64.b64encode(file.read()).decode('utf-8')

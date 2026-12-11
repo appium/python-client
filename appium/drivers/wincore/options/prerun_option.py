@@ -15,28 +15,25 @@
 # specific language governing permissions and limitations
 # under the License.
 
-from datetime import timedelta
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
-WAIT_FOR_APP_LAUNCH = 'ms:waitForAppLaunch'
+PRERUN = 'prerun'
 
 
-class WaitForAppLaunchOption(SupportsCapabilities):
+class PrerunOption(SupportsCapabilities):
     @property
-    def wait_for_app_launch(self) -> timedelta | None:
+    def prerun(self) -> dict[str, str] | None:
         """
-        Timeout used to retry Appium Windows Driver session startup.
+        System script which is supposed to be executed before
+        a driver session is initialised.
         """
-        value = self.get_capability(WAIT_FOR_APP_LAUNCH)
-        return None if value is None else timedelta(seconds=value)
+        return self.get_capability(PRERUN)
 
-    @wait_for_app_launch.setter
-    def wait_for_app_launch(self, value: timedelta | int) -> None:
+    @prerun.setter
+    def prerun(self, value: dict[str, str]) -> None:
         """
-        Similar to createSessionTimeout, but is
-        applied on the server side. Enables Appium Windows Driver to wait for
-        a defined amount of time after an app launch is initiated prior to
-        attaching to the application session. The limit for this is 50 seconds.
+        Set a system script which is supposed to be executed before
+        a driver session is initialised.
         """
-        self.set_capability(WAIT_FOR_APP_LAUNCH, value.total_seconds() if isinstance(value, timedelta) else value)
+        self.set_capability(PRERUN, value)

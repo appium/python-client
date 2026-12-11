@@ -1,12 +1,13 @@
+import importlib
 import json
 from datetime import timedelta
 from pathlib import Path
 
 import httpretty
+import pytest
 
-from appium import webdriver
-from appium.options.windows import WincoreOptions
-from appium.options.windows.wincore import WincoreOptions as WincoreOptionsDirect
+from appium.drivers.wincore import WincoreDriver, WincoreOptions
+from appium.drivers.wincore.options import WincoreOptions as WincoreOptionsDirect
 from test.helpers.constants import SERVER_URL_BASE
 
 
@@ -233,7 +234,7 @@ def test_wincore_create_session_request_payload():
         body=json.dumps({'value': {'sessionId': 'wincore-session', 'capabilities': {}}}),
     )
 
-    driver = webdriver.Remote(SERVER_URL_BASE, options=options)
+    driver = WincoreDriver(SERVER_URL_BASE, options=options)
     assert driver.session_id == 'wincore-session'
 
     request_json = json.loads(httpretty.last_request().body.decode('utf-8'))
@@ -291,3 +292,9 @@ def test_wincore_normalizes_prefixed_vendor_capabilities():
     assert 'appium:ms:forcequit' not in always_match
     assert 'ms:waitForAppLaunch' not in always_match
     assert 'appium:ms:waitForAppLaunch' not in always_match
+
+
+@pytest.mark.parametrize('module', ['appium.options.windows', 'appium.options.windows.wincore'])
+def test_old_options_location_is_gone(module):
+    with pytest.raises(ModuleNotFoundError):
+        importlib.import_module(module)

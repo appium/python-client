@@ -17,16 +17,13 @@
 
 from typing import Any, TypeVar
 
-from appium.options.common.app_option import AppOption
 from appium.options.common.automation_name_option import AUTOMATION_NAME
 from appium.options.common.base import APPIUM_PREFIX, PLATFORM_NAME, AppiumOptions
-from appium.options.common.postrun_option import PostrunOption
-from appium.options.common.prerun_option import PrerunOption
-from appium.options.windows.windows.app_arguments_option import AppArgumentsOption
-from appium.options.windows.windows.app_top_level_window_option import APP_TOP_LEVEL_WINDOW, AppTopLevelWindowOption
-from appium.options.windows.windows.app_working_dir_option import AppWorkingDirOption
-from appium.options.windows.windows.wait_for_app_launch_option import WAIT_FOR_APP_LAUNCH
 
+from .app_arguments_option import AppArgumentsOption
+from .app_option import AppOption
+from .app_top_level_window_option import APP_TOP_LEVEL_WINDOW, AppTopLevelWindowOption
+from .app_working_dir_option import AppWorkingDirOption
 from .chromedriver_cdn_url_option import ChromedriverCdnUrlOption
 from .chromedriver_executable_path_option import ChromedriverExecutablePathOption
 from .delay_after_click_option import DelayAfterClickOption
@@ -38,9 +35,11 @@ from .force_quit_option import FORCE_QUIT, ForceQuitOption
 from .isolated_script_execution_option import IsolatedScriptExecutionOption
 from .log_file_option import LogFileOption
 from .perf_metrics_option import PerfMetricsOption
+from .postrun_option import PostrunOption
+from .prerun_option import PrerunOption
 from .should_close_app_option import ShouldCloseAppOption
 from .smooth_pointer_move_option import SmoothPointerMoveOption
-from .wait_for_app_launch_option import WaitForAppLaunchOption
+from .wait_for_app_launch_option import WAIT_FOR_APP_LAUNCH, WaitForAppLaunchOption
 from .webview_devtools_port_option import WebviewDevtoolsPortOption
 from .webview_enabled_option import WebviewEnabledOption
 

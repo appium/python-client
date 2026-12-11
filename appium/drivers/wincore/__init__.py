@@ -13,5 +13,7 @@
 # limitations under the License.
 
 from .by import WincoreBy
+from .driver import WincoreDriver
+from .options import WincoreOptions
 
-__all__ = ['WincoreBy']
+__all__ = ['WincoreBy', 'WincoreDriver', 'WincoreOptions']

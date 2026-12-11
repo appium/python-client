@@ -47,3 +47,8 @@
 - New `appium.drivers.chromium.ChromiumDriver(WebDriver)` and `ChromiumOptions` for the Chromium driver (Chrome, Edge and other Chromium-based browsers); nothing existed before, so this is additive.
 - `ChromiumOptions` covers the driver's capabilities: `chromedriver_port`, `executable`, `executable_dir`, `verbose`, `log_path`, `disable_build_check`, `autodownload_enabled`, `use_system_executable` plus the vendor caps `chrome_options` (`goog:chromeOptions`) and `edge_options` (`ms:edgeOptions`). The browser itself is chosen with the standard `browser_name`.
 - The Chromium driver has no extra commands or locator strategies, so there is no `ChromiumBy`.
+
+## WinCore driver module
+- `appium.options.windows.WincoreOptions` -> `appium.drivers.wincore.WincoreOptions`; the `appium.options.windows` package is removed.
+- The legacy `appium.options.windows.WindowsOptions` (`automationName: Windows`, WinAppDriver) is removed with no replacement: use `WincoreOptions` with the WinCore driver, as in the Java client. The four types it shared with WinCore (`app_arguments`, `app_top_level_window`, `app_working_dir`, `wait_for_app_launch`) now live in `appium.drivers.wincore.options`; `app`, `prerun` and `postrun` are driver-local copies.
+- New `appium.drivers.wincore.WincoreDriver(WebDriver)` for WinCore sessions; `WincoreBy` is unchanged and sits next to it.

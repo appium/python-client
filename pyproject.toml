@@ -170,7 +170,6 @@ source_modules = [
 forbidden_modules = [
   "appium.options.android",
   "appium.options.ios",
-  "appium.options.windows",
   "appium.options.flutter_integration",
   "appium.webdriver.extensions.android",
   "appium.webdriver.extensions.flutter_integration",
@@ -204,7 +203,6 @@ modules = [
   "appium.options.android.uiautomator2",
   "appium.options.android.espresso",
   "appium.options.ios.xcuitest",
-  "appium.options.windows",
   "appium.options.flutter_integration",
   "appium.drivers.uiautomator2",
   "appium.drivers.espresso",

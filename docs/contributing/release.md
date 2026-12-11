@@ -18,5 +18,20 @@ by [python-semantic-release](https://python-semantic-release.readthedocs.io) fro
 - `.github/workflows/publish.yml` runs one release at a time (every release commit touches `uv.lock`). It releases the core (manual runs
   only), then `script/release.sh version` releases each module in turn, one PyPI upload publishes every built distribution, then the
   GitHub releases are created. A push to `beta` is only a dry run (`--noop`) until the PyPI projects and their trusted publishers exist.
+- **Documentation** follows the core: when a stable core release is published (not a prerelease, not a dry run), `publish.yml` calls
+  `docs.yml`, which builds the docs from the release tag and publishes them with `mike` as `<major>.<minor>` (patch releases update the
+  same version) with the alias `latest`, and makes `latest` the version the site root redirects to. `dev` (from `master`) and `beta` (from
+  `beta`) are published on every docs change of those branches. A failed docs job can be repeated with "Re-run failed jobs".
 - Each new distribution needs a PyPI project with a trusted publisher (repository `appium/python-client`, workflow `publish.yml`) before its first real release; this is done by a PyPI owner of the organization.
 - Locally: `script/release.sh version --noop [--units mac2-driver]` on a branch whose name matches `beta` (or `master`) shows what each module would release.
+
+## Checklist for the first stable release (v7.0.0)
+
+- Merge `beta` into `master`; the `Release` workflow of the core from `master` publishes `7.0.0` and, through `docs.yml`, the `7.0` docs
+  with the alias `latest`; the site root then redirects to them.
+- Switch the pins to `>=7.0,<8` (modules, in a module commit) and `>=1.0,<2` (core extras), and the sample and the guides that name a
+  beta.
+- Point the README of `master` and the repository description to https://appium.github.io/python-client/ (the 6.x site of
+  `python-client-sphinx` stays as the archive; its scheduled build can be switched off).
+- Pages is already served from the `docs-site` branch; nothing to change there.
+

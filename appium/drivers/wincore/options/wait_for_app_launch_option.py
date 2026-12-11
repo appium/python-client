@@ -18,8 +18,8 @@
 from datetime import timedelta
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
-from appium.options.windows.windows.wait_for_app_launch_option import WAIT_FOR_APP_LAUNCH
 
+WAIT_FOR_APP_LAUNCH = 'ms:waitForAppLaunch'
 MAX_WAIT_FOR_APP_LAUNCH_SECONDS = 120
 
 

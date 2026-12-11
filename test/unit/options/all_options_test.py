@@ -26,14 +26,15 @@ import appium.drivers.chromium.options as chromium_options_pkg
 import appium.drivers.gecko.options as gecko_options_pkg
 import appium.drivers.mac2.options as mac2_options_pkg
 import appium.drivers.safari.options as safari_options_pkg
+import appium.drivers.wincore.options as wincore_options_pkg
 import appium.options as options_pkg
 from appium.drivers.gecko import GeckoOptions
 from appium.drivers.mac2 import Mac2Options
 from appium.drivers.safari import SafariOptions
+from appium.drivers.wincore import WincoreOptions
 from appium.options.android import EspressoOptions
 from appium.options.common.base import APPIUM_PREFIX, AppiumOptions
 from appium.options.ios import XCUITestOptions
-from appium.options.windows import WincoreOptions, WindowsOptions
 
 # Most capabilities use appium:<lowerCamelCase property name>. Keep only the
 # wire names whose spelling or namespace differs from that convention.
@@ -81,10 +82,6 @@ CONCRETE_OVERRIDDEN_SETTERS: list[tuple[type[AppiumOptions], str, Any, str]] = [
     (Mac2Options, 'system_host', '0.0.0.0', 'appium:systemHost'),
     (Mac2Options, 'bundle_id', 'com.apple.TextEdit', 'appium:bundleId'),
     (WincoreOptions, 'app_top_level_window', '0x001A0B2C', 'appium:appTopLevelWindow'),
-    (WindowsOptions, 'app', 'Root', 'appium:app'),
-    (WindowsOptions, 'prerun', {'script': 'Write-Output 1'}, 'appium:prerun'),
-    (WindowsOptions, 'postrun', {'command': 'Write-Output 2'}, 'appium:postrun'),
-    (WindowsOptions, 'system_port', 5556, 'appium:systemPort'),
 ]
 
 
@@ -97,6 +94,7 @@ def _discover_options_classes() -> tuple[list[type[AppiumOptions]], list[tuple[t
         mac2_options_pkg,
         gecko_options_pkg,
         chromium_options_pkg,
+        wincore_options_pkg,
         safari_options_pkg,
     ]  # driver option packages are added as drivers move out of appium.options
     walked = [m for pkg in packages for m in pkgutil.walk_packages(pkg.__path__, pkg.__name__ + '.')]
@@ -342,11 +340,6 @@ def test_special_option_conversions_and_vendor_prefixes():
     safari.use_simulator = True
     assert safari.to_w3c()['capabilities']['alwaysMatch']['safari:useSimulator'] is True
     assert 'appium:safari:useSimulator' not in safari.to_w3c()['capabilities']['alwaysMatch']
-
-    win = WindowsOptions()
-    win.wait_for_app_launch = timedelta(seconds=12)
-    assert win.to_w3c()['capabilities']['alwaysMatch']['ms:waitForAppLaunch'] == 12
-    assert win.wait_for_app_launch == timedelta(seconds=12)
 
     wincore = WincoreOptions()
     wincore.browser_name = 'edge'

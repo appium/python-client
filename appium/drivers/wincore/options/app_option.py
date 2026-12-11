@@ -18,21 +18,23 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
-EXPERIMENTAL_WEB_DRIVER = 'ms:experimental-webdriver'
+APP = 'app'
 
 
-class ExperimentalWebDriverOption(SupportsCapabilities):
+class AppOption(SupportsCapabilities):
     @property
-    def experimental_webdriver(self) -> bool | None:
+    def app(self) -> str | None:
         """
-        Whether to enable experimental features and optimizations.
+        String representing app location.
         """
-        return self.get_capability(EXPERIMENTAL_WEB_DRIVER)
+        return self.get_capability(APP)
 
-    @experimental_webdriver.setter
-    def experimental_webdriver(self, value: bool) -> None:
+    @app.setter
+    def app(self, value: str) -> None:
         """
-        Enables experimental features and optimizations. See Appium Windows
-        Driver release notes for more details on this capability.
+        Set the absolute local path for the location of the App.
+        The app must be located on the same machine where Appium
+        server is running.
+        Could also be a valid URL.
         """
-        self.set_capability(EXPERIMENTAL_WEB_DRIVER, value)
+        self.set_capability(APP, value)

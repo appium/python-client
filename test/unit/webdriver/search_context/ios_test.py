@@ -14,7 +14,7 @@
 
 import httpretty
 
-from appium.webdriver.common.appiumby import AppiumBy
+from appium.drivers.xcuitest import XCUITestBy
 from appium.webdriver.webelement import WebElement as AppiumWebElement
 from test.unit.helper.test_helper import appium_command, get_httpretty_request_body, ios_w3c_driver
 
@@ -28,7 +28,7 @@ class TestWebDriverIOSSearchContext:
             appium_command('/session/1234567890/element'),
             body='{"value": {"element-6066-11e4-a52e-4f735466cecf": "element-id"}}',
         )
-        el = driver.find_element(by=AppiumBy.IOS_PREDICATE, value='wdName == "UIKitCatalog"')
+        el = driver.find_element(by=XCUITestBy.IOS_PREDICATE, value='wdName == "UIKitCatalog"')
 
         d = get_httpretty_request_body(httpretty.last_request())
         assert d['using'] == '-ios predicate string'
@@ -44,7 +44,7 @@ class TestWebDriverIOSSearchContext:
             body='{"value": [{"element-6066-11e4-a52e-4f735466cecf": "element-id1"}, '
             '{"element-6066-11e4-a52e-4f735466cecf": "element-id2"}]}',
         )
-        els = driver.find_elements(by=AppiumBy.IOS_PREDICATE, value='wdName == "UIKitCatalog"')
+        els = driver.find_elements(by=XCUITestBy.IOS_PREDICATE, value='wdName == "UIKitCatalog"')
 
         d = get_httpretty_request_body(httpretty.last_request())
         assert d['using'] == '-ios predicate string'
@@ -62,7 +62,7 @@ class TestWebDriverIOSSearchContext:
             body='{"value": [{"element-6066-11e4-a52e-4f735466cecf": "child-element-id1"}, '
             '{"element-6066-11e4-a52e-4f735466cecf": "child-element-id2"}]}',
         )
-        els = element.find_elements(by=AppiumBy.IOS_PREDICATE, value='wdName == "UIKitCatalog"')
+        els = element.find_elements(by=XCUITestBy.IOS_PREDICATE, value='wdName == "UIKitCatalog"')
 
         d = get_httpretty_request_body(httpretty.last_request())
         assert d['using'] == '-ios predicate string'
@@ -78,7 +78,7 @@ class TestWebDriverIOSSearchContext:
             appium_command('/session/1234567890/element'),
             body='{"value": {"element-6066-11e4-a52e-4f735466cecf": "element-id"}}',
         )
-        el = driver.find_element(by=AppiumBy.IOS_CLASS_CHAIN, value='**/XCUIElementTypeStaticText')
+        el = driver.find_element(by=XCUITestBy.IOS_CLASS_CHAIN, value='**/XCUIElementTypeStaticText')
 
         d = get_httpretty_request_body(httpretty.last_request())
         assert d['using'] == '-ios class chain'
@@ -94,7 +94,7 @@ class TestWebDriverIOSSearchContext:
             body='{"value": [{"element-6066-11e4-a52e-4f735466cecf": "element-id1"}, '
             '{"element-6066-11e4-a52e-4f735466cecf": "element-id2"}]}',
         )
-        els = driver.find_elements(by=AppiumBy.IOS_CLASS_CHAIN, value='**/XCUIElementTypeStaticText')
+        els = driver.find_elements(by=XCUITestBy.IOS_CLASS_CHAIN, value='**/XCUIElementTypeStaticText')
 
         d = get_httpretty_request_body(httpretty.last_request())
         assert d['using'] == '-ios class chain'
@@ -112,7 +112,7 @@ class TestWebDriverIOSSearchContext:
             body='{"value": [{"element-6066-11e4-a52e-4f735466cecf": "child-element-id1"}, '
             '{"element-6066-11e4-a52e-4f735466cecf": "child-element-id2"}]}',
         )
-        els = element.find_elements(by=AppiumBy.IOS_CLASS_CHAIN, value='**/XCUIElementTypeStaticText')
+        els = element.find_elements(by=XCUITestBy.IOS_CLASS_CHAIN, value='**/XCUIElementTypeStaticText')
 
         d = get_httpretty_request_body(httpretty.last_request())
         assert d['using'] == '-ios class chain'

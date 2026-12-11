@@ -176,6 +176,13 @@ forbidden_modules = [
   "appium.options.flutter_integration",
   "appium.webdriver.extensions.android",
   "appium.webdriver.extensions.flutter_integration",
+  "appium.drivers.uiautomator2",
+  "appium.drivers.espresso",
+  "appium.drivers.xcuitest",
+  "appium.drivers.mac2",
+  "appium.drivers.wincore",
+  "appium.drivers.flutter_integration",
+  "appium.plugins.images",
 ]
 ignore_imports = [
   "appium.webdriver.webdriver -> appium.webdriver.extensions.android.activities",
@@ -201,5 +208,12 @@ modules = [
   "appium.options.windows",
   "appium.options.gecko",
   "appium.options.flutter_integration",
+  "appium.drivers.uiautomator2",
+  "appium.drivers.espresso",
+  "appium.drivers.xcuitest",
+  "appium.drivers.mac2",
+  "appium.drivers.wincore",
+  "appium.drivers.flutter_integration",
+  "appium.plugins.images",
 ]
 ignore_imports = []

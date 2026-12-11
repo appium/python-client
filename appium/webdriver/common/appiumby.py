@@ -12,69 +12,31 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from typing import Literal
+from typing import TypeAlias
 
 from selenium.webdriver.common.by import By
-from typing_extensions import deprecated
 
-ByType = Literal[
-    '-ios predicate string',
-    '-ios class chain',
-    '-android predicate string',
-    '-android class chain',
-    '-android uiautomator',
-    '-android viewtag',
-    '-android datamatcher',
-    '-android viewmatcher',
-    'text',
-    '-windows uiautomation',
-    'accessibility id',
-    '-image',
-    '-custom',
-    '-flutter semantics label',
-    '-flutter type',
-    '-flutter key',
-    '-flutter text',
-    '-flutter text containing',
-]
-
-
-class _AndroidUiAutomator:
-    @deprecated('ANDROID_UIAUTOMATOR is deprecated. Use ANDROID_PREDICATE or ANDROID_CLASS_CHAIN for element lookup.')
-    def __get__(self, instance: object, owner: type) -> ByType:
-        return '-android uiautomator'
+ByType: TypeAlias = str
+"""A locator strategy name. Open on purpose: drivers and plugins define their own."""
 
 
 class AppiumBy(By):
-    """Appium locator strategies for use with find_element and find_elements."""
+    """Cross-platform Appium locator strategies for use with find_element and find_elements.
 
-    IOS_PREDICATE: ByType = '-ios predicate string'
-    IOS_CLASS_CHAIN: ByType = '-ios class chain'
-    ANDROID_PREDICATE: ByType = '-android predicate string'
-    """Match Android elements by a predicate such as ``text == 'Gallery'`` (UiAutomator2 10.2.0+)."""
-
-    ANDROID_CLASS_CHAIN: ByType = '-android class chain'
-    """Match a path in the Android accessibility tree such as ``**/android.widget.Button[2]`` (UiAutomator2 10.1.0+)."""
-
-    ANDROID_UIAUTOMATOR = _AndroidUiAutomator()
-    """Deprecated UiSelector strategy. Use ANDROID_PREDICATE or ANDROID_CLASS_CHAIN for element lookup."""
-
-    ANDROID_VIEWTAG: ByType = '-android viewtag'
-    ANDROID_DATA_MATCHER: ByType = '-android datamatcher'
-    ANDROID_VIEW_MATCHER: ByType = '-android viewmatcher'
-    ANDROID_TEXT: ByType = 'text'
-    """Match an element by its exact text in the Espresso driver's Espresso and Compose subdrivers."""
-
-    WINDOWS_UI_AUTOMATION: ByType = '-windows uiautomation'
-    """Match Windows elements with a UI Automation condition in the WinCore driver."""
+    Driver- and plugin-specific strategies live in the driver's own ``*By`` class
+    (e.g. ``UiAutomator2By``), which extends this class. Use :meth:`of` to name a
+    strategy that has no constant.
+    """
 
     ACCESSIBILITY_ID: ByType = 'accessibility id'
-    IMAGE: ByType = '-image'
-    CUSTOM: ByType = '-custom'
 
-    # For Flutter integration usage https://github.com/AppiumTestDistribution/appium-flutter-integration-driver/tree/main
-    FLUTTER_INTEGRATION_SEMANTICS_LABEL: ByType = '-flutter semantics label'
-    FLUTTER_INTEGRATION_TYPE: ByType = '-flutter type'
-    FLUTTER_INTEGRATION_KEY: ByType = '-flutter key'
-    FLUTTER_INTEGRATION_TEXT: ByType = '-flutter text'
-    FLUTTER_INTEGRATION_TEXT_CONTAINING: ByType = '-flutter text containing'
+    @staticmethod
+    def of(strategy: str) -> ByType:
+        """Return the given locator strategy name after checking it is a non-empty string.
+
+        Example:
+            ``driver.find_element(AppiumBy.of('-my strategy'), 'value')``
+        """
+        if not isinstance(strategy, str) or not strategy.strip():
+            raise ValueError('The locator strategy must be a non-empty string')
+        return strategy

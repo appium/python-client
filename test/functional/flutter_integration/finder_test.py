@@ -14,7 +14,7 @@
 
 from typing import TYPE_CHECKING
 
-from appium.webdriver.common.appiumby import AppiumBy
+from appium.drivers.flutter_integration import FlutterBy
 from appium.webdriver.extensions.flutter_integration.flutter_finder import FlutterFinder
 
 if TYPE_CHECKING:
@@ -37,8 +37,8 @@ def test_by_flutter_key(driver: 'WebDriver') -> None:
 
 def test_by_flutter_type(driver: 'WebDriver') -> None:
     """Test finding elements by Flutter type."""
-    login_button = driver.find_element(AppiumBy.FLUTTER_INTEGRATION_TYPE, 'ElevatedButton')
-    assert login_button.find_element(AppiumBy.FLUTTER_INTEGRATION_TYPE, 'Text').text == 'Login'
+    login_button = driver.find_element(FlutterBy.FLUTTER_INTEGRATION_TYPE, 'ElevatedButton')
+    assert login_button.find_element(FlutterBy.FLUTTER_INTEGRATION_TYPE, 'Text').text == 'Login'
 
 
 def test_by_flutter_text(driver: 'WebDriver') -> None:
@@ -47,7 +47,7 @@ def test_by_flutter_text(driver: 'WebDriver') -> None:
     assert login_button.text == 'Login'
 
     login_button.click()
-    slider = driver.find_elements(AppiumBy.FLUTTER_INTEGRATION_TEXT, 'Slider')
+    slider = driver.find_elements(FlutterBy.FLUTTER_INTEGRATION_TEXT, 'Slider')
     assert len(slider) == 1
 
 
@@ -55,7 +55,7 @@ def test_by_flutter_text_containing(driver: 'WebDriver') -> None:
     """Test finding elements by Flutter text containing."""
     login_button = driver.find_element(*LOGIN_BUTTON_FINDER.as_args())
     login_button.click()
-    vertical_swipe_label = driver.find_element(AppiumBy.FLUTTER_INTEGRATION_TEXT_CONTAINING, 'Vertical')
+    vertical_swipe_label = driver.find_element(FlutterBy.FLUTTER_INTEGRATION_TEXT_CONTAINING, 'Vertical')
     assert vertical_swipe_label.text == 'Vertical Swiping'
 
 
@@ -65,5 +65,5 @@ def test_by_flutter_semantics_label(driver: 'WebDriver', flutter_command: 'Flutt
     login_button.click()
     element = flutter_command.scroll_till_visible(FlutterFinder.by_text('Lazy Loading'))
     element.click()
-    message_field = driver.find_element(AppiumBy.FLUTTER_INTEGRATION_SEMANTICS_LABEL, 'message_field')
+    message_field = driver.find_element(FlutterBy.FLUTTER_INTEGRATION_SEMANTICS_LABEL, 'message_field')
     assert message_field.text == 'Hello world'

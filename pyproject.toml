@@ -179,6 +179,7 @@ forbidden_modules = [
   "appium.drivers.wincore",
   "appium.drivers.flutter_integration",
   "appium.plugins.images",
+  "appium.plugins.execute_driver",
 ]
 ignore_imports = [
   "appium.webdriver.webdriver -> appium.webdriver.extensions.android.activities",
@@ -206,5 +207,6 @@ modules = [
   "appium.drivers.wincore",
   "appium.drivers.flutter_integration",
   "appium.plugins.images",
+  "appium.plugins.execute_driver",
 ]
 ignore_imports = []

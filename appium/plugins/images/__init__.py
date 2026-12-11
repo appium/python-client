@@ -13,5 +13,8 @@
 # limitations under the License.
 
 from .by import ImagesBy
+from .mixin import ImagesMixin
+from .plugin import ImagesPlugin
+from .settings import ImagesSetting
 
-__all__ = ['ImagesBy']
+__all__ = ['ImagesBy', 'ImagesMixin', 'ImagesPlugin', 'ImagesSetting']

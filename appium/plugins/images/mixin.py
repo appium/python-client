@@ -16,12 +16,13 @@ from typing import Any
 
 from appium.protocols.webdriver.can_execute_commands import CanExecuteCommands
 
-from ..appium_command import AppiumCommand as Command
+COMPARE_IMAGES = 'compareImages'
+COMPARE_IMAGES_ROUTE = ('POST', '/session/$sessionId/appium/compare_images')
 
 Base64Payload = str | bytes
 
 
-class ImagesComparison(CanExecuteCommands):
+class ImagesMixin(CanExecuteCommands):
     def match_images_features(self, base64_image1: Base64Payload, base64_image2: Base64Payload, **opts: Any) -> dict[str, Any]:
         """Performs images matching by features.
 
@@ -74,7 +75,7 @@ class ImagesComparison(CanExecuteCommands):
             'secondImage': _adjust_image_payload(base64_image2),
             'options': opts,
         }
-        return self.execute(Command.COMPARE_IMAGES, options)['value']
+        return self.execute(COMPARE_IMAGES, options)['value']
 
     def find_image_occurrence(
         self, base64_full_image: Base64Payload, base64_partial_image: Base64Payload, **opts: Any
@@ -111,7 +112,7 @@ class ImagesComparison(CanExecuteCommands):
             'secondImage': _adjust_image_payload(base64_partial_image),
             'options': opts,
         }
-        return self.execute(Command.COMPARE_IMAGES, options)['value']
+        return self.execute(COMPARE_IMAGES, options)['value']
 
     def get_images_similarity(self, base64_image1: Base64Payload, base64_image2: Base64Payload, **opts: Any) -> dict[str, Any]:
         """Performs images matching to calculate the similarity score between them.
@@ -141,10 +142,10 @@ class ImagesComparison(CanExecuteCommands):
             'secondImage': _adjust_image_payload(base64_image2),
             'options': opts,
         }
-        return self.execute(Command.COMPARE_IMAGES, options)['value']
+        return self.execute(COMPARE_IMAGES, options)['value']
 
     def _add_commands(self) -> None:
-        self.command_executor.add_command(Command.COMPARE_IMAGES, 'POST', '/session/$sessionId/appium/compare_images')
+        self.command_executor.add_command(COMPARE_IMAGES, *COMPARE_IMAGES_ROUTE)
 
 
 def _adjust_image_payload(payload: Base64Payload) -> str:

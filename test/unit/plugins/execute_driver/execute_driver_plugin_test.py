@@ -16,14 +16,15 @@ import textwrap
 
 import httpretty
 
-from appium.webdriver.extensions.execute_driver import ExecuteDriver
+from appium.plugins.execute_driver import ExecuteDriverMixin, ExecuteDriverPlugin, ExecuteDriverResult
+from appium.webdriver.webdriver import WebDriver
 from test.unit.helper.test_helper import android_w3c_driver, appium_command, get_httpretty_request_body
 
 
-class TestWebDriverExecuteDriver:
+class TestExecuteDriverPlugin:
     @httpretty.activate
     def test_batch(self):
-        driver = android_w3c_driver()
+        driver = ExecuteDriverPlugin(android_w3c_driver())
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/appium/execute_driver'),
@@ -41,7 +42,7 @@ class TestWebDriverExecuteDriver:
             return [element, rect];
         """
         response = driver.execute_driver(script=textwrap.dedent(script))
-        assert isinstance(response, ExecuteDriver.Result)
+        assert isinstance(response, ExecuteDriverResult)
         # Python client convert an element item as WebElement in the result
         assert response.result[0].id == '39000000-0000-0000-D39A-000000000000'
         assert response.result[1]['y'] == 237
@@ -54,7 +55,7 @@ class TestWebDriverExecuteDriver:
 
     @httpretty.activate
     def test_batch_with_timeout(self):
-        driver = android_w3c_driver()
+        driver = ExecuteDriverPlugin(android_w3c_driver())
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/appium/execute_driver'),
@@ -80,3 +81,7 @@ class TestWebDriverExecuteDriver:
         assert d['script'] == textwrap.dedent(script)
         assert d['type'] == 'webdriverio'
         assert d['timeout'] == 10000
+
+    def test_core_driver_has_no_execute_driver(self):
+        assert not hasattr(WebDriver, 'execute_driver')
+        assert issubclass(ExecuteDriverPlugin, ExecuteDriverMixin)

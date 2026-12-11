@@ -20,13 +20,3 @@ For example, some changes in the Selenium binding could break the Appium client.
 > **Note**
 > We strongly recommend you manage dependencies with version management tools such as
 > [uv](https://docs.astral.sh/uv/) to keep compatible version combinations.
-
-
-## Session information on Appium Server 3 and 4
-
-Use `driver.capabilities` for the capabilities returned at session creation.
-To query the server again, use `driver.execute(AppiumCommand.GET_CAPABILITIES)['value']` on either version.
-
-On Appium 3, `driver.events` reads timings included in the session details when `appium:eventTimings` is enabled.
-On Appium 4, it reads the dedicated events endpoint. On both versions, `driver.get_events()` queries that
-endpoint directly and accepts an optional list of event names.

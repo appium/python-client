@@ -43,7 +43,9 @@ nav:
   - Guides:
       - Finding Elements: guides/locators.md
       - Gestures: guides/gestures.md
+      - Events and Logs: guides/events-and-logs.md
   - Concepts:
+      - Settings and Contexts: concepts/settings-and-contexts.md
       - Connection: concepts/connection.md
   - API Reference: api/index.md
   - Migration:

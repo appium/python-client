@@ -58,6 +58,8 @@ jobs:
             images: '@appium/images-plugin'
             fake: '@appium/fake-driver'
             gecko: appium-geckodriver
+            chromium: appium-chromium-driver
+            safari: appium-safari-driver
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
@@ -219,6 +221,88 @@ jobs:
       uses: actions/upload-artifact@master
       with:
         name: appium-${{ matrix.appium.version }}-gecko-diagnostics
+        path: |
+          appium.log
+          junit/
+
+  chromium_test:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.e2e), 'chromium_test')
+    name: Chromium (Appium ${{ matrix.appium.version }})
+    strategy:
+      fail-fast: false
+      matrix:
+        appium: *appium_versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@v7
+
+    - uses: ./.github/actions/install-appium
+      with:
+        version: ${{ matrix.appium.version }}
+
+    - name: Install the Chromium driver
+      run: appium driver install --source=npm ${{ matrix.appium.chromium }}
+
+    - name: Start Appium server
+      uses: ./.github/actions/setup-appium-server
+      with:
+        port: ${{ env.APPIUM_TEST_SERVER_PORT }}
+        host: ${{ env.APPIUM_TEST_SERVER_HOST }}
+
+    - uses: ./.github/actions/setup-test-python
+
+    - name: Run tests
+      run: bash .github/scripts/run-functional-tests.sh drivers/chromium/tests/functional/chromium_test.py
+
+    - name: Save test diagnostics
+      if: ${{ always() }}
+      uses: actions/upload-artifact@master
+      with:
+        name: appium-${{ matrix.appium.version }}-chromium-diagnostics
+        path: |
+          appium.log
+          junit/
+
+  safari_test:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.e2e), 'safari_test')
+    name: Safari (Appium ${{ matrix.appium.version }})
+    strategy:
+      fail-fast: false
+      matrix:
+        appium: *appium_versions
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@v7
+
+    - uses: ./.github/actions/install-appium
+      with:
+        version: ${{ matrix.appium.version }}
+
+    - name: Install the Safari driver and enable safaridriver
+      run: |
+        appium driver install --source=npm ${{ matrix.appium.safari }}
+        sudo safaridriver --enable
+
+    - name: Start Appium server
+      uses: ./.github/actions/setup-appium-server
+      with:
+        port: ${{ env.APPIUM_TEST_SERVER_PORT }}
+        host: ${{ env.APPIUM_TEST_SERVER_HOST }}
+
+    - uses: ./.github/actions/setup-test-python
+
+    - name: Run tests
+      run: bash .github/scripts/run-functional-tests.sh drivers/safari/tests/functional/safari_test.py
+
+    - name: Save test diagnostics
+      if: ${{ always() }}
+      uses: actions/upload-artifact@master
+      with:
+        name: appium-${{ matrix.appium.version }}-safari-diagnostics
         path: |
           appium.log
           junit/

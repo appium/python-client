@@ -2993,8 +2993,7 @@ commands, and the image and execute-driver commands moved to plugins.</p>
 imports and the session classes, and fix what it reports.</p>
 <h2 id="requirements">Requirements<a class="headerlink" href="#requirements" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Python 3.10 or newer and Selenium 4.51 or newer (6.x needed Selenium 4.37 and Python 3.10). See <a href="../../compatibility/">compatibility</a>.</li>
-<li>Appium server 3 or 4.</li>
+<li>The Python and Selenium versions of v7 are in <a href="../../compatibility/">compatibility</a>, together with the Appium servers it supports.</li>
 </ul>
 <h2 id="step-1-install-the-drivers">Step 1: Install the Drivers<a class="headerlink" href="#step-1-install-the-drivers" title="Permanent link">&para;</a></h2>
 <p>The core no longer contains the drivers. Install the ones you use with extras:</p>
@@ -3280,8 +3279,8 @@ under <code>appium._internal</code> and <code>appium.webdriver.locator_converter
 <ul>
 <li><code>appium</code>, <code>appium.drivers</code> and <code>appium.plugins</code> are namespace packages (PEP 420): the core wheel ships no <code>appium/__init__.py</code>, and
   each driver or plugin distribution adds its own package next to it. <code>import appium.drivers.mac2</code> works the same as before.</li>
-<li>Modules pin the core as <code>appium-python-client&gt;=7.0.0b0,&lt;8</code> during the beta, and the core extras pin the modules as
-  <code>&gt;=1.0.0b0,&lt;2</code>. The core and every module have their own version, tag and release: see <a href="../../contributing/release/">release procedure</a>.</li>
+<li>Every module depends on the core by a range within its major version, and the core extras pin the modules the same way. The core and
+  every module have their own version, tag and release: see <a href="../../contributing/release/">release procedure</a>.</li>
 </ul>
 
 

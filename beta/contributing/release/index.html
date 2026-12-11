@@ -2590,26 +2590,26 @@ by <a href="https://python-semantic-release.readthedocs.io">python-semantic-rele
 <th>Unit</th>
 <th>Directory</th>
 <th>Tag</th>
-<th>PyPI version on <code>beta</code></th>
+<th>PyPI version on <code>beta</code> (<code>N</code> counts the prereleases)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Core <code>Appium-Python-Client</code></td>
 <td><code>.</code></td>
-<td><code>v7.0.0-beta.N</code></td>
-<td><code>7.0.0bN</code></td>
+<td><code>v&lt;X.Y.Z&gt;-beta.N</code></td>
+<td><code>X.Y.ZbN</code></td>
 </tr>
 <tr>
 <td>Module, e.g. <code>appium-python-client-uiautomator2-driver</code></td>
 <td><code>drivers/uiautomator2</code></td>
-<td><code>uiautomator2-driver-v1.0.0-beta.N</code></td>
-<td><code>1.0.0bN</code></td>
+<td><code>uiautomator2-driver-v&lt;X.Y.Z&gt;-beta.N</code></td>
+<td><code>X.Y.ZbN</code></td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li>Modules start at <code>1.0.0</code> (the <code>0.0.0</code> in their <code>pyproject.toml</code> is a placeholder). A <code>feat</code> in a module never bumps the core, and a core release never forces a module release: modules pin the core as <code>&gt;=7.0.0b0,&lt;8</code> (<code>&gt;=7.0,&lt;8</code> after GA, in a module commit), the core extras pin the modules as <code>&gt;=1.0.0b0,&lt;2</code>.</li>
+<li>The <code>0.0.0</code> in a module's <code>pyproject.toml</code> is a placeholder: the first release of a module is <code>1.0.0</code>. A <code>feat</code> in a module never bumps the core, and a core release never forces a module release: a module pins the core by a range within its major version, and the core extras pin the modules the same way.</li>
 <li>Who triggers what (the same model as the Java client): <strong>modules release automatically</strong> on every push to <code>master</code>, from the
   conventional commits that touched them; nothing is released for a module without releasable commits. The <strong>core is released by
   hand only</strong>: run the <code>Release</code> workflow (<code>workflow_dispatch</code>) from <code>master</code> or <code>beta</code>; it checks the actor against a maintainer
@@ -2618,6 +2618,10 @@ by <a href="https://python-semantic-release.readthedocs.io">python-semantic-rele
 <li><code>.github/workflows/publish.yml</code> runs one release at a time (every release commit touches <code>uv.lock</code>). It releases the core (manual runs
   only), then <code>script/release.sh version</code> releases each module in turn, one PyPI upload publishes every built distribution, then the
   GitHub releases are created. A push to <code>beta</code> is only a dry run (<code>--noop</code>) until the PyPI projects and their trusted publishers exist.</li>
+<li><strong>Documentation</strong> follows the core: when a stable core release is published (not a prerelease, not a dry run), <code>publish.yml</code> calls
+  <code>docs.yml</code>, which builds the docs from the release tag and publishes them with <code>mike</code> as <code>&lt;major&gt;.&lt;minor&gt;</code> (patch releases update the
+  same version) with the alias <code>latest</code>, and makes <code>latest</code> the version the site root redirects to. <code>dev</code> (from <code>master</code>) and <code>beta</code> (from
+  <code>beta</code>) are published on every docs change of those branches. A failed docs job can be repeated with "Re-run failed jobs".</li>
 <li>Each new distribution needs a PyPI project with a trusted publisher (repository <code>appium/python-client</code>, workflow <code>publish.yml</code>) before its first real release; this is done by a PyPI owner of the organization.</li>
 <li>Locally: <code>script/release.sh version --noop [--units mac2-driver]</code> on a branch whose name matches <code>beta</code> (or <code>master</code>) shows what each module would release.</li>
 </ul>

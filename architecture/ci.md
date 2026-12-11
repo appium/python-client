@@ -11,7 +11,8 @@ CI runs the tests a change can affect, not always all of them (the same idea as 
 | docs, `*.md`, `architecture/*.md` (except `public-modules.md`, which tests read), release/PR-title workflows | none | none |
 | anything else: `src/`, `testkit/`, `test/unit`, `test/integration`, `pyproject.toml`, `uv.lock`, `script/`, other workflows | everything | all jobs |
 
-- `unit-test.yml` and `functional-test.yml` start with a `changes` job that prints the decision; pushes to `master` and `beta` and manual
-  runs always run everything. Lint and the wheel check run unless the change is documentation only.
+- `unit-test.yml` and `functional-test.yml` start with a `changes` job that prints the decision. Both run the affected work on pull requests
+  to `master` and `beta`; manual runs run everything, and so do pushes to `master` and `beta` for the unit tests (e2e never runs on pushes).
+  Lint and the wheel check run unless the change is documentation only.
 - To run what CI would run: `git diff --name-only <base> HEAD | python script/affected.py`.
 - A new e2e job needs an entry in `ci-scopes.json` (a test checks that it names a real module and a real job).

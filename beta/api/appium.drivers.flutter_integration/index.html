@@ -2578,6 +2578,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="FlutterIntegrationDriver">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#appium.drivers.flutter_integration.FlutterIntegrationDriver.unwrap" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        unwrap
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -2889,6 +2906,122 @@ See https://github.com/AppiumTestDistribution/appium-flutter-integration-driver<
 
 
 
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="appium.drivers.flutter_integration.FlutterIntegrationDriver.unwrap" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">unwrap</span>
+
+
+<a href="#appium.drivers.flutter_integration.FlutterIntegrationDriver.unwrap" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">unwrap</span><span class="p">(</span><span class="n">driver_class</span><span class="p">)</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Create a driver of the platform that talks to the same session.</p>
+<p>Use it for the commands of UiAutomator2, XCUITest or Mac2 that this driver
+does not have. The server forwards them to the embedded driver::</p>
+<div class="language-text highlight"><pre><span></span><code>android = driver.unwrap(UiAutomator2Driver)
+android.install_app('/path/to/app.apk')
+</code></pre></div>
+<p>The platform driver module has to be installed. The returned driver shares the
+command executor of this one, so it uses the same HTTP client and configuration.
+It does not own the session: its <code>quit()</code> raises, quit this driver instead.
+A new instance is created on every call.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>driver_class</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#type">type</a>[<span title="appium.drivers.flutter_integration.driver._D">_D</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The class of the platform driver.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="appium.drivers.flutter_integration.driver._D">_D</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The platform driver bound to the session of this driver.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError">TypeError</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>driver_class</code> is not a subclass of <code>WebDriver</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-external" title="selenium.common.exceptions.WebDriverException" href="https://www.selenium.dev/selenium/docs/api/py/selenium_common/selenium.common.exceptions.html#selenium.common.exceptions.WebDriverException">WebDriverException</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The session has been quit.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
 
 
 

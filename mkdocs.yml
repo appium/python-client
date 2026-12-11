@@ -92,13 +92,13 @@ plugins:
           # The workspace source roots (PEP 420 namespace): filled in by script/docs_api.py
           paths:
             # {{source-roots}}
-          # Without it the inherited Selenium members are silently missing
-          preload_modules: [selenium]
           inventories:
             - https://docs.python.org/3/objects.inv
             - https://typing-extensions.readthedocs.io/en/latest/objects.inv
             - https://www.selenium.dev/selenium/docs/api/py/objects.inv
           options:
+            # Without it the inherited Selenium members are silently missing
+            preload_modules: [selenium]
             docstring_style: google
             members_order: source
             filters: ['!^_']

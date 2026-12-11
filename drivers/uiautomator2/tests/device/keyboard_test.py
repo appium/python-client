@@ -16,7 +16,8 @@ import httpretty
 
 from appium.drivers.uiautomator2.extensions.nativekey import AndroidKeyMetastate
 from appium.webdriver.webdriver import WebDriver
-from test.unit.helper.test_helper import android_w3c_driver, appium_command, get_httpretty_request_body, ios_w3c_driver
+from drivers.uiautomator2.tests.helper import android_w3c_driver
+from test.unit.helper.test_helper import appium_command, get_httpretty_request_body
 
 
 class TestWebDriverKeyboardAndroid:
@@ -80,50 +81,3 @@ class TestWebDriverKeyboardAndroid:
             ),
             WebDriver,
         )
-
-
-class TestWebDriverKeyboardIOS:
-    @httpretty.activate
-    def test_hide_keyboard(self):
-        driver = ios_w3c_driver()
-        httpretty.register_uri(httpretty.POST, appium_command('/session/1234567890/execute/sync'))
-        assert isinstance(driver.hide_keyboard(), WebDriver)
-        assert get_httpretty_request_body(httpretty.last_request()) == {'args': [{}], 'script': 'mobile: hideKeyboard'}
-
-    @httpretty.activate
-    def test_hide_keyboard_with_key(self):
-        driver = ios_w3c_driver()
-        httpretty.register_uri(httpretty.POST, appium_command('/session/1234567890/execute/sync'))
-        assert isinstance(driver.hide_keyboard(key_name='Done'), WebDriver)
-        assert get_httpretty_request_body(httpretty.last_request()) == {
-            'args': [{'keys': ['Done']}],
-            'script': 'mobile: hideKeyboard',
-        }
-
-    @httpretty.activate
-    def test_hide_keyboard_with_key_and_strategy(self):
-        driver = ios_w3c_driver()
-        httpretty.register_uri(httpretty.POST, appium_command('/session/1234567890/execute/sync'))
-        assert isinstance(driver.hide_keyboard(strategy='pressKey', key='Done'), WebDriver)
-        # only 'keys' works
-        assert get_httpretty_request_body(httpretty.last_request()) == {
-            'args': [{'keys': ['Done']}],
-            'script': 'mobile: hideKeyboard',
-        }
-
-    @httpretty.activate
-    def test_is_keyboard_shown(self):
-        driver = ios_w3c_driver()
-        httpretty.register_uri(httpretty.POST, appium_command('/session/1234567890/execute/sync'))
-        driver.is_keyboard_shown(), WebDriver
-        assert get_httpretty_request_body(httpretty.last_request()) == {'script': 'mobile: isKeyboardShown', 'args': []}
-
-    @httpretty.activate
-    def test_press_button(self):
-        driver = ios_w3c_driver()
-        httpretty.register_uri(httpretty.POST, appium_command('/session/1234567890/execute/sync'))
-        driver.press_button('Home')
-        assert get_httpretty_request_body(httpretty.last_request()) == {
-            'script': 'mobile: pressButton',
-            'args': [{'name': 'Home'}],
-        }

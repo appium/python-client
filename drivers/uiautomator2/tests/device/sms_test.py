@@ -14,26 +14,22 @@
 
 import httpretty
 
-from test.unit.helper.test_helper import android_w3c_driver, appium_command
+from appium.webdriver.webdriver import WebDriver
+from drivers.uiautomator2.tests.helper import android_w3c_driver
+from test.unit.helper.test_helper import appium_command, get_httpretty_request_body
 
 
-class TestWebDriverActivities:
+class TestWebDriverSms:
     @httpretty.activate
-    def test_current_activity(self):
+    def test_send_sms(self):
         driver = android_w3c_driver()
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/execute/sync'),
-            body='{"value": ".ExampleActivity"}',
         )
-        assert driver.current_activity == '.ExampleActivity'
+        assert isinstance(driver.send_sms('555-123-4567', 'Hey lol'), WebDriver)
 
-    @httpretty.activate
-    def test_wait_activity(self):
-        driver = android_w3c_driver()
-        httpretty.register_uri(
-            httpretty.POST,
-            appium_command('/session/1234567890/execute/sync'),
-            body='{"value": ".ExampleActivity"}',
-        )
-        assert driver.wait_activity('.ExampleActivity', 1) is True
+        d = get_httpretty_request_body(httpretty.last_request())
+        assert d['script'] == 'mobile: sendSms'
+        assert d['args'][0]['phoneNumber'] == '555-123-4567'
+        assert d['args'][0]['message'] == 'Hey lol'

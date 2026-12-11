@@ -12,19 +12,25 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-
 import httpretty
 
-from appium.webdriver.webdriver import WebDriver
-from test.unit.helper.test_helper import android_w3c_driver, appium_command
+from appium.drivers.uiautomator2.extensions.clipboard_content_type import ClipboardContentType
+from drivers.uiautomator2.tests.helper import android_w3c_driver
+from test.unit.helper.test_helper import appium_command, get_httpretty_request_body
 
 
-class TestWebDriverShake:
+class TestWebDriverClipboard:
     @httpretty.activate
-    def test_shake(self):
+    def test_set_clipboard_with_url(self):
         driver = android_w3c_driver()
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/execute/sync'),
+            body='{"value": ""}',
         )
-        assert isinstance(driver.shake(), WebDriver)
+        driver.set_clipboard(bytes('http://appium.io/', 'UTF-8'), ClipboardContentType.URL, 'label for android')
+
+        d = get_httpretty_request_body(httpretty.last_request())
+        assert d['args'][0]['content'] == 'aHR0cDovL2FwcGl1bS5pby8='
+        assert d['args'][0]['contentType'] == 'url'
+        assert d['args'][0]['label'] == 'label for android'

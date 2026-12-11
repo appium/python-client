@@ -14,18 +14,16 @@
 
 from selenium.webdriver.common.proxy import Proxy, ProxyType
 
-from appium.drivers.uiautomator2 import UiAutomator2Options
 from appium.options.common import AppiumOptions
 
 
 def test_proxy_is_none_by_default():
     assert AppiumOptions().proxy is None
-    assert UiAutomator2Options().proxy is None
 
 
 def test_proxy_can_be_set():
     proxy = Proxy({'proxyType': ProxyType.MANUAL, 'httpProxy': 'proxy.example:8080'})
-    options = UiAutomator2Options()
+    options = AppiumOptions()
     options.proxy = proxy
 
     assert options.proxy is proxy
@@ -37,9 +35,3 @@ def test_proxy_can_be_set():
 
 def test_default_capabilities_are_unchanged():
     assert AppiumOptions().to_capabilities() == {}
-    assert UiAutomator2Options().to_w3c() == {
-        'capabilities': {
-            'firstMatch': [{}],
-            'alwaysMatch': {'appium:automationName': 'UIAutomator2', 'platformName': 'Android'},
-        }
-    }

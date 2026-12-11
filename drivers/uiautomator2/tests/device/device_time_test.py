@@ -14,7 +14,8 @@
 
 import httpretty
 
-from test.unit.helper.test_helper import android_w3c_driver, appium_command, get_httpretty_request_body
+from drivers.uiautomator2.tests.helper import android_w3c_driver
+from test.unit.helper.test_helper import appium_command, get_httpretty_request_body
 
 
 class TestWebDriverDeviceTime:

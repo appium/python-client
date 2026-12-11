@@ -21,7 +21,7 @@ from selenium.webdriver.common.by import By
 
 from appium.common.exceptions import InvalidSwitchToTargetException, NoSuchContextException
 from appium.webdriver.errorhandler import AppiumErrorHandler
-from test.unit.helper.test_helper import android_w3c_driver, appium_command
+from test.unit.helper.test_helper import appium_command, generic_w3c_driver
 
 
 @pytest.mark.parametrize(
@@ -61,7 +61,7 @@ def test_w3c_exception_mapping(error, message, expected):
 @pytest.mark.parametrize('data', [{'text': 'Allow location?'}, {}])
 @httpretty.activate
 def test_driver_unexpected_alert_text(data):
-    driver = android_w3c_driver()
+    driver = generic_w3c_driver()
     httpretty.register_uri(
         httpretty.POST,
         appium_command('/session/1234567890/element'),
@@ -117,7 +117,7 @@ def test_non_w3c_http_error_responses_raise(response, expected_msg):
 
 @httpretty.activate
 def test_driver_raises_on_http_proxy_and_auth_errors():
-    driver = android_w3c_driver()
+    driver = generic_w3c_driver()
 
     httpretty.register_uri(
         httpretty.POST,

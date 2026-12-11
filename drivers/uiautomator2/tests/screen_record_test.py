@@ -9,7 +9,8 @@
 
 import httpretty
 
-from test.unit.helper.test_helper import android_w3c_driver, appium_command, get_httpretty_request_body, ios_w3c_driver
+from drivers.uiautomator2.tests.helper import android_w3c_driver
+from test.unit.helper.test_helper import appium_command, get_httpretty_request_body
 
 
 class TestWebDriverScreenRecordAndroid:
@@ -44,20 +45,6 @@ class TestWebDriverScreenRecordAndroid:
 
 
 class TestWebDriverScreenRecordIOS:
-    @httpretty.activate
-    def test_start_recording_screen(self):
-        driver = ios_w3c_driver()
-        httpretty.register_uri(
-            httpretty.POST,
-            appium_command('/session/1234567890/appium/start_recording_screen'),
-        )
-        assert driver.start_recording_screen(user='userA', password='12345') is None
-
-        d = get_httpretty_request_body(httpretty.last_request())
-        assert d['options']['user'] == 'userA'
-        assert d['options']['pass'] == '12345'
-        assert 'password' not in d['options']
-
     @httpretty.activate
     def test_stop_recording_screen(self):
         driver = android_w3c_driver()

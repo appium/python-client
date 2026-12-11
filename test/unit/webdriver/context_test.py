@@ -15,19 +15,19 @@
 import httpretty
 
 from appium.webdriver.webelement import WebElement as AppiumWebElement
-from test.unit.helper.test_helper import android_w3c_driver, appium_command, get_httpretty_request_body
+from test.unit.helper.test_helper import appium_command, generic_w3c_driver, get_httpretty_request_body
 
 
 class TestWebDriverContext:
     @httpretty.activate
     def test_current_contexts(self):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         httpretty.register_uri(httpretty.GET, appium_command('/session/1234567890/context'), body='{"value": "NATIVE_APP"}')
         assert driver.current_context == 'NATIVE_APP'
 
     @httpretty.activate
     def test_get_contexts(self):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         httpretty.register_uri(
             httpretty.GET, appium_command('/session/1234567890/contexts'), body='{"value": ["NATIVE_APP", "CHROMIUM"]}'
         )
@@ -36,7 +36,7 @@ class TestWebDriverContext:
 
     @httpretty.activate
     def test_switch_to_context(self):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         httpretty.register_uri(httpretty.POST, appium_command('/session/1234567890/context'), body='{"value": null}')
 
         driver.switch_to.context(None)
@@ -45,7 +45,7 @@ class TestWebDriverContext:
 
     @httpretty.activate
     def test_switch_to_context_native_app(self):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         httpretty.register_uri(httpretty.POST, appium_command('/session/1234567890/context'), body='{"value": null}')
 
         driver.switch_to.context('NATIVE_APP')
@@ -54,7 +54,7 @@ class TestWebDriverContext:
 
     @httpretty.activate
     def test_switch_to_active_element(self):
-        driver = android_w3c_driver()
+        driver = generic_w3c_driver()
         httpretty.register_uri(
             httpretty.GET,
             appium_command('/session/1234567890/element/active'),

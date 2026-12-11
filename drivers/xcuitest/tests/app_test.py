@@ -14,12 +14,13 @@
 import httpretty
 import pytest
 
-from appium.drivers.uiautomator2.extensions.applicationstate import ApplicationState
+from appium.drivers.xcuitest.extensions.applicationstate import ApplicationState
 from appium.webdriver.webdriver import WebDriver
-from test.unit.helper.test_helper import android_w3c_driver, appium_command, get_httpretty_request_body, ios_w3c_driver
+from drivers.xcuitest.tests.helper import ios_w3c_driver
+from test.unit.helper.test_helper import appium_command, get_httpretty_request_body
 
 
-@pytest.mark.parametrize('driver_func', [android_w3c_driver, ios_w3c_driver])
+@pytest.mark.parametrize('driver_func', [ios_w3c_driver])
 @httpretty.activate
 def test_install_app(driver_func):
     driver = driver_func()
@@ -33,10 +34,10 @@ def test_install_app(driver_func):
     assert isinstance(result, WebDriver)
 
 
-@pytest.mark.parametrize('driver_func', [android_w3c_driver, ios_w3c_driver])
+@pytest.mark.parametrize('driver_func', [ios_w3c_driver])
 @httpretty.activate
 def test_remove_app(driver_func):
-    driver = android_w3c_driver()
+    driver = ios_w3c_driver()
     httpretty.register_uri(httpretty.POST, appium_command('/session/1234567890/execute/sync'), body='{"value": ""}')
     result = driver.remove_app('com.app.id')
 
@@ -47,7 +48,7 @@ def test_remove_app(driver_func):
     assert isinstance(result, WebDriver)
 
 
-@pytest.mark.parametrize('driver_func', [android_w3c_driver, ios_w3c_driver])
+@pytest.mark.parametrize('driver_func', [ios_w3c_driver])
 @httpretty.activate
 def test_app_installed(driver_func):
     driver = driver_func()
@@ -61,7 +62,7 @@ def test_app_installed(driver_func):
     assert result is True
 
 
-@pytest.mark.parametrize('driver_func', [android_w3c_driver, ios_w3c_driver])
+@pytest.mark.parametrize('driver_func', [ios_w3c_driver])
 @httpretty.activate
 def test_terminate_app(driver_func):
     driver = driver_func()
@@ -75,7 +76,7 @@ def test_terminate_app(driver_func):
     assert result is True
 
 
-@pytest.mark.parametrize('driver_func', [android_w3c_driver, ios_w3c_driver])
+@pytest.mark.parametrize('driver_func', [ios_w3c_driver])
 @httpretty.activate
 def test_activate_app(driver_func):
     driver = driver_func()
@@ -89,7 +90,7 @@ def test_activate_app(driver_func):
     assert isinstance(result, WebDriver)
 
 
-@pytest.mark.parametrize('driver_func', [android_w3c_driver, ios_w3c_driver])
+@pytest.mark.parametrize('driver_func', [ios_w3c_driver])
 @httpretty.activate
 def test_background_app(driver_func):
     driver = driver_func()
@@ -100,7 +101,7 @@ def test_background_app(driver_func):
     assert isinstance(result, WebDriver)
 
 
-@pytest.mark.parametrize('driver_func', [android_w3c_driver, ios_w3c_driver])
+@pytest.mark.parametrize('driver_func', [ios_w3c_driver])
 @httpretty.activate
 def test_query_app_state(driver_func):
     driver = driver_func()
@@ -114,7 +115,7 @@ def test_query_app_state(driver_func):
     assert result is ApplicationState.RUNNING_IN_BACKGROUND
 
 
-@pytest.mark.parametrize('driver_func', [android_w3c_driver, ios_w3c_driver])
+@pytest.mark.parametrize('driver_func', [ios_w3c_driver])
 @httpretty.activate
 def test_app_strings(driver_func):
     driver = driver_func()
@@ -129,7 +130,7 @@ def test_app_strings(driver_func):
     assert result['monkey_wipe_data'] == "You can't wipe my data, you are a monkey!", result
 
 
-@pytest.mark.parametrize('driver_func', [android_w3c_driver, ios_w3c_driver])
+@pytest.mark.parametrize('driver_func', [ios_w3c_driver])
 @httpretty.activate
 def test_app_strings_with_lang(driver_func):
     driver = driver_func()
@@ -147,7 +148,7 @@ def test_app_strings_with_lang(driver_func):
     assert result['monkey_wipe_data'] == "You can't wipe my data, you are a monkey!", result
 
 
-@pytest.mark.parametrize('driver_func', [android_w3c_driver, ios_w3c_driver])
+@pytest.mark.parametrize('driver_func', [ios_w3c_driver])
 @httpretty.activate
 def test_app_strings_with_lang_and_file(driver_func):
     driver = driver_func()

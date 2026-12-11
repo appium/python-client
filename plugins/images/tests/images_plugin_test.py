@@ -18,7 +18,7 @@ import json
 import httpretty
 import pytest
 
-from appium.drivers.uiautomator2 import UiAutomator2Driver, UiAutomator2Options
+from appium.options.common import AppiumOptions
 from appium.plugins.images import ImagesBy, ImagesMixin, ImagesPlugin, ImagesSetting
 from appium.webdriver.webdriver import WebDriver
 from test.helpers.constants import SERVER_URL_BASE
@@ -177,7 +177,7 @@ class TestImagesPluginWiring:
 
     @httpretty.activate
     def test_mixin_on_a_custom_driver_class(self):
-        class MyDriver(UiAutomator2Driver, ImagesMixin):
+        class MyDriver(WebDriver, ImagesMixin):
             pass
 
         httpretty.register_uri(
@@ -185,7 +185,7 @@ class TestImagesPluginWiring:
             appium_command('/session'),
             body=json.dumps({'sessionId': '1234567890', 'capabilities': {'platformName': 'Android'}}),
         )
-        driver = MyDriver(SERVER_URL_BASE, options=UiAutomator2Options())
+        driver = MyDriver(SERVER_URL_BASE, options=AppiumOptions())
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/appium/compare_images'),

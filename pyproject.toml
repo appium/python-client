@@ -39,6 +39,22 @@ Issues = "https://github.com/appium/python-client/issues"
 Changelog = "https://github.com/appium/python-client/blob/master/CHANGELOG.md"
 
 [dependency-groups]
+
+# workspace members, installed editable; core tests run without them (`uv sync --no-group modules`)
+modules = [
+  "appium-python-client-mac2-driver",
+  "appium-python-client-safari-driver",
+  "appium-python-client-gecko-driver",
+  "appium-python-client-chromium-driver",
+  "appium-python-client-wincore-driver",
+  "appium-python-client-flutter-integration-driver",
+  "appium-python-client-espresso-driver",
+  "appium-python-client-uiautomator2-driver",
+  "appium-python-client-xcuitest-driver",
+  "appium-python-client-images-plugin",
+  "appium-python-client-execute-driver-plugin",
+  "appium-python-client-storage-plugin",
+]
 dev = [
   "httpretty~=1.1",
   "import-linter~=2.5",
@@ -58,20 +74,10 @@ dev = [
   "pydata-sphinx-theme>=0.16,<1",
   "sphinxcontrib-apidoc~=0.6",
   "libcst~=1.9",
-  # workspace members, installed editable
-  "appium-python-client-mac2-driver",
-  "appium-python-client-safari-driver",
-  "appium-python-client-gecko-driver",
-  "appium-python-client-chromium-driver",
-  "appium-python-client-wincore-driver",
-  "appium-python-client-flutter-integration-driver",
-  "appium-python-client-espresso-driver",
-  "appium-python-client-uiautomator2-driver",
-  "appium-python-client-xcuitest-driver",
-  "appium-python-client-images-plugin",
-  "appium-python-client-execute-driver-plugin",
-  "appium-python-client-storage-plugin",
 ]
+
+[tool.uv]
+default-groups = ["dev", "modules"]
 
 [tool.uv.sources]
 appium-python-client-storage-plugin = { workspace = true }
@@ -271,6 +277,6 @@ mypy_path = [
 [tool.pytest.ini_options]
 addopts = "-ra -q --cov=appium --import-mode=importlib"
 pythonpath = ["."]
-testpaths = ["test/unit", "drivers", "plugins"]
+testpaths = ["test/unit", "test/integration", "drivers", "plugins"]
 # The functional (e2e) tests of a module live in <module>/tests/functional and need a running Appium server
 norecursedirs = ["functional", "*.egg", ".*", "build", "dist", "node_modules", "venv"]

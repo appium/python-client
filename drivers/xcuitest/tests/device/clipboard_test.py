@@ -14,26 +14,11 @@
 
 import httpretty
 
-from appium.drivers.uiautomator2.extensions.clipboard_content_type import ClipboardContentType
-from test.unit.helper.test_helper import android_w3c_driver, appium_command, get_httpretty_request_body, ios_w3c_driver
+from drivers.xcuitest.tests.helper import ios_w3c_driver
+from test.unit.helper.test_helper import appium_command, get_httpretty_request_body
 
 
 class TestWebDriverClipboard:
-    @httpretty.activate
-    def test_set_clipboard_with_url(self):
-        driver = android_w3c_driver()
-        httpretty.register_uri(
-            httpretty.POST,
-            appium_command('/session/1234567890/execute/sync'),
-            body='{"value": ""}',
-        )
-        driver.set_clipboard(bytes('http://appium.io/', 'UTF-8'), ClipboardContentType.URL, 'label for android')
-
-        d = get_httpretty_request_body(httpretty.last_request())
-        assert d['args'][0]['content'] == 'aHR0cDovL2FwcGl1bS5pby8='
-        assert d['args'][0]['contentType'] == 'url'
-        assert d['args'][0]['label'] == 'label for android'
-
     @httpretty.activate
     def test_set_clipboard_text(self):
         driver = ios_w3c_driver()

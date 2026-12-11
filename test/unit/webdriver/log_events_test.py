@@ -17,13 +17,13 @@ import json
 import httpretty
 
 from appium.webdriver.webdriver import WebDriver
-from test.unit.helper.test_helper import appium_command, get_httpretty_request_body, ios_w3c_driver
+from test.unit.helper.test_helper import appium_command, generic_w3c_driver, get_httpretty_request_body
 
 
 class TestWebDriverLogEvents:
     @httpretty.activate
     def test_get_events(self):
-        driver = ios_w3c_driver()
+        driver = generic_w3c_driver()
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/appium/events'),
@@ -37,7 +37,7 @@ class TestWebDriverLogEvents:
 
     @httpretty.activate
     def test_get_events_args(self):
-        driver = ios_w3c_driver()
+        driver = generic_w3c_driver()
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/appium/events'),
@@ -52,7 +52,7 @@ class TestWebDriverLogEvents:
 
     @httpretty.activate
     def test_log_event(self):
-        driver = ios_w3c_driver()
+        driver = generic_w3c_driver()
         httpretty.register_uri(httpretty.POST, appium_command('/session/1234567890/appium/log_event'), body='')
         vendor_name = 'appium'
         event_name = 'funEvent'

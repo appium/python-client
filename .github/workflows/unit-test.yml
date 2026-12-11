@@ -3,9 +3,9 @@ name: Unit tests
 on:
   workflow_dispatch:
   push:
-    branches: [ master ]
+    branches: [ master, beta ]
   pull_request:
-    branches: [ master ]
+    branches: [ master, beta ]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -49,6 +49,7 @@ jobs:
       run: |
         uv run ruff check .
         make check-format
+        uv run lint-imports
 
   test-ubuntu:
     runs-on: ubuntu-latest

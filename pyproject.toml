@@ -41,6 +41,7 @@ Changelog = "https://github.com/appium/python-client/blob/master/CHANGELOG.md"
 [dependency-groups]
 dev = [
   "httpretty~=1.1",
+  "import-linter~=2.5",
   "mock~=5.2",
   "mypy>=2.4,<3.0",
   "pre-commit~=4.6",
@@ -96,6 +97,11 @@ match = "(main|master)"
 prerelease_token = "rc"
 prerelease = false
 
+[tool.semantic_release.branches.beta]
+match = "beta"
+prerelease_token = "beta"
+prerelease = true
+
 [tool.semantic_release.changelog]
 exclude_commit_patterns = []
 mode = "update"
@@ -143,3 +149,57 @@ insecure = false
 [tool.semantic_release.publish]
 dist_glob_patterns = ["dist/*"]
 upload_to_vcs_release = true
+
+[tool.importlinter]
+root_package = "appium"
+include_external_packages = false
+
+# Phase 0: target edges (core never imports driver code, drivers are independent); today's violations are baselined
+# in ignore_imports and must shrink to empty by the end of Phase 1.
+[[tool.importlinter.contracts]]
+name = "Core does not import driver code"
+type = "forbidden"
+source_modules = [
+  "appium.common",
+  "appium.options.common",
+  "appium.protocols",
+  "appium.webdriver.common",
+  "appium.webdriver.webdriver",
+  "appium.webdriver.webelement",
+]
+forbidden_modules = [
+  "appium.options.android",
+  "appium.options.ios",
+  "appium.options.mac",
+  "appium.options.windows",
+  "appium.options.gecko",
+  "appium.options.flutter_integration",
+  "appium.webdriver.extensions.android",
+  "appium.webdriver.extensions.flutter_integration",
+]
+ignore_imports = [
+  "appium.webdriver.webdriver -> appium.webdriver.extensions.android.activities",
+  "appium.webdriver.webdriver -> appium.webdriver.extensions.android.common",
+  "appium.webdriver.webdriver -> appium.webdriver.extensions.android.display",
+  "appium.webdriver.webdriver -> appium.webdriver.extensions.android.gsm",
+  "appium.webdriver.webdriver -> appium.webdriver.extensions.android.network",
+  "appium.webdriver.webdriver -> appium.webdriver.extensions.android.performance",
+  "appium.webdriver.webdriver -> appium.webdriver.extensions.android.power",
+  "appium.webdriver.webdriver -> appium.webdriver.extensions.android.sms",
+  "appium.webdriver.webdriver -> appium.webdriver.extensions.android.system_bars",
+]
+
+[[tool.importlinter.contracts]]
+name = "Drivers are independent of each other"
+type = "independence"
+modules = [
+  "appium.options.android.uiautomator2",
+  "appium.options.android.espresso",
+  "appium.options.ios.xcuitest",
+  "appium.options.ios.safari",
+  "appium.options.mac",
+  "appium.options.windows",
+  "appium.options.gecko",
+  "appium.options.flutter_integration",
+]
+ignore_imports = []

@@ -18,6 +18,9 @@ import pytest
 
 from appium.webdriver.appium_service import AppiumService
 
+# reason: starting and stopping a real server process is client-owned and needs no device
+pytestmark = [pytest.mark.functional, pytest.mark.client_owned]
+
 
 @pytest.fixture
 def appium_service() -> Generator[AppiumService, None, None]:

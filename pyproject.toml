@@ -312,8 +312,13 @@ mypy_path = [
 
 # importlib mode: test basenames repeat across modules; "." makes `test.helpers` importable
 [tool.pytest.ini_options]
-addopts = "-ra -q --cov=appium --import-mode=importlib"
+addopts = "-ra -q --cov=appium --import-mode=importlib --strict-markers"
 pythonpath = ["."]
+markers = [
+  "functional: needs a running Appium server and lives in <module>/tests/functional",
+  "green_path: the one happy-path session test of a module",
+  "client_owned: behavior that the client implements itself and a mock cannot prove",
+]
 testpaths = ["test/unit", "test/integration", "drivers", "plugins", "testkit", "examples"]
 # The functional (e2e) tests of a module live in <module>/tests/functional and need a running Appium server
 norecursedirs = ["functional", "*.egg", ".*", "build", "dist", "node_modules", "venv"]

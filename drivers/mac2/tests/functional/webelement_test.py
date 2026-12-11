@@ -12,9 +12,14 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import pytest
+
 from appium.webdriver.common.appiumby import AppiumBy
 from appium_testkit.functional import wait_for_element
 from drivers.mac2.tests.functional.helper.test_helper import BaseTestCase
+
+# reason: green path of the Mac2 driver (session, find, send keys, clear)
+pytestmark = [pytest.mark.functional, pytest.mark.green_path]
 
 
 class TestWebElement(BaseTestCase):

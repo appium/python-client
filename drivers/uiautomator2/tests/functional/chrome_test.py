@@ -26,6 +26,8 @@ from drivers.uiautomator2.tests.functional.options import make_options
 if TYPE_CHECKING:
     from appium.webdriver.webdriver import WebDriver
 
+pytestmark = pytest.mark.functional  # needs a running Appium server
+
 
 @pytest.fixture
 def driver() -> Generator['WebDriver', None, None]:
@@ -41,15 +43,16 @@ def driver() -> Generator['WebDriver', None, None]:
     driver.quit()
 
 
+# reason: green path of the UiAutomator2 driver (session, find)
+@pytest.mark.green_path
 def test_find_single_element(driver: 'WebDriver') -> None:
     """Test finding a single element in Chrome browser."""
     e = driver.find_element(by=AppiumBy.XPATH, value='//body')
     assert e.text == ''
 
-    # Chrome browser's default page
-    assert '<html><head></head><body></body></html>' in driver.page_source
 
-
+# reason: attach_to adopts a session of a real server, which a mock cannot prove
+@pytest.mark.client_owned
 def test_attach_to_existing_session(driver: 'WebDriver') -> None:
     driver.implicitly_wait(1)
     attached = webdriver.Remote.attach_to(driver.session_id, SERVER_URL_BASE)

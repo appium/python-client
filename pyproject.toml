@@ -68,9 +68,15 @@ dev = [
   "appium-python-client-espresso-driver",
   "appium-python-client-uiautomator2-driver",
   "appium-python-client-xcuitest-driver",
+  "appium-python-client-images-plugin",
+  "appium-python-client-execute-driver-plugin",
+  "appium-python-client-storage-plugin",
 ]
 
 [tool.uv.sources]
+appium-python-client-storage-plugin = { workspace = true }
+appium-python-client-execute-driver-plugin = { workspace = true }
+appium-python-client-images-plugin = { workspace = true }
 appium-python-client-xcuitest-driver = { workspace = true }
 appium-python-client-uiautomator2-driver = { workspace = true }
 appium-python-client-espresso-driver = { workspace = true }
@@ -246,6 +252,9 @@ allow_indirect_imports = true
 [tool.mypy]
 explicit_package_bases = true
 mypy_path = [
+  "$MYPY_CONFIG_FILE_DIR/plugins/storage/src",
+  "$MYPY_CONFIG_FILE_DIR/plugins/execute_driver/src",
+  "$MYPY_CONFIG_FILE_DIR/plugins/images/src",
   "$MYPY_CONFIG_FILE_DIR/drivers/xcuitest/src",
   "$MYPY_CONFIG_FILE_DIR/drivers/uiautomator2/src",
   "$MYPY_CONFIG_FILE_DIR/drivers/espresso/src",

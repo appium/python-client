@@ -22,13 +22,13 @@ from appium.drivers.uiautomator2 import UiAutomator2Driver, UiAutomator2Options
 from appium.plugins.images import ImagesBy, ImagesMixin, ImagesPlugin, ImagesSetting
 from appium.webdriver.webdriver import WebDriver
 from test.helpers.constants import SERVER_URL_BASE
-from test.unit.helper.test_helper import android_w3c_driver, appium_command, get_httpretty_request_body
+from test.unit.helper.test_helper import appium_command, generic_w3c_driver, get_httpretty_request_body
 
 
 class TestImagesPlugin:
     @httpretty.activate
     def test_match_images_features_with_str_and_options(self):
-        driver = ImagesPlugin(android_w3c_driver())
+        driver = ImagesPlugin(generic_w3c_driver())
         expected = {
             'count': 5,
             'totalCount': 10,
@@ -70,7 +70,7 @@ class TestImagesPlugin:
 
     @httpretty.activate
     def test_match_images_features_accepts_bytes_payload(self):
-        driver = ImagesPlugin(android_w3c_driver())
+        driver = ImagesPlugin(generic_w3c_driver())
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/appium/compare_images'),
@@ -91,7 +91,7 @@ class TestImagesPlugin:
 
     @httpretty.activate
     def test_find_image_occurrence_single_and_multiple(self):
-        driver = ImagesPlugin(android_w3c_driver())
+        driver = ImagesPlugin(generic_w3c_driver())
         single_resp = {'rect': {'x': 10, 'y': 20, 'width': 30, 'height': 40}, 'score': 0.95}
         httpretty.register_uri(
             httpretty.POST,
@@ -125,7 +125,7 @@ class TestImagesPlugin:
 
     @httpretty.activate
     def test_get_images_similarity(self):
-        driver = ImagesPlugin(android_w3c_driver())
+        driver = ImagesPlugin(generic_w3c_driver())
         expected = {'score': 0.99, 'visualization': 'dmFsaWQ='}
         httpretty.register_uri(
             httpretty.POST,
@@ -147,7 +147,7 @@ class TestImagesPlugin:
 
     @httpretty.activate
     def test_invalid_non_utf8_bytes_raises_value_error(self):
-        driver = ImagesPlugin(android_w3c_driver())
+        driver = ImagesPlugin(generic_w3c_driver())
         with pytest.raises(ValueError, match='base64-encode'):
             driver.get_images_similarity(b'\xff\xfe\xfd', 'YWJj')
 
@@ -155,21 +155,21 @@ class TestImagesPlugin:
 class TestImagesPluginWiring:
     @httpretty.activate
     def test_plugin_keeps_the_exact_driver(self):
-        wrapped = android_w3c_driver()
+        wrapped = generic_w3c_driver()
         plugin = ImagesPlugin(wrapped)
 
         assert plugin.driver is wrapped
 
     @httpretty.activate
     def test_registering_twice_is_fine(self):
-        wrapped = android_w3c_driver()
+        wrapped = generic_w3c_driver()
         ImagesPlugin(wrapped)
         ImagesPlugin(wrapped)
 
     @httpretty.activate
     def test_commands_stay_local_to_the_wrapped_driver(self):
-        first = android_w3c_driver()
-        second = android_w3c_driver()
+        first = generic_w3c_driver()
+        second = generic_w3c_driver()
         ImagesPlugin(first)
 
         assert first.command_executor.get_command('compareImages') is not None

@@ -18,13 +18,13 @@ import httpretty
 
 from appium.plugins.execute_driver import ExecuteDriverMixin, ExecuteDriverPlugin, ExecuteDriverResult
 from appium.webdriver.webdriver import WebDriver
-from test.unit.helper.test_helper import android_w3c_driver, appium_command, get_httpretty_request_body
+from test.unit.helper.test_helper import appium_command, generic_w3c_driver, get_httpretty_request_body
 
 
 class TestExecuteDriverPlugin:
     @httpretty.activate
     def test_batch(self):
-        driver = ExecuteDriverPlugin(android_w3c_driver())
+        driver = ExecuteDriverPlugin(generic_w3c_driver())
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/appium/execute_driver'),
@@ -55,7 +55,7 @@ class TestExecuteDriverPlugin:
 
     @httpretty.activate
     def test_batch_with_timeout(self):
-        driver = ExecuteDriverPlugin(android_w3c_driver())
+        driver = ExecuteDriverPlugin(generic_w3c_driver())
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/appium/execute_driver'),

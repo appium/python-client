@@ -40,6 +40,9 @@ nav:
       - Storage: plugins/storage.md
       - Images: plugins/images.md
       - Execute Driver: plugins/execute-driver.md
+  - Guides:
+      - Finding Elements: guides/locators.md
+      - Gestures: guides/gestures.md
   - Concepts:
       - Connection: concepts/connection.md
   - API Reference: api/index.md

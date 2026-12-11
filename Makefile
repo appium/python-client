@@ -64,10 +64,13 @@ help: ## Display this help screen
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
 
 DOCS_RUN = uv run --no-project --with-requirements docs/requirements.txt
+# the API reference pages and the config that lists the workspace source roots are generated first
+DOCS_GENERATE = python3 script/docs_api.py
 
 .PHONY: docs-serve
 docs-serve: ## Preview the documentation site
-	$(DOCS_RUN) zensical serve -f mkdocs.yml
+	$(DOCS_GENERATE)
+	$(DOCS_RUN) zensical serve -f mkdocs.build.yml
 
 .PHONY: docs-check
 docs-check: ## Check the docs samples and build the site (CI runs this on every docs change)
@@ -79,8 +82,10 @@ docs-check: ## Check the docs samples and build the site (CI runs this on every 
 
 .PHONY: docs-build
 docs-build: ## Build the documentation site the way CI does (strict)
-	$(DOCS_RUN) zensical build --clean --strict -f mkdocs.yml
+	$(DOCS_GENERATE)
+	$(DOCS_RUN) zensical build --clean --strict -f mkdocs.build.yml
 
 .PHONY: docs-deploy
 docs-deploy: ## Publish a docs version with mike (CI only): make docs-deploy VERSION=dev [ALIAS=latest]
-	$(DOCS_RUN) mike deploy --push --branch docs-site $(if $(ALIAS),--update-aliases) $(VERSION) $(ALIAS)
+	$(DOCS_GENERATE)
+	$(DOCS_RUN) mike deploy --push --branch docs-site --config-file mkdocs.build.yml $(if $(ALIAS),--update-aliases) $(VERSION) $(ALIAS)

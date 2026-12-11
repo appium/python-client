@@ -26,6 +26,7 @@ nav:
       - Compatibility: compatibility.md
   - Concepts:
       - Connection: concepts/connection.md
+  - API Reference: api/index.md
   - Migration:
       - v6 to v7: migration/v6-to-v7.md
       - Older versions: migration/older.md
@@ -69,6 +70,28 @@ markdown_extensions:
 
 plugins:
   - search
+  - mkdocstrings:
+      handlers:
+        python:
+          # The workspace source roots (PEP 420 namespace): filled in by script/docs_api.py
+          paths:
+            # {{source-roots}}
+          # Without it the inherited Selenium members are silently missing
+          preload_modules: [selenium]
+          inventories:
+            - https://docs.python.org/3/objects.inv
+            - https://typing-extensions.readthedocs.io/en/latest/objects.inv
+            - https://www.selenium.dev/selenium/docs/api/py/objects.inv
+          options:
+            docstring_style: google
+            members_order: source
+            filters: ['!^_']
+            show_root_heading: true
+            separate_signature: true
+            signature_crossrefs: true
+            merge_init_into_class: true
+            show_source: false
+            show_if_no_docstring: true
 
 theme:
   palette:

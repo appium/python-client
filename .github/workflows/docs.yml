@@ -6,6 +6,10 @@ on:
     paths: &docs_paths
     - 'docs/**'
     - 'docs-snippets/**'
+    - 'script/docs_api.py'
+    - 'src/**'
+    - 'drivers/*/src/**'
+    - 'plugins/*/src/**'
     - 'script/docs_check.py'
     - 'script/docs-legacy-inline-code.txt'
     - 'mkdocs.yml'

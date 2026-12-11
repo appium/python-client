@@ -19,11 +19,11 @@ import httpretty
 from appium.drivers.flutter_integration.extensions.flutter_commands import (
     FlutterCommand,
 )
-from drivers.flutter_integration.tests.helper import flutter_w3c_driver
-from test.unit.helper.test_helper import (
+from appium_testkit.mock_server import (
     appium_command,
     get_httpretty_request_body,
 )
+from drivers.flutter_integration.tests.helper import flutter_w3c_driver
 
 
 class TestFlutterRenderTree:

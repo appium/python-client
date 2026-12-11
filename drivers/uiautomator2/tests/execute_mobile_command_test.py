@@ -17,8 +17,8 @@ import json
 import httpretty
 import pytest
 
+from appium_testkit.mock_server import appium_command, get_httpretty_request_body
 from drivers.uiautomator2.tests.helper import android_w3c_driver
-from test.unit.helper.test_helper import appium_command, get_httpretty_request_body
 
 
 class TestWebDriverExecuteMobileCommand:

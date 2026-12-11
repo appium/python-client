@@ -8,7 +8,7 @@ import pytest
 
 from appium.drivers.wincore import WincoreDriver, WincoreOptions
 from appium.drivers.wincore.options import WincoreOptions as WincoreOptionsDirect
-from test.helpers.constants import SERVER_URL_BASE
+from appium_testkit.constants import SERVER_URL_BASE
 
 
 def test_wincore_default_capabilities():

@@ -20,8 +20,8 @@ import pytest
 from appium import webdriver
 from appium.webdriver.client_config import AppiumClientConfig
 from appium.webdriver.common.appiumby import AppiumBy
+from appium_testkit.constants import SERVER_URL_BASE
 from drivers.uiautomator2.tests.functional.options import make_options
-from test.helpers.constants import SERVER_URL_BASE
 
 if TYPE_CHECKING:
     from appium.webdriver.webdriver import WebDriver

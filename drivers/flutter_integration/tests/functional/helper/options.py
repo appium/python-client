@@ -16,7 +16,7 @@ import os
 from typing import Any
 
 from appium.drivers.flutter_integration.options import FlutterOptions
-from test.functional.test_helper import get_wda_port, get_worker_info
+from appium_testkit.functional import get_wda_port, get_worker_info
 
 
 def is_platform_android() -> bool:

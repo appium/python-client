@@ -22,6 +22,7 @@ members = [
     "appium-python-client-mac2-driver",
     "appium-python-client-safari-driver",
     "appium-python-client-storage-plugin",
+    "appium-python-client-testkit",
     "appium-python-client-uiautomator2-driver",
     "appium-python-client-wincore-driver",
     "appium-python-client-xcuitest-driver",
@@ -120,6 +121,7 @@ xcuitest = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "appium-python-client-testkit" },
     { name = "httpretty" },
     { name = "import-linter", version = "2.15", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "import-linter", version = "2.17", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
@@ -188,6 +190,7 @@ provides-extras = ["chromium", "espresso", "flutter-integration", "gecko", "mac2
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "appium-python-client-testkit", editable = "testkit" },
     { name = "httpretty", specifier = "~=1.1" },
     { name = "import-linter", specifier = "~=2.5" },
     { name = "libcst", specifier = "~=1.9" },
@@ -321,6 +324,21 @@ dependencies = [
 requires-dist = [
     { name = "appium-python-client", editable = "." },
     { name = "websocket-client", specifier = "~=1.8" },
+]
+
+[[package]]
+name = "appium-python-client-testkit"
+version = "0.0.0"
+source = { editable = "testkit" }
+dependencies = [
+    { name = "appium-python-client" },
+    { name = "httpretty" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "appium-python-client", editable = "." },
+    { name = "httpretty", specifier = "~=1.1" },
 ]
 
 [[package]]

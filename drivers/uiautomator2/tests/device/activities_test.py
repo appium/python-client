@@ -14,8 +14,8 @@
 
 import httpretty
 
+from appium_testkit.mock_server import appium_command
 from drivers.uiautomator2.tests.helper import android_w3c_driver
-from test.unit.helper.test_helper import appium_command
 
 
 class TestWebDriverActivities:

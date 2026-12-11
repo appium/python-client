@@ -19,8 +19,8 @@ import pytest
 
 from appium.drivers.xcuitest import XCUITestDriver
 from appium.webdriver.client_config import AppiumClientConfig
+from appium_testkit.constants import SERVER_URL_BASE
 from drivers.xcuitest.tests.functional.helper.options import make_options
-from test.helpers.constants import SERVER_URL_BASE
 
 
 @pytest.fixture

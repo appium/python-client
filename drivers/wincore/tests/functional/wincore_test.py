@@ -16,7 +16,7 @@ import os
 from pathlib import Path
 
 from appium.drivers.wincore import WincoreBy, WincoreDriver, WincoreOptions
-from test.helpers.constants import SERVER_URL_BASE
+from appium_testkit.constants import SERVER_URL_BASE
 
 
 def test_find_character_map_font_selector():

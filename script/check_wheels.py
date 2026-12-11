@@ -14,6 +14,8 @@ from pathlib import Path
 def wheel_files(wheel_dir: Path) -> dict[str, list[str]]:
     owners: dict[str, list[str]] = collections.defaultdict(list)
     for wheel in sorted(wheel_dir.glob('*.whl')):
+        if 'testkit' in wheel.name:  # workspace-only test helpers, never installed with the others
+            continue
         with zipfile.ZipFile(wheel) as archive:
             for name in archive.namelist():
                 if '.dist-info/' not in name and not name.endswith('/'):
@@ -39,7 +41,7 @@ def main(wheel_dir: Path, import_all: bool) -> int:
     if import_all:
         modules = sorted(n.removesuffix('.py').removesuffix('/__init__').replace('/', '.') for n in owners if n.endswith('.py'))
         errors += [e for e in map(_try_import, modules) if e]
-        print(f'imported {len(modules)} modules from {len(list(wheel_dir.glob("*.whl")))} wheels')
+        print(f'imported {len(modules)} modules from {len(list(wheel_dir.glob("*.whl"))) - 1} wheels')
     print('\n'.join(errors) or 'ok')
     return 1 if errors else 0
 

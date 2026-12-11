@@ -20,7 +20,7 @@ import httpretty
 import pytest
 
 from appium.drivers.flutter_integration import FlutterIntegrationDriver, FlutterOptions
-from test.helpers.constants import SERVER_URL_BASE
+from appium_testkit.constants import SERVER_URL_BASE
 
 
 class TestFlutterIntegrationDriver:

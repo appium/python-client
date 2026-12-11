@@ -1,3 +1,5 @@
+"""Helpers for the functional (e2e) tests: they need a running Appium server."""
+
 import os
 import socket
 import time
@@ -96,7 +98,7 @@ def wait_for_element(driver: 'WebDriver', locator: str, value: str, timeout_sec:
     Returns:
         The found WebElement
     """
-    return WebDriverWait(driver, timeout_sec).until(EC.presence_of_element_located((locator, value)))
+    return WebDriverWait(driver, timeout_sec).until(EC.presence_of_element_located((locator, value)))  # type: ignore[return-value]
 
 
 @dataclass

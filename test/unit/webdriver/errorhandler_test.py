@@ -21,7 +21,7 @@ from selenium.webdriver.common.by import By
 
 from appium.common.exceptions import InvalidSwitchToTargetException, NoSuchContextException
 from appium.webdriver.errorhandler import AppiumErrorHandler
-from test.unit.helper.test_helper import appium_command, generic_w3c_driver
+from appium_testkit.mock_server import appium_command, generic_w3c_driver
 
 
 @pytest.mark.parametrize(

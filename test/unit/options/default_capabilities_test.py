@@ -70,3 +70,12 @@ def test_loaded_prefixed_capability_replaces_default():
 
     assert options.automation_name == 'Safari'
     assert options.to_capabilities() == {'appium:automationName': 'Safari', 'platformName': 'iOS'}
+
+
+@pytest.mark.parametrize('value', [None, 'Other'])
+def test_prefixed_w3c_name_does_not_touch_standard_capability(value):
+    options = UiAutomator2Options()
+    options.set_capability('appium:platformName', value)
+
+    assert options.to_w3c()['capabilities']['alwaysMatch']['platformName'] == 'Android'
+    assert options.to_capabilities()['platformName'] == 'Android'

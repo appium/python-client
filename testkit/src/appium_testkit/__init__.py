@@ -11,3 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+"""Helpers for the unit and functional tests of the Appium Python client and of third-party driver clients.
+
+This distribution is never published: it lives in the workspace only.
+"""

@@ -15,7 +15,7 @@
 import os
 
 from appium.drivers.xcuitest import XCUITestOptions
-from test.functional.test_helper import get_wda_port, get_worker_info
+from appium_testkit.functional import get_wda_port, get_worker_info
 
 
 def make_options(app: str | None = None) -> XCUITestOptions:

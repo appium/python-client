@@ -18,7 +18,7 @@ import httpretty
 
 from appium.plugins.execute_driver import ExecuteDriverMixin, ExecuteDriverPlugin, ExecuteDriverResult
 from appium.webdriver.webdriver import WebDriver
-from test.unit.helper.test_helper import appium_command, generic_w3c_driver, get_httpretty_request_body
+from appium_testkit.mock_server import appium_command, generic_w3c_driver, get_httpretty_request_body
 
 
 class TestExecuteDriverPlugin:

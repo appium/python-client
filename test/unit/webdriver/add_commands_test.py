@@ -6,7 +6,7 @@ import pytest
 from appium.webdriver.clash_policy import ClashPolicy
 from appium.webdriver.extensions.settings import Settings
 from appium.webdriver.webdriver import ExtensionBase, WebDriver
-from test.unit.helper.test_helper import (
+from appium_testkit.mock_server import (
     appium_command,
     generic_w3c_driver,
     generic_w3c_driver_with_extensions,

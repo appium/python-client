@@ -85,6 +85,7 @@ modules = [
   "appium-python-client-storage-plugin",
 ]
 dev = [
+  "appium-python-client-testkit",
   "httpretty~=1.1",
   "import-linter~=2.5",
   "mock~=5.2",
@@ -109,6 +110,7 @@ dev = [
 default-groups = ["dev", "modules"]
 
 [tool.uv.sources]
+appium-python-client-testkit = { workspace = true }
 appium-python-client-storage-plugin = { workspace = true }
 appium-python-client-execute-driver-plugin = { workspace = true }
 appium-python-client-images-plugin = { workspace = true }
@@ -127,7 +129,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.uv.workspace]
-members = ["drivers/*", "plugins/*"]
+members = ["drivers/*", "plugins/*", "testkit"]
 
 [tool.hatch.build]
 exclude = [
@@ -136,6 +138,7 @@ exclude = [
   "/release.sh",
   "/drivers/",
   "/plugins/",
+  "/testkit/",
 ]
 
 # Core ships no appium/__init__.py or appium/{drivers,plugins}/__init__.py: those are namespaces shared with the module distributions
@@ -287,6 +290,7 @@ allow_indirect_imports = true
 [tool.mypy]
 explicit_package_bases = true
 mypy_path = [
+  "$MYPY_CONFIG_FILE_DIR/testkit/src",
   "$MYPY_CONFIG_FILE_DIR/plugins/storage/src",
   "$MYPY_CONFIG_FILE_DIR/plugins/execute_driver/src",
   "$MYPY_CONFIG_FILE_DIR/plugins/images/src",
@@ -306,6 +310,10 @@ mypy_path = [
 [tool.pytest.ini_options]
 addopts = "-ra -q --cov=appium --import-mode=importlib"
 pythonpath = ["."]
-testpaths = ["test/unit", "test/integration", "drivers", "plugins"]
+testpaths = ["test/unit", "test/integration", "drivers", "plugins", "testkit"]
 # The functional (e2e) tests of a module live in <module>/tests/functional and need a running Appium server
 norecursedirs = ["functional", "*.egg", ".*", "build", "dist", "node_modules", "venv"]
+
+[[tool.mypy.overrides]]
+module = ["httpretty", "httpretty.*"]
+ignore_missing_imports = true

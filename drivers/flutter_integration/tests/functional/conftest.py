@@ -19,8 +19,8 @@ import pytest
 from appium.drivers.flutter_integration import FlutterIntegrationDriver
 from appium.drivers.flutter_integration.extensions.flutter_commands import FlutterCommand
 from appium.webdriver.client_config import AppiumClientConfig
+from appium_testkit.constants import SERVER_URL_BASE
 from drivers.flutter_integration.tests.functional.helper.options import make_options
-from test.helpers.constants import SERVER_URL_BASE
 
 
 @pytest.fixture

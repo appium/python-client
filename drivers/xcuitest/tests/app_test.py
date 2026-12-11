@@ -16,8 +16,8 @@ import pytest
 
 from appium.drivers.xcuitest.extensions.applicationstate import ApplicationState
 from appium.webdriver.webdriver import WebDriver
+from appium_testkit.mock_server import appium_command, get_httpretty_request_body
 from drivers.xcuitest.tests.helper import ios_w3c_driver
-from test.unit.helper.test_helper import appium_command, get_httpretty_request_body
 
 
 @pytest.mark.parametrize('driver_func', [ios_w3c_driver])

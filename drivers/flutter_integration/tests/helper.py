@@ -3,8 +3,8 @@ import json
 import httpretty
 
 from appium.drivers.flutter_integration import FlutterIntegrationDriver, FlutterOptions
-from test.helpers.constants import SERVER_URL_BASE
-from test.unit.helper.test_helper import appium_command
+from appium_testkit.constants import SERVER_URL_BASE
+from appium_testkit.mock_server import appium_command
 
 
 def flutter_w3c_driver() -> FlutterIntegrationDriver:

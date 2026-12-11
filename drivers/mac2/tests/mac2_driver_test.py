@@ -5,8 +5,8 @@ import pytest
 
 from appium.drivers.mac2 import Mac2By, Mac2Driver, Mac2Options
 from appium.webdriver.webdriver import WebDriver
-from test.helpers.constants import SERVER_URL_BASE
-from test.unit.helper.test_helper import appium_command, get_httpretty_request_body
+from appium_testkit.constants import SERVER_URL_BASE
+from appium_testkit.mock_server import appium_command, get_httpretty_request_body
 
 
 def _driver() -> Mac2Driver:

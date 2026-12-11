@@ -21,8 +21,8 @@ import pytest
 from appium.options.common import AppiumOptions
 from appium.plugins.images import ImagesBy, ImagesMixin, ImagesPlugin, ImagesSetting
 from appium.webdriver.webdriver import WebDriver
-from test.helpers.constants import SERVER_URL_BASE
-from test.unit.helper.test_helper import appium_command, generic_w3c_driver, get_httpretty_request_body
+from appium_testkit.constants import SERVER_URL_BASE
+from appium_testkit.mock_server import appium_command, generic_w3c_driver, get_httpretty_request_body
 
 
 class TestImagesPlugin:

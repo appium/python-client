@@ -16,8 +16,8 @@ import httpretty
 
 from appium.drivers.uiautomator2.extensions.gsm import GsmCallActions, GsmSignalStrength, GsmVoiceState
 from appium.webdriver.webdriver import WebDriver
+from appium_testkit.mock_server import appium_command, get_httpretty_request_body
 from drivers.uiautomator2.tests.helper import android_w3c_driver
-from test.unit.helper.test_helper import appium_command, get_httpretty_request_body
 
 
 class TestWebDriveGsm:

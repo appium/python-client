@@ -16,7 +16,7 @@ import json
 
 import httpretty
 
-from test.unit.helper.test_helper import appium_command, generic_w3c_driver, get_httpretty_request_body
+from appium_testkit.mock_server import appium_command, generic_w3c_driver, get_httpretty_request_body
 
 
 @httpretty.activate

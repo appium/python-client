@@ -27,8 +27,8 @@ from appium.webdriver.appium_command import AppiumCommand
 from appium.webdriver.appium_connection import AppiumConnection
 from appium.webdriver.client_config import AppiumClientConfig
 from appium.webdriver.webdriver import ExtensionBase, WebDriver, _get_remote_connection_and_client_config
-from test.helpers.constants import SERVER_URL_BASE
-from test.unit.helper.test_helper import (
+from appium_testkit.constants import SERVER_URL_BASE
+from appium_testkit.mock_server import (
     appium_command,
     generic_w3c_driver,
     generic_w3c_driver_with_extensions,

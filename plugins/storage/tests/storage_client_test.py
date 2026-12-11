@@ -9,8 +9,8 @@ from selenium.common.exceptions import WebDriverException
 from selenium.webdriver.remote.client_config import ClientConfig
 
 from appium.plugins.storage import StorageClient, StorageItem
-from test.helpers.constants import SERVER_URL_BASE
-from test.unit.helper.test_helper import generic_w3c_driver, get_httpretty_request_body
+from appium_testkit.constants import SERVER_URL_BASE
+from appium_testkit.mock_server import generic_w3c_driver, get_httpretty_request_body
 
 PREFIX = '/appium/storage'
 UPLOAD = {

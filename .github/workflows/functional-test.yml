@@ -57,12 +57,12 @@ jobs:
             execute_driver: execute-driver@7
             storage: '@appium/storage-plugin@2'
           - version: 4
-            wincore: appium-wincore-driver@4
-            xcuitest: xcuitest@13
-            uiautomator2: uiautomator2@10
-            espresso: espresso@11
-            execute_driver: execute-driver@9
-            storage: '@appium/storage-plugin@3'
+            wincore: appium-wincore-driver
+            xcuitest: xcuitest
+            uiautomator2: uiautomator2
+            espresso: espresso
+            execute_driver: execute-driver
+            storage: '@appium/storage-plugin'
     runs-on: windows-latest
     timeout-minutes: 15
     steps:

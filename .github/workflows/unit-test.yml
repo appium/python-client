@@ -37,10 +37,13 @@ jobs:
         uv pip install --python wheel-venv/bin/python --no-deps wheels/*.whl
         wheel-venv/bin/python -I "$GITHUB_WORKSPACE/script/check_wheels.py" wheels --import
         wheel-venv/bin/python -I - <<'PY'
+        from importlib.metadata import metadata
         from importlib.resources import files
         from appium import webdriver
 
         assert callable(webdriver.Remote), "Missing webdriver.Remote"
+        extras = set(metadata("Appium-Python-Client").get_all("Provides-Extra"))
+        assert {"all", "uiautomator2", "storage"} <= extras, f"Missing extras: {extras}"
         for package in ("appium", "appium.webdriver", "appium.options", "appium.drivers.mac2"):
             assert files(package).joinpath("py.typed").is_file(), f"Missing py.typed in {package}"
         PY

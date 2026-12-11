@@ -66,6 +66,58 @@ dependencies = [
     { name = "typing-extensions" },
 ]
 
+[package.optional-dependencies]
+all = [
+    { name = "appium-python-client-chromium-driver" },
+    { name = "appium-python-client-espresso-driver" },
+    { name = "appium-python-client-execute-driver-plugin" },
+    { name = "appium-python-client-flutter-integration-driver" },
+    { name = "appium-python-client-gecko-driver" },
+    { name = "appium-python-client-images-plugin" },
+    { name = "appium-python-client-mac2-driver" },
+    { name = "appium-python-client-safari-driver" },
+    { name = "appium-python-client-storage-plugin" },
+    { name = "appium-python-client-uiautomator2-driver" },
+    { name = "appium-python-client-wincore-driver" },
+    { name = "appium-python-client-xcuitest-driver" },
+]
+chromium = [
+    { name = "appium-python-client-chromium-driver" },
+]
+espresso = [
+    { name = "appium-python-client-espresso-driver" },
+]
+execute-driver = [
+    { name = "appium-python-client-execute-driver-plugin" },
+]
+flutter-integration = [
+    { name = "appium-python-client-flutter-integration-driver" },
+]
+gecko = [
+    { name = "appium-python-client-gecko-driver" },
+]
+images = [
+    { name = "appium-python-client-images-plugin" },
+]
+mac2 = [
+    { name = "appium-python-client-mac2-driver" },
+]
+safari = [
+    { name = "appium-python-client-safari-driver" },
+]
+storage = [
+    { name = "appium-python-client-storage-plugin" },
+]
+uiautomator2 = [
+    { name = "appium-python-client-uiautomator2-driver" },
+]
+wincore = [
+    { name = "appium-python-client-wincore-driver" },
+]
+xcuitest = [
+    { name = "appium-python-client-xcuitest-driver" },
+]
+
 [package.dev-dependencies]
 dev = [
     { name = "httpretty" },
@@ -105,9 +157,34 @@ modules = [
 
 [package.metadata]
 requires-dist = [
+    { name = "appium-python-client-chromium-driver", marker = "extra == 'all'", editable = "drivers/chromium" },
+    { name = "appium-python-client-chromium-driver", marker = "extra == 'chromium'", editable = "drivers/chromium" },
+    { name = "appium-python-client-espresso-driver", marker = "extra == 'all'", editable = "drivers/espresso" },
+    { name = "appium-python-client-espresso-driver", marker = "extra == 'espresso'", editable = "drivers/espresso" },
+    { name = "appium-python-client-execute-driver-plugin", marker = "extra == 'all'", editable = "plugins/execute_driver" },
+    { name = "appium-python-client-execute-driver-plugin", marker = "extra == 'execute-driver'", editable = "plugins/execute_driver" },
+    { name = "appium-python-client-flutter-integration-driver", marker = "extra == 'all'", editable = "drivers/flutter_integration" },
+    { name = "appium-python-client-flutter-integration-driver", marker = "extra == 'flutter-integration'", editable = "drivers/flutter_integration" },
+    { name = "appium-python-client-gecko-driver", marker = "extra == 'all'", editable = "drivers/gecko" },
+    { name = "appium-python-client-gecko-driver", marker = "extra == 'gecko'", editable = "drivers/gecko" },
+    { name = "appium-python-client-images-plugin", marker = "extra == 'all'", editable = "plugins/images" },
+    { name = "appium-python-client-images-plugin", marker = "extra == 'images'", editable = "plugins/images" },
+    { name = "appium-python-client-mac2-driver", marker = "extra == 'all'", editable = "drivers/mac2" },
+    { name = "appium-python-client-mac2-driver", marker = "extra == 'mac2'", editable = "drivers/mac2" },
+    { name = "appium-python-client-safari-driver", marker = "extra == 'all'", editable = "drivers/safari" },
+    { name = "appium-python-client-safari-driver", marker = "extra == 'safari'", editable = "drivers/safari" },
+    { name = "appium-python-client-storage-plugin", marker = "extra == 'all'", editable = "plugins/storage" },
+    { name = "appium-python-client-storage-plugin", marker = "extra == 'storage'", editable = "plugins/storage" },
+    { name = "appium-python-client-uiautomator2-driver", marker = "extra == 'all'", editable = "drivers/uiautomator2" },
+    { name = "appium-python-client-uiautomator2-driver", marker = "extra == 'uiautomator2'", editable = "drivers/uiautomator2" },
+    { name = "appium-python-client-wincore-driver", marker = "extra == 'all'", editable = "drivers/wincore" },
+    { name = "appium-python-client-wincore-driver", marker = "extra == 'wincore'", editable = "drivers/wincore" },
+    { name = "appium-python-client-xcuitest-driver", marker = "extra == 'all'", editable = "drivers/xcuitest" },
+    { name = "appium-python-client-xcuitest-driver", marker = "extra == 'xcuitest'", editable = "drivers/xcuitest" },
     { name = "selenium", specifier = ">=4.51.0,<5.0" },
     { name = "typing-extensions", specifier = "~=4.16" },
 ]
+provides-extras = ["chromium", "espresso", "flutter-integration", "gecko", "mac2", "safari", "uiautomator2", "wincore", "xcuitest", "execute-driver", "images", "storage", "all"]
 
 [package.metadata.requires-dev]
 dev = [

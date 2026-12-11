@@ -27,7 +27,7 @@ def make_options(app: str | None = None) -> XCUITestOptions:
     options.platform_version = os.getenv('IOS_VERSION') or '17.4'
     options.allow_touch_id_enroll = True
     options.wda_local_port = get_wda_port()
-    options.simple_is_visible_check = True
+    options.is_headless = True  # the driver would restart the booted simulator to show its window (~30s)
 
     if app is not None:
         options.app = app

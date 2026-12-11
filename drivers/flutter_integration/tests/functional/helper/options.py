@@ -62,6 +62,7 @@ def make_options() -> FlutterOptions:
             'wdaLaunchTimeout': 240000,
             'wdaLocalPort': get_wda_port(),
             'eventTimings': True,
+            'isHeadless': True,  # no Simulator window: the driver would restart the booted simulator to show it
             'app': os.environ['FLUTTER_IOS_APP'],
         }
     )

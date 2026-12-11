@@ -13,7 +13,6 @@ Automates Windows desktop apps through UI Automation. It is the client of the [A
 | Locators | [`WincoreBy`][appium.drivers.wincore.by.WincoreBy], [`AppiumBy`][appium.webdriver.common.appiumby.AppiumBy] |
 | `automationName` | `Wincore` |
 | Platform | Windows (`platformName` is `windows`) |
-| Core | `appium-python-client>=7.0.0b0,<8` |
 
 ## Installation
 

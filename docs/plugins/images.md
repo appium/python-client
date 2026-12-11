@@ -13,7 +13,6 @@ Compares images and finds elements by an image on the screen, with OpenCV on the
 | Mixin | [`ImagesMixin`][appium.plugins.images.mixin.ImagesMixin] adds the methods to your own driver class |
 | Locators | [`ImagesBy`][appium.plugins.images.by.ImagesBy] (`IMAGE`), [`AppiumBy`][appium.webdriver.common.appiumby.AppiumBy] |
 | Settings | [`ImagesSetting`][appium.plugins.images.settings.ImagesSetting] (the names of the plugin settings) |
-| Core | `appium-python-client>=7.0.0b0,<8` |
 
 ## Installation
 

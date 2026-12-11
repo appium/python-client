@@ -13,7 +13,6 @@ Automates Firefox on desktop and Android through Mozilla's `geckodriver`. It is 
 | Locators | [`AppiumBy`][appium.webdriver.common.appiumby.AppiumBy] (the standard W3C strategies) |
 | `automationName` | `Gecko` |
 | Platform | Linux, macOS, Windows and Android (set `platformName`) |
-| Core | `appium-python-client>=7.0.0b0,<8` |
 
 ## Installation
 

@@ -10,8 +10,7 @@ imports and the session classes, and fix what it reports.
 
 ## Requirements
 
-- Python 3.10 or newer and Selenium 4.51 or newer (6.x needed Selenium 4.37 and Python 3.10). See [compatibility](../compatibility.md).
-- Appium server 3 or 4.
+- The Python and Selenium versions of v7 are in [compatibility](../compatibility.md), together with the Appium servers it supports.
 
 ## Step 1: Install the Drivers
 
@@ -206,5 +205,5 @@ under `appium._internal` and `appium.webdriver.locator_converter` are private an
 
 - `appium`, `appium.drivers` and `appium.plugins` are namespace packages (PEP 420): the core wheel ships no `appium/__init__.py`, and
   each driver or plugin distribution adds its own package next to it. `import appium.drivers.mac2` works the same as before.
-- Modules pin the core as `appium-python-client>=7.0.0b0,<8` during the beta, and the core extras pin the modules as
-  `>=1.0.0b0,<2`. The core and every module have their own version, tag and release: see [release procedure](../contributing/release.md).
+- Every module depends on the core by a range within its major version, and the core extras pin the modules the same way. The core and
+  every module have their own version, tag and release: see [release procedure](../contributing/release.md).

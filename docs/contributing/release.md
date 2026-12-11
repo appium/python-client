@@ -4,12 +4,12 @@ The core and every driver or plugin are separate distributions with their own ve
 by [python-semantic-release](https://python-semantic-release.readthedocs.io) from its own directory with the
 `conventional-monorepo` parser; only the commits that touch the unit's paths count (core: everything except `drivers/`, `plugins/` and `uv.lock`).
 
-| Unit | Directory | Tag | PyPI version on `beta` |
+| Unit | Directory | Tag | PyPI version on `beta` (`N` counts the prereleases) |
 | --- | --- | --- | --- |
-| Core `Appium-Python-Client` | `.` | `v7.0.0-beta.N` | `7.0.0bN` |
-| Module, e.g. `appium-python-client-uiautomator2-driver` | `drivers/uiautomator2` | `uiautomator2-driver-v1.0.0-beta.N` | `1.0.0bN` |
+| Core `Appium-Python-Client` | `.` | `v<X.Y.Z>-beta.N` | `X.Y.ZbN` |
+| Module, e.g. `appium-python-client-uiautomator2-driver` | `drivers/uiautomator2` | `uiautomator2-driver-v<X.Y.Z>-beta.N` | `X.Y.ZbN` |
 
-- Modules start at `1.0.0` (the `0.0.0` in their `pyproject.toml` is a placeholder). A `feat` in a module never bumps the core, and a core release never forces a module release: modules pin the core as `>=7.0.0b0,<8` (`>=7.0,<8` after GA, in a module commit), the core extras pin the modules as `>=1.0.0b0,<2`.
+- The `0.0.0` in a module's `pyproject.toml` is a placeholder: the first release of a module is `1.0.0`. A `feat` in a module never bumps the core, and a core release never forces a module release: a module pins the core by a range within its major version, and the core extras pin the modules the same way.
 - Who triggers what (the same model as the Java client): **modules release automatically** on every push to `master`, from the
   conventional commits that touched them; nothing is released for a module without releasable commits. The **core is released by
   hand only**: run the `Release` workflow (`workflow_dispatch`) from `master` or `beta`; it checks the actor against a maintainer

@@ -21,8 +21,8 @@ The Selenium and Python versions each client release supports are in [Compatibil
 
 ## Documentation
 
-The documentation of this beta is at https://appium.github.io/python-client/beta/ (the `latest` version is published with the first
-stable v7 release). The sources are in [`docs/`](docs/index.md), built with Zensical (`make docs-serve` to preview):
+The documentation is at https://appium.github.io/python-client/. The sources are in [`docs/`](docs/index.md), built with Zensical
+(`make docs-serve` to preview):
 
 - [First session](docs/getting-started/first-session.md)
 - [Connection: direct connect, SSL, custom connection, timeouts](docs/concepts/connection.md)

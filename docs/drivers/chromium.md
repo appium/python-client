@@ -13,7 +13,6 @@ Automates Chrome, Microsoft Edge and other Chromium-based browsers through their
 | Locators | [`AppiumBy`][appium.webdriver.common.appiumby.AppiumBy] (the standard W3C strategies) |
 | `automationName` | `Chromium` |
 | Platform | Linux, macOS and Windows (set `platformName`) |
-| Core | `appium-python-client>=7.0.0b0,<8` |
 
 ## Installation
 

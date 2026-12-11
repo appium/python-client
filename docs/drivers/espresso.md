@@ -13,7 +13,6 @@ Automates native Android apps from inside the app process with Google Espresso, 
 | Locators | [`EspressoBy`][appium.drivers.espresso.by.EspressoBy], [`AppiumBy`][appium.webdriver.common.appiumby.AppiumBy] |
 | `automationName` | `Espresso` |
 | Platform | Android (`platformName` is `Android`) |
-| Core | `appium-python-client>=7.0.0b0,<8` |
 
 ## Installation
 

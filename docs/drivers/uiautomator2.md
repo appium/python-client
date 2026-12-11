@@ -13,7 +13,6 @@ Automates native Android apps, WebViews and mobile browsers on emulators and rea
 | Locators | [`UiAutomator2By`][appium.drivers.uiautomator2.by.UiAutomator2By], [`AppiumBy`][appium.webdriver.common.appiumby.AppiumBy] |
 | `automationName` | `UIAutomator2` |
 | Platform | Android (`platformName` is `Android`) |
-| Core | `appium-python-client>=7.0.0b0,<8` |
 
 ## Installation
 

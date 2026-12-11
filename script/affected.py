@@ -11,7 +11,7 @@ Prints one JSON object (the outputs of the `changes` job):
   core         true when the core and everything depending on it must be tested
   modules      the module directories whose tests run, e.g. ["drivers/mac2"]
   pytest_args  the paths for `pytest` when only some tests run; empty with scope "all" means the whole suite
-  e2e          the functional jobs to run, e.g. ["ios_test"]
+  e2e          the functional jobs to run, e.g. ["xcuitest_test"]
 """
 
 import fnmatch

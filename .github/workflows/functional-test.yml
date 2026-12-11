@@ -408,10 +408,39 @@ jobs:
           appium.log
           junit/
 
-  ios_test:
+  appium_service_test:
     needs: changes
-    if: contains(fromJSON(needs.changes.outputs.e2e), 'ios_test')
-    name: iOS func_test_ios1 (Appium ${{ matrix.appium.version }})
+    if: contains(fromJSON(needs.changes.outputs.e2e), 'appium_service_test')
+    name: AppiumService (Appium ${{ matrix.appium.version }})
+    strategy:
+      fail-fast: false
+      matrix:
+        appium: *appium_versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@v7
+
+    - uses: ./.github/actions/install-appium
+      with:
+        version: ${{ matrix.appium.version }}
+
+    - uses: ./.github/actions/setup-test-python
+
+    - name: Run tests
+      run: bash .github/scripts/run-functional-tests.sh test/functional/appium_service_test.py
+
+    - name: Save test diagnostics
+      if: ${{ always() }}
+      uses: actions/upload-artifact@master
+      with:
+        name: appium-${{ matrix.appium.version }}-appium-service-diagnostics
+        path: junit/
+
+  xcuitest_test:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.e2e), 'xcuitest_test')
+    name: XCUITest (Appium ${{ matrix.appium.version }})
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -464,17 +493,17 @@ jobs:
       if: ${{ always() }}
       uses: actions/upload-artifact@master
       with:
-        name: appium-${{ matrix.appium.version }}-ios-func_test_ios1-diagnostics
+        name: appium-${{ matrix.appium.version }}-xcuitest-diagnostics
         path: |
           appium.log
           junit/
           coverage.xml
           htmlcov/
 
-  android_test:
+  uiautomator2_test:
     needs: changes
-    if: contains(fromJSON(needs.changes.outputs.e2e), 'android_test')
-    name: Android func_test_android1 (Appium ${{ matrix.appium.version }})
+    if: contains(fromJSON(needs.changes.outputs.e2e), 'uiautomator2_test')
+    name: UiAutomator2 (Appium ${{ matrix.appium.version }})
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -504,17 +533,15 @@ jobs:
       with:
         version: ${{ matrix.appium.version }}
 
-    - name: Install drivers
-      run: |
-        appium driver install ${{ matrix.appium.uiautomator2 }}
-        appium plugin install ${{ matrix.appium.execute_driver }}
+    - name: Install the UiAutomator2 driver
+      run: appium driver install ${{ matrix.appium.uiautomator2 }}
 
     - name: Start Appium server
       uses: ./.github/actions/setup-appium-server
       with:
         port: ${{ env.APPIUM_TEST_SERVER_PORT }}
         host: ${{ env.APPIUM_TEST_SERVER_HOST }}
-        server_args: '--relaxed-security --use-plugins=execute-driver'
+        server_args: '--relaxed-security'
 
     - uses: ./.github/actions/setup-test-python
 
@@ -523,7 +550,7 @@ jobs:
       with:
         api-level: ${{ env.API_LEVEL }}
         arch: ${{ env.ARCH }}
-        script: bash .github/scripts/run-functional-tests.sh test/functional/appium_service_test.py drivers/uiautomator2/tests/functional/chrome_test.py
+        script: bash .github/scripts/run-functional-tests.sh drivers/uiautomator2/tests/functional/chrome_test.py
       env:
         ANDROID_SDK_VERSION: ${{ env.API_LEVEL }}
         IGNORE_VERSION_SKIP: true
@@ -533,7 +560,7 @@ jobs:
       if: ${{ always() }}
       uses: actions/upload-artifact@master
       with:
-        name: appium-${{ matrix.appium.version }}-android-func_test_android1-diagnostics
+        name: appium-${{ matrix.appium.version }}-uiautomator2-diagnostics
         path: |
           appium.log
           junit/

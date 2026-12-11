@@ -18,23 +18,22 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
-SAFARI_SOCKET_CHUNK_SIZE = 'safariSocketChunkSize'
+AUTO_WEB_VIEW = 'autoWebview'
 
 
-class SafariSocketChunkSizeOption(SupportsCapabilities):
+class AutoWebViewOption(SupportsCapabilities):
     @property
-    def safari_socket_chunk_size(self) -> int | None:
+    def auto_web_view(self) -> bool | None:
         """
-        Get the size of a single remote debugger socket chunk.
+        Whether the driver should try to automatically switch
+        to a web view context after the session is started.
         """
-        return self.get_capability(SAFARI_SOCKET_CHUNK_SIZE)
+        return self.get_capability(AUTO_WEB_VIEW)
 
-    @safari_socket_chunk_size.setter
-    def safari_socket_chunk_size(self, value: int) -> None:
+    @auto_web_view.setter
+    def auto_web_view(self, value: bool) -> None:
         """
-        The size, in bytes, of the data to be sent to the Web Inspector on
-        iOS 11+ real devices. Some devices hang when sending large amounts of
-        data to the Web Inspector, and breaking them into smaller parts can be
-        helpful in those cases. Defaults to 16384 (also the maximum possible).
+        Set whether the driver should try to automatically switch
+        a web view context after the session is started.
         """
-        self.set_capability(SAFARI_SOCKET_CHUNK_SIZE, value)
+        self.set_capability(AUTO_WEB_VIEW, value)

@@ -6,6 +6,7 @@ import pytest
 
 from appium.drivers.espresso import EspressoBy, EspressoDriver, EspressoOptions
 from appium.drivers.espresso.extensions.activities import Activities
+from appium.drivers.espresso.extensions.hw_actions import HardwareActions
 from appium.webdriver.webdriver import WebDriver
 from test.helpers.constants import SERVER_URL_BASE
 from test.unit.helper.test_helper import appium_command, get_httpretty_request_body
@@ -91,6 +92,10 @@ class TestEspressoDriver:
         options = EspressoOptions()
         assert not hasattr(options, 'mjpeg_screenshot_url')
         assert not hasattr(options, 'skip_log_capture')
+
+    def test_extensions_have_no_ios_only_commands(self):
+        assert not hasattr(HardwareActions, 'touch_id')
+        assert not hasattr(HardwareActions, 'toggle_touch_id_enrollment')
 
     def test_remote_adb_host_is_deprecated(self):
         options = EspressoOptions()

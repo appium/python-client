@@ -71,3 +71,11 @@
 - `EspressoOptions` gains `disable_window_animation`, `skip_device_initialization` and `skip_server_installation` (the Espresso driver honours them; the client only offered them on UiAutomator2).
 - New `appium.drivers.uiautomator2.UiAutomator2Driver(WebDriver)` with its own copies of the Android and shared device mixins in `appium.drivers.uiautomator2.extensions` (same set as Espresso, plus `Common.open_notifications`, which only UiAutomator2 serves).
 - `appium.webdriver.extensions.android` stays in core until `webdriver.Remote` is reduced to the generic base driver.
+
+## XCUITest driver module
+- `appium.options.ios.XCUITestOptions` -> `appium.drivers.xcuitest.XCUITestOptions`; the whole `appium.options.ios` package is removed.
+- `XCUITestOptions` drops eight capabilities the driver no longer supports on Appium 3 and 4: `launch_with_idb`, `simple_is_visible_check`, `include_device_caps_to_session_info`, `webkit_response_timeout` (never supported), `app_install_strategy`, `calendar_access_authorized`, `use_simple_build_test` and `wait_for_quiescence` (removed in xcuitest driver 11; use `wait_for_idle_timeout` instead of `wait_for_quiescence`).
+- `XCUITestOptions.safari_socket_chunk_size` is deprecated: the driver removed `safariSocketChunkSize` in 13.0.0 and it only has an effect with Appium 3.
+- `skip_log_capture` is now offered by `XCUITestOptions` only (it was dead on the Android options, see the Espresso and UiAutomator2 sections).
+- New `appium.drivers.xcuitest.XCUITestDriver(WebDriver)` with its own copies of the mixins the driver serves (`appium.drivers.xcuitest.extensions`: applications, clipboard, device_time, hw_actions, keyboard, location, remote_fs, screen_record, execute_mobile_command). The iOS-only parts (`press_button`, `touch_id`, `toggle_touch_id_enrollment`) are not part of the Android drivers' copies any more, nor are the Android-only parts (`press_keycode`, `finger_print`, `toggle_location_services`) part of the XCUITest copies. `UiAutomator2Driver` gets `battery_info` through its own `ExecuteMobileCommand` copy.
+- Until `webdriver.Remote` is reduced to the generic base driver it still offers every command, so existing code keeps working.

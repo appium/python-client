@@ -15,28 +15,23 @@
 # specific language governing permissions and limitations
 # under the License.
 
-from datetime import timedelta
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
-WEBKIT_RESPONSE_TIMEOUT = 'webkitResponseTimeout'
+CLEAR_SYSTEM_FILES = 'clearSystemFiles'
 
 
-class WebkitResponseTimeoutOption(SupportsCapabilities):
+class ClearSystemFilesOption(SupportsCapabilities):
     @property
-    def webkit_response_timeout(self) -> timedelta | None:
+    def clear_system_files(self) -> bool | None:
         """
-        Time to wait for a response from WebKit in a Safari session.
+        Whether the driver should delete generated files at the end of a session.
         """
-        value = self.get_capability(WEBKIT_RESPONSE_TIMEOUT)
-        return None if value is None else timedelta(milliseconds=value)
+        return self.get_capability(CLEAR_SYSTEM_FILES)
 
-    @webkit_response_timeout.setter
-    def webkit_response_timeout(self, value: timedelta | int) -> None:
+    @clear_system_files.setter
+    def clear_system_files(self, value: bool) -> None:
         """
-        (Real device only) Set the time to wait for a response from
-        WebKit in a Safari session. Defaults to 5000ms.
+        Set whether the driver should delete generated files at the end of a session.
         """
-        self.set_capability(
-            WEBKIT_RESPONSE_TIMEOUT, int(value.total_seconds() * 1000) if isinstance(value, timedelta) else value
-        )
+        self.set_capability(CLEAR_SYSTEM_FILES, value)

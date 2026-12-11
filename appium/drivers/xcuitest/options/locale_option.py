@@ -18,23 +18,20 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
-CALENDAR_ACCESS_AUTHORIZED = 'calendarAccessAuthorized'
+LOCALE = 'locale'
 
 
-class CalendarAccessAuthorizedOption(SupportsCapabilities):
+class LocaleOption(SupportsCapabilities):
     @property
-    def calendar_access_authorized(self) -> bool | None:
+    def locale(self) -> str | None:
         """
-        Whether to enable calendar access on IOS Simulator.
+        Locale abbreviation to use in a test session.
         """
-        return self.get_capability(CALENDAR_ACCESS_AUTHORIZED)
+        return self.get_capability(LOCALE)
 
-    @calendar_access_authorized.setter
-    def calendar_access_authorized(self, value: bool) -> None:
+    @locale.setter
+    def locale(self, value: str) -> None:
         """
-        Set this to true if you want to enable calendar access on IOS Simulator
-        with given bundleId. Set to false, if you want to disable calendar access
-        on IOS Simulator with given bundleId. If not set, the calendar
-        authorization status will not be set.
+        Set locale abbreviation to use in a test session.
         """
-        self.set_capability(CALENDAR_ACCESS_AUTHORIZED, value)
+        self.set_capability(LOCALE, value)

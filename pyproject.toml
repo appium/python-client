@@ -168,7 +168,6 @@ source_modules = [
   "appium.webdriver.webelement",
 ]
 forbidden_modules = [
-  "appium.options.ios",
   "appium.webdriver.extensions.android",
   "appium.drivers.uiautomator2",
   "appium.drivers.espresso",
@@ -197,7 +196,6 @@ ignore_imports = [
 name = "Drivers are independent of each other"
 type = "independence"
 modules = [
-  "appium.options.ios.xcuitest",
   "appium.drivers.uiautomator2",
   "appium.drivers.espresso",
   "appium.drivers.xcuitest",

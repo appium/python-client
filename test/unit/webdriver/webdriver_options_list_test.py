@@ -19,7 +19,7 @@ import httpretty
 
 from appium import webdriver
 from appium.drivers.uiautomator2 import UiAutomator2Options
-from appium.options.ios import XCUITestOptions
+from appium.drivers.xcuitest import XCUITestOptions
 from test.helpers.constants import SERVER_URL_BASE
 
 

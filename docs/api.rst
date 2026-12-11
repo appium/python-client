@@ -13,7 +13,7 @@ Session options
    :nosignatures:
 
    appium.drivers.uiautomator2.UiAutomator2Options
-   appium.options.ios.XCUITestOptions
+   appium.drivers.xcuitest.XCUITestOptions
 
 WebDriver modules
 -----------------

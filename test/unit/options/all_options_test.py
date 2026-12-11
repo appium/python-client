@@ -30,14 +30,15 @@ import appium.drivers.mac2.options as mac2_options_pkg
 import appium.drivers.safari.options as safari_options_pkg
 import appium.drivers.uiautomator2.options as uiautomator2_options_pkg
 import appium.drivers.wincore.options as wincore_options_pkg
+import appium.drivers.xcuitest.options as xcuitest_options_pkg
 import appium.options as options_pkg
 from appium.drivers.espresso import EspressoOptions
 from appium.drivers.gecko import GeckoOptions
 from appium.drivers.mac2 import Mac2Options
 from appium.drivers.safari import SafariOptions
 from appium.drivers.wincore import WincoreOptions
+from appium.drivers.xcuitest import XCUITestOptions
 from appium.options.common.base import APPIUM_PREFIX, AppiumOptions
-from appium.options.ios import XCUITestOptions
 
 # Most capabilities use appium:<lowerCamelCase property name>. Keep only the
 # wire names whose spelling or namespace differs from that convention.
@@ -49,7 +50,6 @@ _WIRE_KEY_EXCEPTIONS = {
     'experimental_webdriver': 'ms:experimental-webdriver',
     'firefox_options': 'moz:firefoxOptions',
     'force_quit': 'ms:forcequit',
-    'launch_with_idb': 'appium:launchWithIDB',
     'prebuilt_wda_path': 'appium:prebuiltWDAPath',
     'show_ios_log': 'appium:showIOSLog',
     'updated_wda_bundle_id': 'appium:updatedWDABundleId',
@@ -100,6 +100,7 @@ def _discover_options_classes() -> tuple[list[type[AppiumOptions]], list[tuple[t
         flutter_options_pkg,
         espresso_options_pkg,
         uiautomator2_options_pkg,
+        xcuitest_options_pkg,
         wincore_options_pkg,
         safari_options_pkg,
     ]  # driver option packages are added as drivers move out of appium.options

@@ -13,5 +13,7 @@
 # limitations under the License.
 
 from .by import XCUITestBy
+from .driver import XCUITestDriver
+from .options import XCUITestOptions
 
-__all__ = ['XCUITestBy']
+__all__ = ['XCUITestBy', 'XCUITestDriver', 'XCUITestOptions']

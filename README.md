@@ -188,7 +188,7 @@ from appium import webdriver
 # If you use an older client then switch to desired_capabilities
 # instead: https://github.com/appium/python-client/pull/720
 from appium.drivers.uiautomator2 import UiAutomator2Options
-from appium.options.ios import XCUITestOptions
+from appium.drivers.xcuitest import XCUITestOptions
 from appium.webdriver.appium_service import AppiumService
 from appium.webdriver.common.appiumby import AppiumBy
 
@@ -293,7 +293,7 @@ Please use proper options for your automaiton usage.
 any | `appium.options.common.base.AppiumOptions`
 `uiautomator2` | `appium.drivers.uiautomator2.UiAutomator2Options`
 `espresso` | `appium.drivers.espresso.EspressoOptions`
-`xcuitest` | `appium.options.ios.XCUITestOptions`
+`xcuitest` | `appium.drivers.xcuitest.XCUITestOptions`
 `safari` | `appium.drivers.safari.SafariOptions`
 `mac2` | `appium.drivers.mac2.Mac2Options`
 `wincore` | `appium.drivers.wincore.WincoreOptions`
@@ -318,7 +318,7 @@ from appium import webdriver
 # Options are only available since client version 2.3.0
 # If you use an older client then switch to desired_capabilities
 # instead: https://github.com/appium/python-client/pull/720
-from appium.options.ios import XCUITestOptions
+from appium.drivers.xcuitest import XCUITestOptions
 from appium.webdriver.client_config import AppiumClientConfig
 
 # load_capabilities API could be used to
@@ -388,7 +388,7 @@ The first argument of `webdriver.Remote` can set an arbitrary command executor f
 
 ```python
 from appium import webdriver
-from appium.options.ios import XCUITestOptions
+from appium.drivers.xcuitest import XCUITestOptions
 
 import urllib3
 from appium.webdriver.appium_connection import AppiumConnection
@@ -416,7 +416,7 @@ driver = webdriver.Remote(appium_executor, options=options)
 
 ```python
 from appium import webdriver
-from appium.options.ios import XCUITestOptions
+from appium.drivers.xcuitest import XCUITestOptions
 
 from appium.webdriver.appium_connection import AppiumConnection
 

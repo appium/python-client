@@ -18,22 +18,20 @@
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
-USE_SIMPLE_BUILD_TEST = 'useSimpleBuildTest'
+UDID = 'udid'
 
 
-class UseSimpleBuildTestOption(SupportsCapabilities):
+class UdidOption(SupportsCapabilities):
     @property
-    def use_simple_build_test(self) -> bool | None:
+    def udid(self) -> str | None:
         """
-        Whether to enforce app termination on session quit.
+        The unique identifier of the device under test.
         """
-        return self.get_capability(USE_SIMPLE_BUILD_TEST)
+        return self.get_capability(UDID)
 
-    @use_simple_build_test.setter
-    def use_simple_build_test(self, value: bool) -> None:
+    @udid.setter
+    def udid(self, value: str) -> None:
         """
-        Build with 'build' and run test with 'test' in xcodebuild for all Xcode versions if
-        this is true, or build with 'build-for-testing' and run tests with
-        'test-without-building' for over Xcode 8 if this is false. Defaults to false.
+        Set the unique identifier of the device under test.
         """
-        self.set_capability(USE_SIMPLE_BUILD_TEST, value)
+        self.set_capability(UDID, value)

@@ -15,25 +15,25 @@
 # specific language governing permissions and limitations
 # under the License.
 
+
 from appium.options.common.supports_capabilities import SupportsCapabilities
 
-WAIT_FOR_QUIESCENCE = 'waitForQuiescence'
+PLATFORM_VERSION = 'platformVersion'
 
 
-class WaitForQuiescenceOption(SupportsCapabilities):
+class PlatformVersionOption(SupportsCapabilities):
     @property
-    def wait_for_quiescence(self) -> bool | None:
+    def platform_version(self) -> str | None:
         """
-        Whether to wait for application quiescence.
+        The platform version of an emulator or a real device.
+        This capability is used for device autodetection if udid is not provided.
         """
-        return self.get_capability(WAIT_FOR_QUIESCENCE)
+        return self.get_capability(PLATFORM_VERSION)
 
-    @wait_for_quiescence.setter
-    def wait_for_quiescence(self, value: bool) -> None:
+    @platform_version.setter
+    def platform_version(self, value: str) -> None:
         """
-        It allows to turn on/off waiting for application quiescence in WebDriverAgent,
-        while performing queries. The default value is true. You can avoid this kind
-        of issues if you turn it off. Consider using waitForIdleTimeout capability
-        instead for this purpose since Appium 1.20.0.
+        Set the platform version of an emulator or a real device.
+        This capability is used for device autodetection if udid is not provided.
         """
-        self.set_capability(WAIT_FOR_QUIESCENCE, value)
+        self.set_capability(PLATFORM_VERSION, value)

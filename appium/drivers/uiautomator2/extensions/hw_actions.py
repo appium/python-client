@@ -76,34 +76,6 @@ class HardwareActions(CanExecuteCommands, CanExecuteScripts):
         self.execute_script(ext_name)
         return self
 
-    def touch_id(self, match: bool) -> Self:
-        """Simulate touchId on iOS Simulator
-
-        Args:
-            match: Simulates a successful touch (`True`) or a failed touch (`False`)
-
-        Returns:
-            Union['WebDriver', 'HardwareActions']: Self instance
-        """
-        self.execute_script(
-            'mobile: sendBiometricMatch',
-            {
-                'type': 'touchId',
-                'match': match,
-            },
-        )
-        return self
-
-    def toggle_touch_id_enrollment(self) -> Self:
-        """Toggle enroll touchId on iOS Simulator
-
-        Returns:
-            Union['WebDriver', 'HardwareActions']: Self instance
-        """
-        is_enrolled = self.execute_script('mobile: isBiometricEnrolled')
-        self.execute_script('mobile: enrollBiometric', {'isEnabled': not is_enrolled})
-        return self
-
     def finger_print(self, finger_id: int) -> Self:
         """Authenticate users using a fingerprint scan on supported Android emulators.
 

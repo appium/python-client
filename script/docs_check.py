@@ -11,8 +11,6 @@ import re
 import sys
 from pathlib import Path
 
-import tomllib
-
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / 'docs'
 LEGACY = ROOT / 'script' / 'docs-legacy-inline-code.txt'
@@ -52,9 +50,12 @@ MANGLED = re.compile(r'--8\s+<|--8<\s+--')  # what ruff format makes of a snippe
 
 def compatibility_problems() -> list[str]:
     """The first row of the compatibility table (the current client) has the Selenium and Python minimums of pyproject.toml."""
-    project = tomllib.loads((ROOT / 'pyproject.toml').read_text(encoding='utf-8'))['project']
-    selenium = next(re.match(r'selenium>=([\d.]+)', d).group(1) for d in project['dependencies'] if d.startswith('selenium>='))  # type: ignore[union-attr]
-    python = project['requires-python'].removeprefix('>=')
+    pyproject = (ROOT / 'pyproject.toml').read_text(encoding='utf-8')  # no TOML parser in the standard library before 3.11
+    selenium_match = re.search(r'"selenium>=([\d.]+)', pyproject)
+    python_match = re.search(r'^requires-python = ">=([\d.]+)"', pyproject, flags=re.MULTILINE)
+    if selenium_match is None or python_match is None:
+        return ['pyproject.toml: no selenium minimum or requires-python found']
+    selenium, python = selenium_match.group(1), python_match.group(1)
     rows = [line for line in (DOCS / 'compatibility.md').read_text(encoding='utf-8').splitlines() if line.startswith('| `')]
     cells = [cell.strip() for cell in rows[0].strip('|').split('|')]
     expected = (f'`{selenium}`+', f'{python}+')

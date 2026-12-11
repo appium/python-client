@@ -23,17 +23,18 @@ from typing import Any, Union, get_args, get_origin, get_type_hints
 import pytest
 
 import appium.drivers.chromium.options as chromium_options_pkg
+import appium.drivers.espresso.options as espresso_options_pkg
 import appium.drivers.flutter_integration.options as flutter_options_pkg
 import appium.drivers.gecko.options as gecko_options_pkg
 import appium.drivers.mac2.options as mac2_options_pkg
 import appium.drivers.safari.options as safari_options_pkg
 import appium.drivers.wincore.options as wincore_options_pkg
 import appium.options as options_pkg
+from appium.drivers.espresso import EspressoOptions
 from appium.drivers.gecko import GeckoOptions
 from appium.drivers.mac2 import Mac2Options
 from appium.drivers.safari import SafariOptions
 from appium.drivers.wincore import WincoreOptions
-from appium.options.android import EspressoOptions
 from appium.options.common.base import APPIUM_PREFIX, AppiumOptions
 from appium.options.ios import XCUITestOptions
 
@@ -96,6 +97,7 @@ def _discover_options_classes() -> tuple[list[type[AppiumOptions]], list[tuple[t
         gecko_options_pkg,
         chromium_options_pkg,
         flutter_options_pkg,
+        espresso_options_pkg,
         wincore_options_pkg,
         safari_options_pkg,
     ]  # driver option packages are added as drivers move out of appium.options

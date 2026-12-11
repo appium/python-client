@@ -292,7 +292,7 @@ Please use proper options for your automaiton usage.
 |:---|:-----|
 any | `appium.options.common.base.AppiumOptions`
 `uiautomator2` | `appium.options.android.Uiautomator2Options`
-`espresso` | `appium.options.android.EspressoOptions`
+`espresso` | `appium.drivers.espresso.EspressoOptions`
 `xcuitest` | `appium.options.ios.XCUITestOptions`
 `safari` | `appium.drivers.safari.SafariOptions`
 `mac2` | `appium.drivers.mac2.Mac2Options`

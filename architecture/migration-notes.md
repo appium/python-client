@@ -57,3 +57,10 @@
 - `appium.options.flutter_integration.FlutterOptions` -> `appium.drivers.flutter_integration.FlutterOptions`; the `appium.options.flutter_integration` package is removed.
 - `appium.webdriver.extensions.flutter_integration` (`FlutterCommand`, `FlutterFinder`, `ScrollDirection`) -> `appium.drivers.flutter_integration.extensions`.
 - New `appium.drivers.flutter_integration.FlutterIntegrationDriver(WebDriver)`, one class for Android and iOS Flutter sessions (the driver requires Appium 3); `FlutterBy` sits next to it.
+
+## Espresso driver module
+- `appium.options.android.EspressoOptions` -> `appium.drivers.espresso.EspressoOptions`; the `appium.options.android.espresso` package is removed and `appium.options.android` now exports only `UiAutomator2Options`.
+- `EspressoOptions` no longer offers `mjpeg_screenshot_url` (UiAutomator2 only; the Espresso driver has no such capability) and `skip_log_capture` (`skipLogCapture` is an XCUITest capability; the Espresso driver ignores it). Use `skip_logcat_capture` on Android.
+- `EspressoOptions.remote_adb_host` is deprecated (the driver deprecated `remoteAdbHost`).
+- New `appium.drivers.espresso.EspressoDriver(WebDriver)` with its own copies of the Android and shared device mixins (`appium.drivers.espresso.extensions`: activities, applications, clipboard, common, device_time, display, gsm, hw_actions, keyboard, location, network, performance, power, remote_fs, screen_record, sms, system_bars; plus `nativekey` and `clipboard_content_type`). `Common.open_notifications` is not part of the Espresso copy (the Espresso driver has no `mobile: openNotifications`).
+- The Android option mixins `EspressoOptions` uses are now local copies under `appium.drivers.espresso.options`; the originals stay in `appium.options.android.common` until UiAutomator2 moves.

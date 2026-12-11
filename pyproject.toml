@@ -199,7 +199,6 @@ name = "Drivers are independent of each other"
 type = "independence"
 modules = [
   "appium.options.android.uiautomator2",
-  "appium.options.android.espresso",
   "appium.options.ios.xcuitest",
   "appium.drivers.uiautomator2",
   "appium.drivers.espresso",

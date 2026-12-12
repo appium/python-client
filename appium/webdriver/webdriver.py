@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import contextlib
 import copy
 import inspect
 from collections.abc import Callable, Generator
@@ -260,14 +261,6 @@ class WebDriver(
         *,
         _existing_session: tuple[str, dict[str, Any]] | None = None,
     ):
-        self._extensions = extensions or []
-        for extension in self._extensions:
-            method_name = extension(self.execute).method_name()
-            # A property can't be replaced on the driver instance, so reject the name before
-            # the session starts instead of failing after it was created.
-            if isinstance(inspect.getattr_static(type(self), method_name, None), property):
-                raise ValueError(f"The extension method name '{method_name}' clashes with a property of the driver")
-
         if isinstance(options, list):
             # Normalize before Selenium separates common and alternative capabilities.
             options = [
@@ -303,10 +296,27 @@ class WebDriver(
 
         self._absent_extensions: set[str] = set()
 
+        self._extensions = extensions or []
+        # Each extension is constructed once, after the session has started, and that instance is used throughout
+        instances = [extension(self.execute) for extension in self._extensions]
+        for instance in instances:
+            method_name = instance.method_name()
+            # A property can't be replaced on the driver instance
+            if isinstance(inspect.getattr_static(type(self), method_name, None), property):
+                if _existing_session is None:
+                    # Don't leave the session this driver has just created running
+                    with contextlib.suppress(Exception):
+                        self.quit()
+                raise ValueError(f"The extension method name '{method_name}' clashes with a property of the driver")
+
+        if instances:
+            # Selenium's connections share one command table. This driver gets its own copy, so the routes
+            # its extensions add or replace, and restore in delete_extensions, don't affect other drivers.
+            self.command_executor._commands = dict(self.command_executor._commands)
+
         # The command routes the extensions replace, e.g. Selenium's 'refresh', to restore them in delete_extensions
         self._overridden_commands: dict[str, tuple[str, str] | None] = {}
-        for extension in self._extensions:
-            instance = extension(self.execute)
+        for instance in instances:
             method_name = instance.method_name()
             if hasattr(type(self), method_name):
                 logger.debug(f"Overriding the method '{method_name}'")
@@ -353,14 +363,12 @@ class WebDriver(
 
     def delete_extensions(self) -> None:
         """Delete extensions added to this driver with 'setattr'"""
-        for extension in self._extensions:
-            instance = extension(self.execute)
-            method_name = instance.method_name()
+        for method_name, overridden_command in self._overridden_commands.items():
             if method_name in self.__dict__:
                 delattr(self, method_name)
-            overridden_command = self._overridden_commands.pop(method_name, None)
             if overridden_command is not None:
                 self.command_executor.add_command(method_name, *overridden_command)
+        self._overridden_commands.clear()
 
     def _update_command_executor(self, keep_alive: bool) -> None:
         """Update command executor following directConnect feature"""

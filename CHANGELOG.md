@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v6.7.5 (2026-12-12)
+
+### Bug Fixes
+
+- Use the client config headers and user agent in AppiumConnection
+  ([#1408](https://github.com/appium/python-client/pull/1408),
+  [`0fac3a4`](https://github.com/appium/python-client/commit/0fac3a4f6669c2283f33d2f5bcd85939eb8a0509))
+
+
 ## v6.7.4 (2026-12-12)
 
 ### Bug Fixes

@@ -17,7 +17,7 @@
 
 from datetime import timedelta
 
-from appium.options.common.supports_capabilities import SupportsCapabilities
+from appium.options.common.supports_capabilities import SupportsCapabilities, timedelta_to_ms
 
 DELAY_BEFORE_CLICK = 'delayBeforeClick'
 
@@ -37,4 +37,4 @@ class DelayBeforeClickOption(SupportsCapabilities):
         Set the duration of the pointer move to an element before clicking it,
         either as a timedelta or an integer number of milliseconds.
         """
-        self.set_capability(DELAY_BEFORE_CLICK, round(value.total_seconds() * 1000) if isinstance(value, timedelta) else value)
+        self.set_capability(DELAY_BEFORE_CLICK, timedelta_to_ms(value) if isinstance(value, timedelta) else value)

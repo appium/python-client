@@ -17,7 +17,7 @@
 
 from datetime import timedelta
 
-from appium.options.common.supports_capabilities import SupportsCapabilities
+from appium.options.common.supports_capabilities import SupportsCapabilities, timedelta_to_ms
 
 WEBVIEW_CONNECT_TIMEOUT = 'webviewConnectTimeout'
 
@@ -37,6 +37,4 @@ class WebviewConnectTimeoutOption(SupportsCapabilities):
         The time to wait for the initial presence of webviews in
         MobileSafari or hybrid apps. Defaults to 0ms.
         """
-        self.set_capability(
-            WEBVIEW_CONNECT_TIMEOUT, int(value.total_seconds() * 1000) if isinstance(value, timedelta) else value
-        )
+        self.set_capability(WEBVIEW_CONNECT_TIMEOUT, timedelta_to_ms(value) if isinstance(value, timedelta) else value)

@@ -17,7 +17,7 @@
 
 from datetime import timedelta
 
-from appium.options.common.supports_capabilities import SupportsCapabilities
+from appium.options.common.supports_capabilities import SupportsCapabilities, timedelta_to_ms
 
 ESPRESSO_SERVER_LAUNCH_TIMEOUT = 'espressoServerLaunchTimeout'
 
@@ -37,6 +37,4 @@ class EspressoServerLaunchTimeoutOption(SupportsCapabilities):
         Set the maximum timeout to wait util Espresso  is listening on the device.
         45000 ms by default
         """
-        self.set_capability(
-            ESPRESSO_SERVER_LAUNCH_TIMEOUT, int(value.total_seconds() * 1000) if isinstance(value, timedelta) else value
-        )
+        self.set_capability(ESPRESSO_SERVER_LAUNCH_TIMEOUT, timedelta_to_ms(value) if isinstance(value, timedelta) else value)

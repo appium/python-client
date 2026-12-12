@@ -17,7 +17,7 @@
 
 from datetime import timedelta
 
-from appium.options.common.supports_capabilities import SupportsCapabilities
+from appium.options.common.supports_capabilities import SupportsCapabilities, timedelta_to_ms
 
 COMMAND_TIMEOUTS = 'commandTimeouts'
 
@@ -49,8 +49,8 @@ class CommandTimeoutsOption(SupportsCapabilities):
         were not explicitly mentioned as dictionary keys
         """
         if isinstance(value, dict):
-            self.set_capability(COMMAND_TIMEOUTS, {k: int(v.total_seconds() * 1000) for k, v in value.items()})
+            self.set_capability(COMMAND_TIMEOUTS, {k: timedelta_to_ms(v) for k, v in value.items()})
         elif isinstance(value, timedelta):
-            self.set_capability(COMMAND_TIMEOUTS, f'{int(value.total_seconds() * 1000)}')
+            self.set_capability(COMMAND_TIMEOUTS, f'{timedelta_to_ms(value)}')
         else:
             self.set_capability(COMMAND_TIMEOUTS, value)

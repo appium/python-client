@@ -15,6 +15,7 @@
 import pytest
 
 from appium.options.android import EspressoOptions, UiAutomator2Options
+from appium.options.common.base import AppiumOptions
 from appium.options.flutter_integration import FlutterOptions
 from appium.options.gecko import GeckoOptions
 from appium.options.ios import SafariOptions, XCUITestOptions
@@ -79,3 +80,23 @@ def test_prefixed_w3c_name_does_not_touch_standard_capability(value):
 
     assert options.to_w3c()['capabilities']['alwaysMatch']['platformName'] == 'Android'
     assert options.to_capabilities()['platformName'] == 'Android'
+
+
+@pytest.mark.parametrize(
+    ('legacy_name', 'w3c_name', 'value'),
+    [
+        ('platform', 'platformName', 'Android'),
+        ('version', 'browserVersion', '120'),
+        ('acceptSslCerts', 'acceptInsecureCerts', True),
+    ],
+)
+def test_prefixed_legacy_name_does_not_touch_converted_capability(legacy_name, w3c_name, value):
+    class LegacyDefaultsOptions(AppiumOptions):
+        @property
+        def default_capabilities(self) -> dict:
+            return {legacy_name: value}
+
+    options = LegacyDefaultsOptions()
+    options.set_capability(f'appium:{legacy_name}', None)
+
+    assert options.to_w3c()['capabilities']['alwaysMatch'][w3c_name] == value

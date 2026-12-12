@@ -78,9 +78,14 @@ class AppiumOptions(
             # Default capabilities are stored under their bare names, e.g. 'automationName'.
             # Drop the bare entry, otherwise get_capability keeps returning the default.
             # Only a bare name that normalizes back to this capability is an alias of it:
-            # standard W3C names such as 'platformName' are separate capabilities.
+            # standard W3C names such as 'platformName', and legacy names that as_w3c converts
+            # to W3C names, such as 'platform', are separate capabilities.
             bare_name = w3c_name[len(APPIUM_PREFIX) :]
-            if bare_name not in self.W3C_CAPABILITY_NAMES and ':' not in bare_name:
+            if (
+                bare_name not in self.W3C_CAPABILITY_NAMES
+                and bare_name not in self._OSS_W3C_CONVERSION
+                and ':' not in bare_name
+            ):
                 self._caps.pop(bare_name, None)
         if value is None:
             if w3c_name in self._caps:

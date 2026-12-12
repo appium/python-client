@@ -12,8 +12,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import gc
 import inspect
 import json
+import weakref
 from unittest.mock import patch
 
 import httpretty
@@ -871,6 +873,56 @@ class TestWebDriverWebDriver:
         finally:
             drivers[cleaned_up_last].delete_extensions()
         assert isinstance(inspect.getattr_static(WebDriver, 'contexts'), property)
+
+    @httpretty.activate
+    def test_quit_deletes_the_property_extension_of_the_driver(self):
+        class ContextsCommand(ExtensionBase):
+            def method_name(self):
+                return 'contexts'
+
+            def contexts(self):
+                return self.execute()['value']
+
+            def add_command(self):
+                return 'get', '/session/$sessionId/custom/contexts'
+
+        for session_id in ('old', 'new'):
+            httpretty.register_uri(httpretty.DELETE, appium_command(f'/session/{session_id}'), body=json.dumps({'value': None}))
+        httpretty.register_uri(
+            httpretty.GET,
+            appium_command('/session/new/custom/contexts'),
+            body=json.dumps({'value': ['new']}),
+        )
+        old = WebDriver.attach_to('old', SERVER_URL_BASE, extensions=[ContextsCommand])
+        old.quit()
+        old_ref = weakref.ref(old)
+        del old
+
+        new = WebDriver.attach_to('new', SERVER_URL_BASE, extensions=[ContextsCommand])
+        try:
+            gc.collect()
+            assert old_ref() is None
+            assert new.contexts() == ['new']
+        finally:
+            new.quit()
+        assert isinstance(inspect.getattr_static(WebDriver, 'contexts'), property)
+
+    @httpretty.activate
+    def test_add_command_named_after_an_attribute_of_the_driver_keeps_the_attribute(self):
+        class SessionIdCommand(ExtensionBase):
+            def method_name(self):
+                return 'session_id'
+
+            def session_id(self):
+                return self.execute()['value']
+
+            def add_command(self):
+                return 'get', '/session/$sessionId/custom/session_id'
+
+        driver = WebDriver.attach_to('first', SERVER_URL_BASE, extensions=[SessionIdCommand])
+        assert driver.session_id == 'first'
+        driver.delete_extensions()
+        assert driver.session_id == 'first'
 
     @httpretty.activate
     def test_delete_extensions_gives_back_a_property_defined_on_the_driver_class(self):

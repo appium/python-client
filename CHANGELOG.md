@@ -2,6 +2,21 @@
 
 <!-- version list -->
 
+## v6.7.6 (2026-12-12)
+
+### Bug Fixes
+
+- **options**: Round the milliseconds of a timedelta instead of truncating them
+  ([#1406](https://github.com/appium/python-client/pull/1406),
+  [`ccebc27`](https://github.com/appium/python-client/commit/ccebc27486c9ebf719fa2dbe968dccaf7c495c89))
+
+### Refactoring
+
+- **options**: Convert a timedelta to milliseconds in one helper
+  ([#1406](https://github.com/appium/python-client/pull/1406),
+  [`ccebc27`](https://github.com/appium/python-client/commit/ccebc27486c9ebf719fa2dbe968dccaf7c495c89))
+
+
 ## v6.7.5 (2026-12-12)
 
 ### Bug Fixes

@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v6.7.4 (2026-12-12)
+
+### Bug Fixes
+
+- **service**: Add the missing leading slash of a base path to the status URL
+  ([#1405](https://github.com/appium/python-client/pull/1405),
+  [`6fa59ee`](https://github.com/appium/python-client/commit/6fa59ee7f32d06f1308b9f5439f10a083851fc0e))
+
+
 ## v6.7.3 (2026-12-10)
 
 ### Bug Fixes

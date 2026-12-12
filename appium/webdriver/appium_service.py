@@ -315,8 +315,11 @@ def _parse_protocol(args: list[str]) -> str:
 
 
 def _make_status_path(args: list[str]) -> str:
-    base_path = _parse_base_path(args)
-    return STATUS_URL if base_path == DEFAULT_BASE_PATH else f'{re.sub(r"/+$", "", base_path)}{STATUS_URL}'
+    base_path = re.sub(r'/+$', '', _parse_base_path(args))
+    # The server adds a missing leading slash, so `--base-path wd/hub` serves /wd/hub
+    if base_path and not base_path.startswith('/'):
+        base_path = f'/{base_path}'
+    return f'{base_path}{STATUS_URL}'
 
 
 def _make_server_url(args: list[str]) -> str:

@@ -993,6 +993,43 @@ class TestWebDriverWebDriver:
             driver.delete_extensions()
         assert driver.custom_state == 'subclass property'
 
+    @pytest.mark.parametrize('cleaned_up_first', ['base', 'subclass'])
+    @httpretty.activate
+    def test_a_driver_and_a_subclass_driver_add_a_command_named_after_a_property(self, cleaned_up_first):
+        class SubclassDriver(WebDriver):
+            pass
+
+        class ContextsCommand(ExtensionBase):
+            def method_name(self):
+                return 'contexts'
+
+            def contexts(self):
+                return self.execute()['value']
+
+            def add_command(self):
+                return 'get', '/session/$sessionId/custom/contexts'
+
+        for session_id in ('base', 'subclass'):
+            httpretty.register_uri(
+                httpretty.GET,
+                appium_command(f'/session/{session_id}/custom/contexts'),
+                body=json.dumps({'value': [session_id]}),
+            )
+        drivers = {
+            'base': WebDriver.attach_to('base', SERVER_URL_BASE, extensions=[ContextsCommand]),
+            'subclass': SubclassDriver.attach_to('subclass', SERVER_URL_BASE, extensions=[ContextsCommand]),
+        }
+        cleaned_up_last = 'subclass' if cleaned_up_first == 'base' else 'base'
+        try:
+            assert drivers['base'].contexts() == ['base']
+            assert drivers['subclass'].contexts() == ['subclass']
+            drivers[cleaned_up_first].delete_extensions()
+            assert drivers[cleaned_up_last].contexts() == [cleaned_up_last]
+        finally:
+            drivers[cleaned_up_last].delete_extensions()
+        assert isinstance(inspect.getattr_static(WebDriver, 'contexts'), property)
+        assert isinstance(inspect.getattr_static(SubclassDriver, 'contexts'), property)
+
     @httpretty.activate
     def test_the_last_extension_with_a_method_name_wins(self):
         class FirstCommand(ExtensionBase):

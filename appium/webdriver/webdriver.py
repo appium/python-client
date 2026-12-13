@@ -13,7 +13,6 @@
 # limitations under the License.
 
 import copy
-import inspect
 import threading
 import weakref
 from collections.abc import Callable, Generator
@@ -260,6 +259,15 @@ _property_extensions: dict[tuple[type, str], _PropertyExtension] = {}
 _property_extensions_lock = threading.RLock()
 
 
+def _is_property(driver_class: type, name: str) -> bool:
+    """Whether the name is a property of the driver class, also while an extension replaces it on that
+    class or on a base class"""
+    for klass in driver_class.__mro__:
+        if name in vars(klass):
+            return (klass, name) in _property_extensions or isinstance(vars(klass)[name], property)
+    return False
+
+
 class WebDriver(
     Remote,
     ActionHelpers,
@@ -402,9 +410,7 @@ class WebDriver(
             logger.debug(f"Overriding the method '{method_name}'")
 
         with _property_extensions_lock:
-            is_property = (type(self), method_name) in _property_extensions or isinstance(
-                inspect.getattr_static(type(self), method_name, None), property
-            )
+            is_property = _is_property(type(self), method_name)
             if is_property:
                 # An instance attribute cannot shadow a property, so replace it on the class of
                 # this driver, which may define the property itself. That replaces it for every

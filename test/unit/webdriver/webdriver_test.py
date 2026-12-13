@@ -938,6 +938,62 @@ class TestWebDriverWebDriver:
         assert isinstance(inspect.getattr_static(WebDriver, 'contexts'), property)
 
     @httpretty.activate
+    def test_a_property_extension_keeps_its_state_when_another_driver_deletes_its_own(self):
+        class CountingContextsCommand(ExtensionBase):
+            def contexts(self):
+                self.calls += 1
+                return self.calls
+
+            def method_name(self):
+                return 'contexts'
+
+            def add_command(self):
+                self.calls = 0
+                return 'get', '/session/$sessionId/custom/contexts'
+
+        first = WebDriver.attach_to('first', SERVER_URL_BASE, extensions=[CountingContextsCommand])
+        second = WebDriver.attach_to('second', SERVER_URL_BASE, extensions=[CountingContextsCommand])
+        try:
+            assert second.contexts() == 1
+            first.delete_extensions()
+            # The extension of the second driver goes back on the class, not a new one
+            assert second.contexts() == 2
+        finally:
+            first.delete_extensions()
+            second.delete_extensions()
+        assert isinstance(inspect.getattr_static(WebDriver, 'contexts'), property)
+
+    @httpretty.activate
+    def test_a_property_extension_replaces_a_property_of_a_driver_subclass(self):
+        class SubclassDriver(WebDriver):
+            @property
+            def custom_state(self):
+                return 'subclass property'
+
+        class CustomStateCommand(ExtensionBase):
+            def method_name(self):
+                return 'custom_state'
+
+            def custom_state(self):
+                return self.execute()['value']
+
+            def add_command(self):
+                return 'get', '/session/$sessionId/custom/state'
+
+        httpretty.register_uri(
+            httpretty.GET,
+            appium_command('/session/first/custom/state'),
+            body=json.dumps({'value': 'extension'}),
+        )
+        driver = SubclassDriver.attach_to('first', SERVER_URL_BASE, extensions=[CustomStateCommand])
+        try:
+            assert driver.custom_state() == 'extension'
+            assert not hasattr(WebDriver, 'custom_state')
+        finally:
+            driver.delete_extensions()
+        assert driver.custom_state == 'subclass property'
+
+    @httpretty.activate
     def test_the_last_extension_with_a_method_name_wins(self):
         class FirstCommand(ExtensionBase):
             def method_name(self):

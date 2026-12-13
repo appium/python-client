@@ -301,13 +301,16 @@ class WebDriver(
         instances = [extension(self.execute) for extension in self._extensions]
         for instance in instances:
             method_name = instance.method_name()
-            # A property can't be replaced on the driver instance
-            if isinstance(inspect.getattr_static(type(self), method_name, None), property):
+            # A property can't be replaced on the driver instance, and the driver's own attributes,
+            # such as 'session_id' or 'command_executor', must not be.
+            if method_name in self.__dict__ or isinstance(inspect.getattr_static(type(self), method_name, None), property):
                 if _existing_session is None:
                     # Don't leave the session this driver has just created running
                     with contextlib.suppress(Exception):
                         self.quit()
-                raise ValueError(f"The extension method name '{method_name}' clashes with a property of the driver")
+                raise ValueError(
+                    f"The extension method name '{method_name}' clashes with a property or an attribute of the driver"
+                )
 
         if instances:
             # Selenium's connections share one command table. This driver gets its own copy, so the routes
@@ -366,7 +369,10 @@ class WebDriver(
         for method_name, overridden_command in self._overridden_commands.items():
             if method_name in self.__dict__:
                 delattr(self, method_name)
-            if overridden_command is not None:
+            if overridden_command is None:
+                # The route was added by the extension, in this driver's own copy of the command table
+                self.command_executor._commands.pop(method_name, None)
+            else:
                 self.command_executor.add_command(method_name, *overridden_command)
         self._overridden_commands.clear()
 

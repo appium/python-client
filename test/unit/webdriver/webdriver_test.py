@@ -933,6 +933,48 @@ class TestWebDriverWebDriver:
             WebDriver.attach_to('1234567890', SERVER_URL_BASE, extensions=[CustomOrientationCommand])
         assert len(httpretty.latest_requests()) == requests_before_attach
 
+    @pytest.mark.parametrize('attribute_name', ['session_id', 'command_executor'])
+    @httpretty.activate
+    def test_extension_named_like_a_driver_attribute_is_rejected(self, attribute_name):
+        class CustomCommand(ExtensionBase):
+            def method_name(self):
+                return attribute_name
+
+            def add_command(self):
+                return 'get', '/session/$sessionId/path/to/custom/url'
+
+        setattr(CustomCommand, attribute_name, lambda self: self.execute()['value'])
+        httpretty.register_uri(
+            httpretty.POST,
+            f'{SERVER_URL_BASE}/session',
+            body=json.dumps({'sessionId': '1234567890', 'capabilities': {}}),
+        )
+        httpretty.register_uri(httpretty.DELETE, appium_command('/session/1234567890'), body=json.dumps({'value': None}))
+
+        with pytest.raises(ValueError, match=f"'{attribute_name}' clashes with"):
+            webdriver.Remote(SERVER_URL_BASE, options=UiAutomator2Options(), extensions=[CustomCommand])
+        # the driver's own attributes are intact, so it can still end the session it has just created
+        assert httpretty.last_request().method == 'DELETE'
+        assert httpretty.last_request().path == '/session/1234567890'
+
+    @httpretty.activate
+    def test_delete_extensions_removes_added_command_routes(self):
+        class CustomURLCommand(ExtensionBase):
+            def method_name(self):
+                return 'test_command'
+
+            def test_command(self):
+                return self.execute()['value']
+
+            def add_command(self):
+                return 'get', '/session/$sessionId/path/to/custom/url'
+
+        driver = ios_w3c_driver_with_extensions([CustomURLCommand])
+        assert driver.command_executor.get_command('test_command') == ('GET', '/session/$sessionId/path/to/custom/url')
+
+        driver.delete_extensions()
+        assert driver.command_executor.get_command('test_command') is None
+
     @httpretty.activate
     def test_create_session_with_custom_connection(self):
         httpretty.register_uri(

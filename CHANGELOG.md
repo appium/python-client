@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v6.7.7 (2026-12-13)
+
+### Bug Fixes
+
+- **options**: Let a set automation_name replace the default
+  ([#1401](https://github.com/appium/python-client/pull/1401),
+  [`6f47383`](https://github.com/appium/python-client/commit/6f47383f47b9dbe7148c26f79ca469d629524712))
+
+
 ## v6.7.6 (2026-12-12)
 
 ### Bug Fixes

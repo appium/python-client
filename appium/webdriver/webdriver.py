@@ -253,19 +253,77 @@ class _PropertyExtension:
         self.drivers: list[weakref.ref[WebDriver]] = []
 
 
-# By the driver class and the name of the property
-_property_extensions: dict[tuple[type, str], _PropertyExtension] = {}
-# Guards _property_extensions and the driver class attributes that they replace
-_property_extensions_lock = threading.RLock()
+class _PropertyExtensions:
+    """The extensions named after a property of a driver class. An extension replaces the property
+    on the class while a driver that added it has not deleted it, and the last driver to delete it
+    gives the property back."""
+
+    def __init__(self) -> None:
+        # By the driver class and the name of the property
+        self._extensions: dict[tuple[type, str], _PropertyExtension] = {}
+        # Guards the extensions, the driver class attributes that they replace and the
+        # _class_extensions of the drivers
+        self._lock = threading.RLock()
+
+    def is_property(self, driver_class: type, name: str) -> bool:
+        """Whether the name is a property of the driver class, also while an extension replaces it
+        on that class or on a base class"""
+        with self._lock:
+            for klass in driver_class.__mro__:
+                if name in vars(klass):
+                    return (klass, name) in self._extensions or isinstance(vars(klass)[name], property)
+            return False
+
+    def add(self, driver: 'WebDriver', name: str, instance: 'ExtensionBase') -> bool:
+        """Put the method of the extension on the class of the driver, if the name is a property of
+        that class. The check and the change take one hold of the lock.
+
+        Returns:
+            Whether the name is a property, so that the method is on the class.
+        """
+        driver_class = type(driver)
+        with self._lock:
+            if not self.is_property(driver_class, name):
+                return False
+            extension = self._extensions.get((driver_class, name))
+            if extension is None:
+                extension = self._extensions[(driver_class, name)] = _PropertyExtension(vars(driver_class).get(name))
+            # A later extension of this driver with the same name replaces the earlier one
+            extension.drivers = [driver_ref for driver_ref in extension.drivers if driver_ref() is not driver]
+            extension.drivers.append(weakref.ref(driver))
+            driver._class_extensions[name] = instance
+            setattr(driver_class, name, getattr(instance, name))
+            return True
+
+    def delete(self, driver: 'WebDriver', name: str) -> None:
+        """Delete the extension that the driver added under the name"""
+        driver_class = type(driver)
+        with self._lock:
+            # Under the lock, as another driver that deletes its own reads the extension of this one
+            del driver._class_extensions[name]
+            extension = self._extensions[(driver_class, name)]
+            # The other drivers that still exist, held strongly while the method is set
+            others = [
+                other
+                for other in (driver_ref() for driver_ref in extension.drivers)
+                if other is not None and other is not driver
+            ]
+            extension.drivers = [weakref.ref(other) for other in others]
+            if others:
+                # Another driver still has one, so the method of its own extension goes back
+                # on the class, with the state that extension has
+                setattr(driver_class, name, getattr(others[-1]._class_extensions[name], name))
+                return
+            del self._extensions[(driver_class, name)]
+            if extension.replaced is None:
+                # The property is inherited, as 'contexts' is
+                delattr(driver_class, name)
+            else:
+                # The property is defined on the class itself, as 'orientation' is on WebDriver
+                setattr(driver_class, name, extension.replaced)
 
 
-def _is_property(driver_class: type, name: str) -> bool:
-    """Whether the name is a property of the driver class, also while an extension replaces it on that
-    class or on a base class"""
-    for klass in driver_class.__mro__:
-        if name in vars(klass):
-            return (klass, name) in _property_extensions or isinstance(vars(klass)[name], property)
-    return False
+_property_extensions = _PropertyExtensions()
 
 
 class WebDriver(
@@ -409,15 +467,10 @@ class WebDriver(
         if hasattr(type(self), method_name):
             logger.debug(f"Overriding the method '{method_name}'")
 
-        with _property_extensions_lock:
-            is_property = _is_property(type(self), method_name)
-            if is_property:
-                # An instance attribute cannot shadow a property, so replace it on the class of
-                # this driver, which may define the property itself. That replaces it for every
-                # driver of the class, until each driver that added it calls delete_extensions()
-                # or quit().
-                self._add_property_extension(method_name, instance)
-        if not is_property:
+        # An instance attribute cannot shadow a property, so a property is replaced on the class
+        # of this driver, which may define the property itself. That replaces it for every driver
+        # of the class, until each driver that added it calls delete_extensions() or quit().
+        if not _property_extensions.add(self, method_name, instance):
             if method_name in vars(self) and method_name not in self._instance_extension_names:
                 # Such as 'session_id': the attribute of this driver stays as it is, as it did
                 # when the method went on the class
@@ -433,48 +486,10 @@ class WebDriver(
         method, url_cmd = instance.add_command()
         self.command_executor.add_command(method_name, method.upper(), url_cmd)
 
-    def _add_property_extension(self, name: str, instance: 'ExtensionBase') -> None:
-        driver_class = type(self)
-        with _property_extensions_lock:
-            extension = _property_extensions.get((driver_class, name))
-            if extension is None:
-                extension = _property_extensions[(driver_class, name)] = _PropertyExtension(vars(driver_class).get(name))
-            # A later extension of this driver with the same name replaces the earlier one
-            extension.drivers = [driver_ref for driver_ref in extension.drivers if driver_ref() is not self]
-            extension.drivers.append(weakref.ref(self))
-            self._class_extensions[name] = instance
-            setattr(driver_class, name, getattr(instance, name))
-
     def _delete_property_extensions(self) -> None:
         # The dict is missing when quit() runs before __init__ has added the extensions
-        extensions: dict[str, ExtensionBase] = getattr(self, '_class_extensions', {})
-        for name in list(extensions):
-            del extensions[name]
-            self._delete_property_extension(name)
-
-    def _delete_property_extension(self, name: str) -> None:
-        driver_class = type(self)
-        with _property_extensions_lock:
-            extension = _property_extensions[(driver_class, name)]
-            # The other drivers that still exist, held strongly while the method is set
-            others = [
-                driver
-                for driver in (driver_ref() for driver_ref in extension.drivers)
-                if driver is not None and driver is not self
-            ]
-            extension.drivers = [weakref.ref(driver) for driver in others]
-            if others:
-                # Another driver still has one, so the method of its own extension goes back
-                # on the class, with the state that extension has
-                setattr(driver_class, name, getattr(others[-1]._class_extensions[name], name))
-                return
-            del _property_extensions[(driver_class, name)]
-            if extension.replaced is None:
-                # The property is inherited, as 'contexts' is
-                delattr(driver_class, name)
-            else:
-                # The property is defined on the class itself, as 'orientation' is on WebDriver
-                setattr(driver_class, name, extension.replaced)
+        for name in list(getattr(self, '_class_extensions', {})):
+            _property_extensions.delete(self, name)
 
     def _update_command_executor(self, keep_alive: bool) -> None:
         """Update command executor following directConnect feature"""

@@ -15,6 +15,7 @@
 import gc
 import inspect
 import json
+import threading
 import weakref
 from unittest.mock import patch
 
@@ -29,7 +30,7 @@ from appium.options.android import UiAutomator2Options
 from appium.webdriver.appium_connection import AppiumConnection
 from appium.webdriver.client_config import AppiumClientConfig
 from appium.webdriver.mobilecommand import MobileCommand
-from appium.webdriver.webdriver import ExtensionBase, WebDriver, _get_remote_connection_and_client_config
+from appium.webdriver.webdriver import ExtensionBase, WebDriver, _get_remote_connection_and_client_config, _property_extensions
 from test.helpers.constants import SERVER_URL_BASE
 from test.unit.helper.test_helper import (
     android_w3c_driver,
@@ -961,6 +962,41 @@ class TestWebDriverWebDriver:
         finally:
             first.delete_extensions()
             second.delete_extensions()
+        assert isinstance(inspect.getattr_static(WebDriver, 'contexts'), property)
+
+    @httpretty.activate
+    def test_two_drivers_delete_a_property_extension_at_the_same_time(self):
+        class ContextsCommand(ExtensionBase):
+            def method_name(self):
+                return 'contexts'
+
+            def contexts(self):
+                return self.execute()['value']
+
+            def add_command(self):
+                return 'get', '/session/$sessionId/custom/contexts'
+
+        first = WebDriver.attach_to('first', SERVER_URL_BASE, extensions=[ContextsCommand])
+        second = WebDriver.attach_to('second', SERVER_URL_BASE, extensions=[ContextsCommand])
+        errors: list[Exception] = []
+
+        def delete_the_second() -> None:
+            try:
+                second.delete_extensions()
+            except Exception as e:
+                errors.append(e)
+
+        with _property_extensions._lock:
+            thread = threading.Thread(target=delete_the_second)
+            thread.start()
+            # Time for the second driver to start deleting its extension and wait for the lock
+            thread.join(0.2)
+            # The first driver puts the extension of the second one back on the class, so the
+            # second one must still have it
+            first.delete_extensions()
+        thread.join(5)
+        assert not thread.is_alive()
+        assert errors == []
         assert isinstance(inspect.getattr_static(WebDriver, 'contexts'), property)
 
     @httpretty.activate

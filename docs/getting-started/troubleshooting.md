@@ -24,12 +24,12 @@
   `--relaxed-security` or `--allow-insecure=*:execute_driver_script`. The error names it. Plugins have to be enabled with
   `--use-plugins`.
 
-The log of the Appium server has the details: start it in a terminal, or capture the output of [`AppiumService`](../concepts/local-server.md).
+The log of the Appium server has the details: start it in a terminal, or capture the output of [`AppiumService`](../guides/local-server.md).
 
 ## A Command Is Slow or Times Out
 
 - The client waits 120 seconds for the answer to a request. Raise `timeout` in the client configuration for a command that takes
-  longer: see [connection](../concepts/connection.md#http-request-read-timeout).
+  longer: see [connection](../guides/connection.md#http-request-read-timeout).
 - A slow element lookup is usually an XPath over a big page. Use an accessibility id or the native strategies of the driver:
   [finding elements](../guides/locators.md).
 - The first session of Espresso, Mac2 and the real devices of XCUITest builds something on the machine and takes minutes. Each driver page
@@ -38,7 +38,7 @@ The log of the Appium server has the details: start it in a terminal, or capture
 ## An Element Is Not Found
 
 - It may not be there yet: [wait for it](../guides/locators.md#wait-for-an-element).
-- It may be in a web view: check `driver.contexts` and [switch the context](../concepts/settings-and-contexts.md).
+- It may be in a web view: check `driver.contexts` and [switch the context](../guides/settings-and-contexts.md).
 - Look at what the driver sees. `driver.page_source` is the tree the locators work on, and the option `print_page_source_on_find_failure`
   prints it when a lookup fails.
 

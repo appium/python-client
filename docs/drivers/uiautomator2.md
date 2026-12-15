@@ -139,5 +139,5 @@ Settings change the behaviour of a running session. `update_settings` and `get_s
 
 - [Espresso driver](espresso.md)
 - [Flutter Integration driver](flutter-integration.md), which runs this driver inside
-- [Connection](../concepts/connection.md), [First session](../getting-started/first-session.md)
+- [Connection](../guides/connection.md), [First session](../getting-started/first-session.md)
 - [UiAutomator2 driver documentation](https://appium.github.io/appium-uiautomator2-driver/)

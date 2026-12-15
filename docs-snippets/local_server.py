@@ -1,4 +1,4 @@
-"""Samples of docs/concepts/local-server.md; each section is included into the page."""
+"""Samples of docs/guides/local-server.md; each section is included into the page."""
 
 import subprocess
 from collections.abc import Generator

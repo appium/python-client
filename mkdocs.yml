@@ -25,10 +25,6 @@ nav:
       - First Session: getting-started/first-session.md
       - Compatibility: compatibility.md
       - Troubleshooting: getting-started/troubleshooting.md
-  - Concepts:
-      - Settings and Contexts: concepts/settings-and-contexts.md
-      - Local Appium Server: concepts/local-server.md
-      - Connection: concepts/connection.md
   - Drivers and Plugins:
       - Drivers:
           - Overview: drivers/index.md
@@ -51,6 +47,9 @@ nav:
       - Finding Elements: guides/locators.md
       - Gestures: guides/gestures.md
       - Events and Logs: guides/events-and-logs.md
+      - Settings and Contexts: guides/settings-and-contexts.md
+      - Local Appium Server: guides/local-server.md
+      - Connection: guides/connection.md
       - Migration:
           - v6 to v7: migration/v6-to-v7.md
           - Older versions: migration/older.md

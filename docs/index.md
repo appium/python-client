@@ -15,7 +15,7 @@ driver and plugin is its own distribution that you install next to it (for examp
 - **[Compatibility](compatibility.md)**: client, Selenium and Python versions.
 - **[Drivers](drivers/index.md)** and **[plugins](plugins/index.md)**: one page for each, with its install line, options, locators and commands.
 - **[API reference](api/index.md)**: generated from the docstrings.
-- **[Guides](guides/locators.md)**: finding elements, gestures, events and logs, settings and contexts, the [local server](guides/local-server.md), the [connection](guides/connection.md) (direct connect, SSL, timeouts), and the [migration](migration/v6-to-v7.md) from v6 to v7 and older versions.
+- **[Guides](guides/locators.md)**: how to find elements, perform gestures, run a local server, configure the connection, and migrate from older versions.
 - **[Extending](extending/driver-client.md) and [contributing](contributing/development.md)**: write a client for your own driver or plugin, development setup, testing, CI and releases.
 
 The source is at [github.com/appium/python-client](https://github.com/appium/python-client).

@@ -1558,15 +1558,6 @@
         <loc>https://appium.github.io/python-client/beta/compatibility/</loc>
       </url>
       <url>
-        <loc>https://appium.github.io/python-client/beta/concepts/connection/</loc>
-      </url>
-      <url>
-        <loc>https://appium.github.io/python-client/beta/concepts/local-server/</loc>
-      </url>
-      <url>
-        <loc>https://appium.github.io/python-client/beta/concepts/settings-and-contexts/</loc>
-      </url>
-      <url>
         <loc>https://appium.github.io/python-client/beta/contributing/ci/</loc>
       </url>
       <url>
@@ -1624,13 +1615,22 @@
         <loc>https://appium.github.io/python-client/beta/getting-started/troubleshooting/</loc>
       </url>
       <url>
+        <loc>https://appium.github.io/python-client/beta/guides/connection/</loc>
+      </url>
+      <url>
         <loc>https://appium.github.io/python-client/beta/guides/events-and-logs/</loc>
       </url>
       <url>
         <loc>https://appium.github.io/python-client/beta/guides/gestures/</loc>
       </url>
       <url>
+        <loc>https://appium.github.io/python-client/beta/guides/local-server/</loc>
+      </url>
+      <url>
         <loc>https://appium.github.io/python-client/beta/guides/locators/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/guides/settings-and-contexts/</loc>
       </url>
       <url>
         <loc>https://appium.github.io/python-client/beta/migration/older/</loc>

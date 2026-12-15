@@ -64,4 +64,4 @@ jobs:
     - name: Check types
       run: uv run mypy appium
     - name: Run Unit Tests
-      run: make unittest
+      run: make unittest ARGS="--cov-report=term-missing --cov-fail-under=90"

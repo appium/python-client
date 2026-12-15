@@ -294,8 +294,6 @@ class WebDriver(
 
         self._add_commands()
 
-        self.error_handler = MobileErrorHandler()
-
         effective_client_config = self.command_executor.client_config
         if (
             isinstance(effective_client_config, AppiumClientConfig)
@@ -413,6 +411,7 @@ class WebDriver(
             browser_profile: Browser profile
         """
         self._supports_get_session = True
+        self.error_handler = MobileErrorHandler()
         if self._existing_session is not None:
             self.session_id, self.caps = self._existing_session
             self._existing_session = None

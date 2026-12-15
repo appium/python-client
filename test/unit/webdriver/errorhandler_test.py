@@ -19,8 +19,11 @@ import pytest
 from selenium.common import exceptions
 from selenium.webdriver.common.by import By
 
+from appium import webdriver
 from appium.common.exceptions import InvalidSwitchToTargetException, NoSuchContextException
+from appium.options.android import UiAutomator2Options
 from appium.webdriver.errorhandler import MobileErrorHandler
+from test.helpers.constants import SERVER_URL_BASE
 from test.unit.helper.test_helper import android_w3c_driver, appium_command
 
 
@@ -87,6 +90,9 @@ def test_driver_unexpected_alert_text(data):
     [
         {'value': None},
         {'value': {'error': 'timeout', 'message': 'User script result'}},
+        {'value': {'value': {'error': 'timeout', 'message': 'App API timed out'}}},
+        {'value': '{"value": {"error": "no such element", "message": "Record not found"}}'},
+        {'status': 0, 'value': '{"value": {"error": "timeout", "message": "ok"}}'},
         {'status': 7, 'value': {'message': 'Legacy error'}},
         {'status': 500, 'value': '{"status": 7, "value": {"message": "Legacy error"}}'},
     ],
@@ -138,3 +144,35 @@ def test_driver_raises_on_http_proxy_and_auth_errors():
     with pytest.raises(exceptions.WebDriverException) as gateway_exc:
         driver.get_settings()
     assert gateway_exc.value.msg == '<html>502 Bad Gateway</html>'
+
+
+@pytest.mark.parametrize(
+    'payload',
+    [
+        {'value': {'error': 'timeout', 'message': 'App API timed out'}},
+        '{"value": {"error": "no such element", "message": "Record not found"}}',
+    ],
+)
+@httpretty.activate
+def test_driver_returns_http_200_error_like_payloads(payload):
+    driver = android_w3c_driver()
+    url = appium_command('/session/1234567890/execute/sync')
+    httpretty.register_uri(httpretty.POST, url, status=200, body=json.dumps({'value': payload}))
+    assert driver.execute_script('return payload') == payload
+
+
+@pytest.mark.parametrize(
+    ('status', 'body', 'expected', 'expected_msg'),
+    [
+        (404, '{"value":{"error":"unknown command","message":"Bad path"}}', exceptions.UnknownMethodException, 'Bad path'),
+        (403, '{"error":"Invalid credentials"}', exceptions.WebDriverException, '{"error": "Invalid credentials"}'),
+        (500, '{"value":"Plain error string"}', exceptions.WebDriverException, 'Plain error string'),
+    ],
+)
+@httpretty.activate
+def test_new_session_uses_mobile_error_handler(status, body, expected, expected_msg):
+    httpretty.register_uri(httpretty.POST, f'{SERVER_URL_BASE}/session', status=status, body=body)
+    with pytest.raises(expected) as caught:
+        webdriver.Remote(SERVER_URL_BASE, options=UiAutomator2Options())
+    assert type(caught.value) is expected
+    assert caught.value.msg is not None and caught.value.msg.startswith(expected_msg)

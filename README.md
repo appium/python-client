@@ -25,7 +25,7 @@ The documentation is at https://appium.github.io/python-client/. The sources are
 (`make docs-serve` to preview):
 
 - [First session](docs/getting-started/first-session.md)
-- [Connection: direct connect, SSL, custom connection, timeouts](docs/concepts/connection.md)
+- [Connection: direct connect, SSL, custom connection, timeouts](docs/guides/connection.md)
 - [Migration from v6 to v7](docs/migration/v6-to-v7.md) and [older versions](docs/migration/older.md)
 - [Extending the client](docs/extending/driver-client.md)
 - [Development](docs/contributing/development.md)

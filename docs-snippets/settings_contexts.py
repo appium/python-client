@@ -1,4 +1,4 @@
-"""Samples of docs/concepts/settings-and-contexts.md; each section is included into the page."""
+"""Samples of docs/guides/settings-and-contexts.md; each section is included into the page."""
 
 from appium.drivers.uiautomator2 import UiAutomator2Driver
 

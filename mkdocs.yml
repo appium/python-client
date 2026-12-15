@@ -25,42 +25,43 @@ nav:
       - First Session: getting-started/first-session.md
       - Compatibility: compatibility.md
       - Troubleshooting: getting-started/troubleshooting.md
-  - Drivers:
-      - Overview: drivers/index.md
-      - UiAutomator2: drivers/uiautomator2.md
-      - Espresso: drivers/espresso.md
-      - XCUITest: drivers/xcuitest.md
-      - Mac2: drivers/mac2.md
-      - WinCore: drivers/wincore.md
-      - Safari: drivers/safari.md
-      - Gecko: drivers/gecko.md
-      - Chromium: drivers/chromium.md
-      - Flutter Integration: drivers/flutter-integration.md
-  - Plugins:
-      - Overview: plugins/index.md
-      - Storage: plugins/storage.md
-      - Images: plugins/images.md
-      - Execute Driver: plugins/execute-driver.md
+  - Drivers and Plugins:
+      - Drivers:
+          - Overview: drivers/index.md
+          - UiAutomator2: drivers/uiautomator2.md
+          - Espresso: drivers/espresso.md
+          - XCUITest: drivers/xcuitest.md
+          - Mac2: drivers/mac2.md
+          - WinCore: drivers/wincore.md
+          - Safari: drivers/safari.md
+          - Gecko: drivers/gecko.md
+          - Chromium: drivers/chromium.md
+          - Flutter Integration: drivers/flutter-integration.md
+      - Plugins:
+          - Overview: plugins/index.md
+          - Storage: plugins/storage.md
+          - Images: plugins/images.md
+          - Execute Driver: plugins/execute-driver.md
+  - API Reference: api/index.md
   - Guides:
       - Finding Elements: guides/locators.md
       - Gestures: guides/gestures.md
       - Events and Logs: guides/events-and-logs.md
-  - Concepts:
-      - Settings and Contexts: concepts/settings-and-contexts.md
-      - Local Appium Server: concepts/local-server.md
-      - Connection: concepts/connection.md
-  - API Reference: api/index.md
-  - Migration:
-      - v6 to v7: migration/v6-to-v7.md
-      - Older versions: migration/older.md
-  - Extending the Client:
-      - Writing a Driver Client: extending/driver-client.md
-      - Writing a Plugin Client: extending/plugin-client.md
-      - Public Modules: extending/public-modules.md
-  - Contributing:
-      - Development: contributing/development.md
-      - What CI Runs: contributing/ci.md
-      - Release Procedure: contributing/release.md
+      - Settings and Contexts: guides/settings-and-contexts.md
+      - Local Appium Server: guides/local-server.md
+      - Connection: guides/connection.md
+      - Migration:
+          - v6 to v7: migration/v6-to-v7.md
+          - Older versions: migration/older.md
+  - Extending and Contributing:
+      - Extending the Client:
+          - Writing a Driver Client: extending/driver-client.md
+          - Writing a Plugin Client: extending/plugin-client.md
+          - Public Modules: extending/public-modules.md
+      - Contributing:
+          - Development: contributing/development.md
+          - What CI Runs: contributing/ci.md
+          - Release Procedure: contributing/release.md
 
 markdown_extensions:
   - admonition

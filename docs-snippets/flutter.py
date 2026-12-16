@@ -58,6 +58,7 @@ def mixin() -> None:
     class FlutterDriver(UiAutomator2Driver, FlutterMixin):
         pass
 
-    driver = FlutterDriver('http://127.0.0.1:4723', options=UiAutomator2Options())
+    options = UiAutomator2Options().set_capability('appium:flutter', True)
+    driver = FlutterDriver('http://127.0.0.1:4723', options=options)
     driver.check_health()
     # --8<-- [end:mixin]

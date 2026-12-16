@@ -89,4 +89,8 @@ class FlutterOption(SupportsCapabilities):
     @flutter.setter
     def flutter(self, value: bool | FlutterConfig | Mapping[str, Any] | None) -> None:
         """Opts in with `True`, or with a `FlutterConfig` (or its raw mapping); `None` removes the capability."""
-        self.set_capability(FLUTTER, value.to_dict() if isinstance(value, FlutterConfig) else value)
+        if isinstance(value, FlutterConfig):
+            value = value.to_dict()
+        elif isinstance(value, Mapping):
+            value = dict(value)
+        self.set_capability(FLUTTER, value)

@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from .finder import FlutterFinder, flutter_element
+from .finder import FlutterElement, FlutterFinder, flutter_element
 from .mixin import FlutterMixin
 from .options import FlutterConfig, FlutterContext, FlutterOption
 from .plugin import FlutterPlugin
@@ -20,6 +20,7 @@ from .plugin import FlutterPlugin
 __all__ = [
     'FlutterConfig',
     'FlutterContext',
+    'FlutterElement',
     'FlutterFinder',
     'FlutterMixin',
     'FlutterOption',

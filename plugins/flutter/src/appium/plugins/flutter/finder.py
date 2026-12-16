@@ -13,12 +13,14 @@
 # limitations under the License.
 
 import base64
+import binascii
 import json
 from typing import Any
+from urllib.parse import quote
 
 from appium.webdriver.webelement import WebElement
 
-__all__ = ['FlutterFinder', 'flutter_element']
+__all__ = ['FlutterElement', 'FlutterFinder', 'flutter_element']
 
 
 class FlutterFinder:
@@ -73,11 +75,23 @@ class FlutterFinder:
 
     @staticmethod
     def _parse(finder: str) -> dict[str, Any]:
-        return json.loads(base64.b64decode(finder).decode('utf-8'))
+        try:
+            return json.loads(base64.b64decode(finder).decode('utf-8'))
+        except (TypeError, ValueError, binascii.Error) as e:
+            raise ValueError(f'Not a Flutter finder id: {finder!r}') from e
 
     @staticmethod
     def _serialize(finder: dict[str, Any]) -> str:
         return base64.b64encode(json.dumps(finder, separators=(',', ':')).encode('utf-8')).decode('utf-8')
+
+
+class FlutterElement(WebElement):
+    """The element of a finder: its id in the URL is percent-encoded, as base64 can contain `/`."""
+
+    def _execute(self, command: str, params: dict | None = None) -> Any:
+        params = dict(params or {})
+        params['id'] = quote(self._id, safe='+=')
+        return self._parent.execute(command, params)
 
 
 def flutter_element(driver: Any, finder: str) -> WebElement:
@@ -89,4 +103,4 @@ def flutter_element(driver: Any, finder: str) -> WebElement:
         driver: The driver of the session.
         finder: A finder id, for example `FlutterFinder().by_value_key('increment')`.
     """
-    return WebElement(driver, finder)
+    return FlutterElement(driver, finder)

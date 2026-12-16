@@ -14,6 +14,7 @@
 
 import base64
 import json
+from types import MappingProxyType
 
 import httpretty
 import pytest
@@ -109,6 +110,25 @@ class TestFlutterFinder:
         element.click()
         assert httpretty.last_request().path == f'/session/1234567890/element/{finder}/click'
 
+    @httpretty.activate
+    def test_element_id_with_a_slash_is_percent_encoded(self):
+        finder = FlutterFinder().by_text('a?b')
+        assert '/' in finder
+        element = flutter_element(generic_w3c_driver(), finder)
+        httpretty.register_uri(
+            httpretty.POST,
+            appium_command('/session/1234567890/element/' + finder.replace('/', '%2F') + '/click'),
+            body='{"value": null}',
+        )
+        element.click()
+        assert httpretty.last_request().path == f'/session/1234567890/element/{finder.replace("/", "%2F")}/click'
+        assert element.id == finder
+
+    def test_relative_finder_needs_finder_ids(self):
+        finder = FlutterFinder()
+        with pytest.raises(ValueError, match='Not a Flutter finder id'):
+            finder.by_descendant('not a finder', finder.by_text('x'))
+
 
 class TestFlutterOptions:
     def test_true(self):
@@ -155,6 +175,13 @@ class TestFlutterOptions:
         options.flutter = None
         assert options.flutter is None
         assert 'appium:flutter' not in options.to_capabilities()
+
+    def test_any_mapping_becomes_a_dict(self):
+        class Options(AppiumOptions, FlutterOption): ...
+
+        options = Options()
+        options.flutter = MappingProxyType({'vmServicePort': 1})
+        assert type(options.flutter) is dict
 
     def test_port_and_url_exclude_each_other(self):
         with pytest.raises(ValueError, match='vm_service_url'):

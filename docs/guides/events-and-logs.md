@@ -38,5 +38,5 @@ the reference of the server driver describes them. Reading a log clears it on th
 
 ## See Also
 
-- [Settings and contexts](../concepts/settings-and-contexts.md)
+- [Settings and contexts](../guides/settings-and-contexts.md)
 - [`LogEvent`][appium.webdriver.extensions.log_event.LogEvent] and [`Logs`][appium.webdriver.extensions.logs.Logs] in the API reference

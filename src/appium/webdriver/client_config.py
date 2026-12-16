@@ -28,7 +28,7 @@ class AppiumClientConfig(ClientConfig):
 
         Keyword Args:
             direct_connection (bool): Enables the
-                [direct connect](https://appium.github.io/python-client/latest/concepts/connection/#direct-connect-urls)
+                [direct connect](https://appium.github.io/python-client/latest/guides/connection/#direct-connect-urls)
                 feature.
         """
         self._direct_connection = kwargs.pop('direct_connection', False)

@@ -1,4 +1,4 @@
-"""Samples of docs/concepts/connection.md; each section is included into the page."""
+"""Samples of docs/guides/connection.md; each section is included into the page."""
 
 import urllib3
 

@@ -86,7 +86,7 @@ The session starts in the `FLUTTER` context (`FlutterConfig(initial_context=Flut
 - `FlutterMixin` methods are named so that they do not shadow the commands of the drivers (`scroll_by`, not `scroll`).
 
 !!! note "Coming from the Flutter driver"
-    The plugin replaces `appium:automationName: 'Flutter'` on Android and iOS. Use the host driver, `appium:flutter` and the `flutter:` scripts as before; see the [migration guide of the plugin](https://github.com/appium/appium-flutter-driver/blob/main/plugin/docs/migration.md).
+    On Android and iOS the plugin is an alternative to the Flutter driver (`appium:automationName: 'Flutter'`). Start the session with the automation name of the host driver (`UiAutomator2` or `XCUITest`) and add `appium:flutter`; the `flutter:` scripts stay the same. See the [migration guide of the plugin](https://github.com/appium/appium-flutter-driver/blob/main/plugin/docs/migration.md).
 
 ## See Also
 

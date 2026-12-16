@@ -415,7 +415,8 @@ class WebDriver(
             browser_profile: Browser profile
         """
         self._supports_get_session = True
-        self.error_handler = MobileErrorHandler()
+        if type(self.error_handler) is ErrorHandler:
+            self.error_handler = MobileErrorHandler()
         if self._existing_session is not None:
             self.session_id, self.caps = self._existing_session
             self._existing_session = None

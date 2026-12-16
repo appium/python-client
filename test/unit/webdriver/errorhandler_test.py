@@ -197,3 +197,24 @@ def test_subclass_overriding_start_session_keeps_mobile_error_handler():
         driver.get_settings()
     assert type(caught.value) is exceptions.WebDriverException
     assert caught.value.msg == '{"error": "Invalid credentials"}'
+
+
+@httpretty.activate
+def test_subclass_custom_error_handler_in_start_client_runs_for_new_session():
+    class CustomErrorHandler(MobileErrorHandler):
+        def check_response(self, response):
+            if response.get('status') == 403:
+                raise PermissionError('Denied')
+
+    class CustomHandlerDriver(webdriver.Remote):
+        def start_client(self):
+            self.error_handler = CustomErrorHandler()
+
+    httpretty.register_uri(
+        httpretty.POST,
+        f'{SERVER_URL_BASE}/session',
+        status=403,
+        body='{"error":"Invalid credentials"}',
+    )
+    with pytest.raises(PermissionError, match='Denied'):
+        CustomHandlerDriver(SERVER_URL_BASE, options=UiAutomator2Options())

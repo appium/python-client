@@ -2,6 +2,33 @@
 
 <!-- version list -->
 
+## v6.7.8 (2026-12-16)
+
+### Bug Fixes
+
+- **webdriver**: Handle HTTP 200 and NEW_SESSION in MobileErrorHandler
+  ([#1475](https://github.com/appium/python-client/pull/1475),
+  [`1d1c9d9`](https://github.com/appium/python-client/commit/1d1c9d9b65d5b37bbe0e7fb9acc50cd762874b25))
+
+- **webdriver**: Handle HTTP 200 payloads and NEW_SESSION errors in MobileErrorHandler
+  ([#1475](https://github.com/appium/python-client/pull/1475),
+  [`1d1c9d9`](https://github.com/appium/python-client/commit/1d1c9d9b65d5b37bbe0e7fb9acc50cd762874b25))
+
+- **webdriver**: Keep MobileErrorHandler fallback and narrow JSONWP check
+  ([#1475](https://github.com/appium/python-client/pull/1475),
+  [`1d1c9d9`](https://github.com/appium/python-client/commit/1d1c9d9b65d5b37bbe0e7fb9acc50cd762874b25))
+
+- **webdriver**: Preserve custom error_handler set in start_client
+  ([#1475](https://github.com/appium/python-client/pull/1475),
+  [`1d1c9d9`](https://github.com/appium/python-client/commit/1d1c9d9b65d5b37bbe0e7fb9acc50cd762874b25))
+
+### Continuous Integration
+
+- Add unit test coverage report and soft threshold
+  ([#1474](https://github.com/appium/python-client/pull/1474),
+  [`39b3b25`](https://github.com/appium/python-client/commit/39b3b25ae838a6aa6288a372c440a6993870e70f))
+
+
 ## v6.7.7 (2026-12-13)
 
 ### Bug Fixes

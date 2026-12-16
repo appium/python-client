@@ -80,12 +80,28 @@ def _extract_w3c_error(payload_dict: dict[str, Any] | None) -> tuple[str, dict[s
     return error, value
 
 
+def _is_legacy_jsonwp_error(payload_dict: dict[str, Any]) -> bool:
+    payload_status = payload_dict.get('status')
+    return (
+        isinstance(payload_status, int)
+        and not isinstance(payload_status, bool)
+        and 0 < payload_status < HTTPStatus.BAD_REQUEST
+        and 'value' in payload_dict
+    )
+
+
 def _raise_http_error(status: int, payload: Any, payload_dict: dict[str, Any] | None) -> None:
     if payload_dict is None:
         msg = payload if isinstance(payload, str) and payload else f'HTTP error status: {status}'
         raise sel_exceptions.WebDriverException(msg=msg)
-    if 'status' in payload_dict:
+    if _is_legacy_jsonwp_error(payload_dict):
         return
     value = payload_dict.get('value')
-    msg = value if isinstance(value, str) and value else json.dumps(payload_dict)
+    message = payload_dict.get('message')
+    if isinstance(value, str) and value:
+        msg = value
+    elif isinstance(message, str) and message:
+        msg = message
+    else:
+        msg = json.dumps(payload_dict)
     raise sel_exceptions.WebDriverException(msg=msg)

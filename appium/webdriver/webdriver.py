@@ -23,6 +23,7 @@ from selenium.common.exceptions import (
     WebDriverException,
 )
 from selenium.webdriver.remote.command import Command as RemoteCommand
+from selenium.webdriver.remote.errorhandler import ErrorHandler
 from selenium.webdriver.remote.remote_connection import RemoteConnection
 
 # `selenium.webdriver.Remote` could be used instead, but Pyright wouldn't locate the class properly.
@@ -293,6 +294,9 @@ class WebDriver(
         self.command_executor: RemoteConnection
 
         self._add_commands()
+
+        if type(self.error_handler) is ErrorHandler:
+            self.error_handler = MobileErrorHandler()
 
         effective_client_config = self.command_executor.client_config
         if (

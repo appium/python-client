@@ -167,6 +167,7 @@ def test_driver_returns_http_200_error_like_payloads(payload):
         (404, '{"value":{"error":"unknown command","message":"Bad path"}}', exceptions.UnknownMethodException, 'Bad path'),
         (403, '{"error":"Invalid credentials"}', exceptions.WebDriverException, '{"error": "Invalid credentials"}'),
         (500, '{"value":"Plain error string"}', exceptions.WebDriverException, 'Plain error string'),
+        (503, '{"status":503,"message":"Unavailable"}', exceptions.WebDriverException, 'Unavailable'),
     ],
 )
 @httpretty.activate
@@ -176,3 +177,23 @@ def test_new_session_uses_mobile_error_handler(status, body, expected, expected_
         webdriver.Remote(SERVER_URL_BASE, options=UiAutomator2Options())
     assert type(caught.value) is expected
     assert caught.value.msg is not None and caught.value.msg.startswith(expected_msg)
+
+
+@httpretty.activate
+def test_subclass_overriding_start_session_keeps_mobile_error_handler():
+    class ExistingSessionDriver(webdriver.Remote):
+        def start_session(self, capabilities, browser_profile=None):
+            self.session_id = '1234567890'
+            self.caps = {}
+
+    driver = ExistingSessionDriver(SERVER_URL_BASE, options=UiAutomator2Options())
+    httpretty.register_uri(
+        httpretty.GET,
+        appium_command('/session/1234567890/appium/settings'),
+        status=403,
+        body='{"error":"Invalid credentials"}',
+    )
+    with pytest.raises(exceptions.WebDriverException) as caught:
+        driver.get_settings()
+    assert type(caught.value) is exceptions.WebDriverException
+    assert caught.value.msg == '{"error": "Invalid credentials"}'

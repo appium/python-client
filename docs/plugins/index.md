@@ -8,8 +8,9 @@ used by wrapping a driver (or, for the storage plugin, a server address): nothin
 | [Storage](storage.md) | Upload, list and delete files on the server | `storage` | `appium.plugins.storage` |
 | [Images](images.md) | Compare images and find elements by image | `images` | `appium.plugins.images` |
 | [Execute Driver](execute-driver.md) | Run a script of many commands in one request | `execute-driver` | `appium.plugins.execute_driver` |
+| [Flutter](flutter.md) | Drive the Flutter part of an app in a UiAutomator2 or XCUITest session | `flutter` | `appium.plugins.flutter` |
 
-A plugin has to be enabled when the server starts: `appium --use-plugins=storage,images,execute-driver`. The server side is described
+A plugin has to be enabled when the server starts: `appium --use-plugins=storage,images,execute-driver,flutter`. The server side is described
 in the [Appium plugin reference](https://appium.io/docs/en/latest/reference/api/plugins/).
 
 For your own plugin, see [Writing a plugin client](../extending/plugin-client.md).

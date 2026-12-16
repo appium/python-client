@@ -86,6 +86,7 @@ session is still a plain `webdriver.Remote` or the driver class does not serve t
 | Images | `appium.webdriver.extensions.images_comparison.ImagesComparison` | `appium.plugins.images`: `ImagesPlugin`, `ImagesMixin`, `ImagesBy`, `ImagesSetting` |
 | Execute driver | `appium.webdriver.extensions.execute_driver.ExecuteDriver` | `appium.plugins.execute_driver`: `ExecuteDriverPlugin`, `ExecuteDriverMixin`, `ExecuteDriverResult` |
 | Storage | (new) | `appium.plugins.storage`: `StorageClient` |
+| Flutter | (new) | `appium.plugins.flutter`: `FlutterPlugin`, `FlutterMixin`, `FlutterOption`, `FlutterConfig`, `FlutterFinder` |
 
 The `appium.options.android`, `.ios`, `.mac`, `.windows`, `.gecko` and `.flutter_integration` packages are removed, and so are the deep
 paths into them (`appium.options.android.uiautomator2.base` and so on). Each driver has its own copies of the option mixins it uses under
@@ -170,6 +171,7 @@ on drivers that do not serve it, for example `press_keycode` on XCUITest or `tou
 - `ExecuteDriver.Result` is `ExecuteDriverResult`. New: `ImagesSetting` (the names of the plugin settings for `driver.update_settings`) and
   the `CanAddCommands` protocol in `appium.protocols.webdriver`.
 - The storage plugin client `StorageClient` is new; see the [storage plugin](../plugins/storage.md).
+- The Flutter plugin client `FlutterPlugin` is new; see the [Flutter plugin](../plugins/flutter.md).
 
 ### Extension API
 

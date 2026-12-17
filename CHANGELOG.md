@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v6.7.9 (2026-12-17)
+
+### Bug Fixes
+
+- **options**: Parse JSON object strings in CommandTimeoutsOption
+  ([#1476](https://github.com/appium/python-client/pull/1476),
+  [`bedae8e`](https://github.com/appium/python-client/commit/bedae8e7d523c6b1c4f19577f3184f3d5718a6ba))
+
+
 ## v6.7.8 (2026-12-16)
 
 ### Bug Fixes

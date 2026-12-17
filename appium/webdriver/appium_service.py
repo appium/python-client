@@ -329,6 +329,9 @@ def _make_server_url(args: list[str]) -> str:
     except ValueError:
         pass
     else:
+        if isinstance(address, IPv6Address) and address.ipv4_mapped is not None and address.ipv4_mapped.is_unspecified:
+            # ::ffff:0.0.0.0 is the IPv4 wildcard, so the server listens on IPv4 interfaces only
+            address = address.ipv4_mapped
         if address.is_unspecified:
             # A server listening on all interfaces (0.0.0.0 or ::) answers on the loopback address,
             # while Windows refuses a connection to the unspecified address itself

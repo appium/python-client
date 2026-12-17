@@ -262,6 +262,29 @@ def test_command_timeouts_keeps_the_milliseconds_of_each_timedelta_of_a_dict():
     assert XCUITestOptions().load_capabilities(options.to_capabilities()).command_timeouts == value
 
 
+@pytest.mark.parametrize(
+    ('raw', 'expected'),
+    [
+        (
+            '{"findElement": 40000, "default": 120000}',
+            {'findElement': timedelta(seconds=40), 'default': timedelta(seconds=120)},
+        ),
+        ('  {"default": 5000}  ', {'default': timedelta(seconds=5)}),
+        ('{}', {}),
+        ('5000', timedelta(seconds=5)),
+    ],
+)
+def test_command_timeouts_parses_json_object_and_scalar_strings(raw, expected):
+    options = XCUITestOptions().load_capabilities({'appium:commandTimeouts': raw})
+    assert options.command_timeouts == expected
+
+
+def test_command_timeouts_rejects_invalid_json_string():
+    options = XCUITestOptions().load_capabilities({'appium:commandTimeouts': '{invalid'})
+    with pytest.raises(ValueError):
+        _ = options.command_timeouts
+
+
 def test_timedelta_to_ms_rounds_to_the_nearest_millisecond():
     assert timedelta_to_ms(timedelta(milliseconds=32300)) == 32300
     assert timedelta_to_ms(timedelta(seconds=1, microseconds=600)) == 1001

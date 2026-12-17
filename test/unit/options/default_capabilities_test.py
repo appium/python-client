@@ -20,7 +20,7 @@ from appium.options.flutter_integration import FlutterOptions
 from appium.options.gecko import GeckoOptions
 from appium.options.ios import SafariOptions, XCUITestOptions
 from appium.options.mac import Mac2Options
-from appium.options.windows import WindowsOptions
+from appium.options.windows import WincoreOptions, WindowsOptions
 
 OPTIONS_WITH_DEFAULTS = [
     (EspressoOptions, 'Espresso', 'Android'),
@@ -31,6 +31,7 @@ OPTIONS_WITH_DEFAULTS = [
     (XCUITestOptions, 'XCUITest', 'iOS'),
     (Mac2Options, 'Mac2', 'Mac'),
     (WindowsOptions, 'Windows', 'Windows'),
+    (WincoreOptions, 'Wincore', 'windows'),
 ]
 
 
@@ -45,6 +46,7 @@ def test_default_capabilities_are_unchanged(options_class, automation_name, plat
 
     assert options.to_capabilities() == expected
     assert options.automation_name == automation_name
+    assert options.get_capability('appium:automationName') == automation_name
     assert options.to_w3c() == {'capabilities': {'firstMatch': [{}], 'alwaysMatch': expected_w3c}}
 
 
@@ -54,6 +56,7 @@ def test_automation_name_setter_replaces_default(options_class, automation_name,
     options.automation_name = 'Custom'
 
     assert options.automation_name == 'Custom'
+    assert options.get_capability('appium:automationName') == 'Custom'
     assert 'automationName' not in options.to_capabilities()
     assert options.to_w3c()['capabilities']['alwaysMatch']['appium:automationName'] == 'Custom'
 
@@ -63,6 +66,7 @@ def test_automation_name_can_be_removed():
     options.automation_name = None
 
     assert options.automation_name is None
+    assert options.get_capability('appium:automationName') is None
     assert options.to_capabilities() == {'platformName': 'Android'}
 
 
@@ -97,6 +101,37 @@ def test_prefixed_legacy_name_does_not_touch_converted_capability(legacy_name, w
             return {legacy_name: value}
 
     options = LegacyDefaultsOptions()
+    assert options.get_capability(f'appium:{legacy_name}') is None
     options.set_capability(f'appium:{legacy_name}', None)
 
     assert options.to_w3c()['capabilities']['alwaysMatch'][w3c_name] == value
+
+
+def test_get_capability_keeps_w3c_and_vendor_names_separate_from_appium_prefix():
+    options = UiAutomator2Options()
+    assert options.get_capability('appium:platformName') is None
+
+    options.set_capability('platformName', None)
+    options.set_capability('appium:platformName', 'Other')
+    assert options.get_capability('platformName') is None
+    assert options.get_capability('appium:platformName') == 'Other'
+
+    options.set_capability('vendor:flag', True)
+    options.set_capability('appium:vendor:other', True)
+    assert options.get_capability('appium:vendor:flag') is None
+    assert options.get_capability('vendor:other') is None
+
+
+def test_get_capability_reads_falsy_bare_defaults_and_set_legacy_keys():
+    class FalsyDefaultsOptions(AppiumOptions):
+        @property
+        def default_capabilities(self) -> dict:
+            return {'noReset': False, 'newCommandTimeout': 0}
+
+    options = FalsyDefaultsOptions()
+    assert options.get_capability('appium:noReset') is False
+    assert options.get_capability('appium:newCommandTimeout') == 0
+
+    options.set_capability('platform', 'Android')
+    assert options.get_capability('platform') == 'Android'
+    assert options.get_capability('appium:platform') == 'Android'

@@ -74,6 +74,10 @@ class AppiumOptions(
         # Read by the inherited BaseOptions.proxy property
         self._proxy = None
 
+    @classmethod
+    def _is_bare_appium_name(cls, name: str) -> bool:
+        return name not in cls.W3C_CAPABILITY_NAMES and name not in cls._OSS_W3C_CONVERSION and ':' not in name
+
     def set_capability(self: T, name: str, value: Any) -> T:  # type: ignore[override]
         w3c_name = name if name in self.W3C_CAPABILITY_NAMES or ':' in name else f'{APPIUM_PREFIX}{name}'
         if w3c_name.startswith(APPIUM_PREFIX):
@@ -83,11 +87,7 @@ class AppiumOptions(
             # standard W3C names such as 'platformName', and legacy names that as_w3c converts
             # to W3C names, such as 'platform', are separate capabilities.
             bare_name = w3c_name[len(APPIUM_PREFIX) :]
-            if (
-                bare_name not in self.W3C_CAPABILITY_NAMES
-                and bare_name not in self._OSS_W3C_CONVERSION
-                and ':' not in bare_name
-            ):
+            if self._is_bare_appium_name(bare_name):
                 self._caps.pop(bare_name, None)
         if value is None:
             if w3c_name in self._caps:
@@ -98,7 +98,16 @@ class AppiumOptions(
 
     def get_capability(self, name: str) -> Any:
         """Fetches capability value or None if the capability is not set"""
-        return self._caps[name] if name in self._caps else self._caps.get(f'{APPIUM_PREFIX}{name}')
+        if name in self._caps:
+            return self._caps[name]
+        if name.startswith(APPIUM_PREFIX):
+            bare_name = name[len(APPIUM_PREFIX) :]
+            if self._is_bare_appium_name(bare_name):
+                return self._caps.get(bare_name)
+            return None
+        if name in self.W3C_CAPABILITY_NAMES or ':' in name:
+            return None
+        return self._caps.get(f'{APPIUM_PREFIX}{name}')
 
     def load_capabilities(self: T, caps: dict[str, Any]) -> T:
         """Sets multiple capabilities"""

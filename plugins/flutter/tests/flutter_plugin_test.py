@@ -124,6 +124,23 @@ class TestFlutterFinder:
         assert httpretty.last_request().path == f'/session/1234567890/element/{finder.replace("/", "%2F")}/click'
         assert element.id == finder
 
+    def test_relative_finder_values_are_strings(self):
+        finder = FlutterFinder()
+        of = finder.by_value_key(3)
+        matching = finder.by_semantics_label('Add')
+        for result in (finder.by_descendant(of, matching), finder.by_ancestor(of, matching)):
+            decoded = _decode(result)
+            assert json.loads(decoded['of']) == {
+                'finderType': 'ByValueKey',
+                'keyValueString': '3',
+                'keyValueType': 'int',
+            }
+            assert json.loads(decoded['matching']) == {
+                'finderType': 'BySemanticsLabel',
+                'isRegExp': 'false',
+                'label': 'Add',
+            }
+
     def test_relative_finder_needs_finder_ids(self):
         finder = FlutterFinder()
         with pytest.raises(ValueError, match='Not a Flutter finder id'):
@@ -311,6 +328,24 @@ class TestFlutterCommands:
         element = flutter.element(FlutterFinder().by_text('Add'))
         flutter.wait_for(element, 100)
         assert_last_wire('POST', SCRIPT, {'script': 'flutter:waitFor', 'args': [{W3C_ELEMENT: element.id}, 100]})
+
+    @httpretty.activate
+    @pytest.mark.parametrize('method', ['wait_for', 'wait_for_absent', 'wait_for_tappable'])
+    def test_wait_returns_the_given_element(self, method):
+        flutter = _flutter()
+        element = flutter.element(FlutterFinder().by_text('a?b'))
+        assert '/' in element.id
+        # the plugin echoes the element as a W3C reference, which the client turns into a plain WebElement
+        _register({W3C_ELEMENT: element.id})
+        returned = getattr(flutter, method)(element)
+        assert returned is element
+        httpretty.register_uri(
+            httpretty.POST,
+            appium_command('/session/1234567890/element/' + element.id.replace('/', '%2F') + '/click'),
+            body='{"value": null}',
+        )
+        returned.click()
+        assert '%2F' in httpretty.last_request().path
 
     @httpretty.activate
     def test_mixin_on_a_driver(self):

@@ -68,10 +68,15 @@ class FlutterFinder:
                 'finderType': finder_type,
                 'matchRoot': str(match_root).lower(),
                 'firstMatchOnly': str(first_match_only).lower(),
-                'of': json.dumps(self._parse(of), separators=(',', ':')),
-                'matching': json.dumps(self._parse(matching), separators=(',', ':')),
+                'of': json.dumps(self._stringify(self._parse(of)), separators=(',', ':')),
+                'matching': json.dumps(self._stringify(self._parse(matching)), separators=(',', ':')),
             }
         )
+
+    @staticmethod
+    def _stringify(finder: dict[str, Any]) -> dict[str, str]:
+        """Flutter reads the nested finders as `Map<String, String>`: booleans are `'true'` or `'false'`."""
+        return {k: str(v).lower() if isinstance(v, bool) else str(v) for k, v in finder.items()}
 
     @staticmethod
     def _parse(finder: str) -> dict[str, Any]:

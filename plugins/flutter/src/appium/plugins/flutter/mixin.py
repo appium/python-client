@@ -51,16 +51,20 @@ class FlutterMixin(CanExecuteScripts):
     # waiting and assertions
 
     def wait_for(self, finder: Finder, timeout: int | None = None) -> Finder:
-        """Waits until the finder is found; fails with a timeout error otherwise."""
-        return self.execute_flutter('waitFor', *_args(finder, timeout))
+        """Waits until the finder is found; fails with a timeout error otherwise. Returns the finder."""
+        self.execute_flutter('waitFor', *_args(finder, timeout))
+        # not the reply: it would turn an element into a plain `WebElement`, which sends the raw id
+        return finder
 
     def wait_for_absent(self, finder: Finder, timeout: int | None = None) -> Finder:
         """Waits until the finder is not found anymore."""
-        return self.execute_flutter('waitForAbsent', *_args(finder, timeout))
+        self.execute_flutter('waitForAbsent', *_args(finder, timeout))
+        return finder
 
     def wait_for_tappable(self, finder: Finder, timeout: int | None = None) -> Finder:
         """Waits until the finder is found and can be tapped."""
-        return self.execute_flutter('waitForTappable', *_args(finder, timeout))
+        self.execute_flutter('waitForTappable', *_args(finder, timeout))
+        return finder
 
     def check_condition(self, condition: WaitCondition, finder: Finder, timeout: int | None = None) -> bool:
         """Whether a wait condition holds within the timeout (5000 ms by default), instead of failing."""

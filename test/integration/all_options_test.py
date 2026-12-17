@@ -288,6 +288,29 @@ def test_command_timeouts_keeps_the_milliseconds_of_each_timedelta_of_a_dict():
 
 
 @pytest.mark.parametrize(
+    ('raw', 'expected'),
+    [
+        (
+            '{"findElement": 40000, "default": 120000}',
+            {'findElement': timedelta(seconds=40), 'default': timedelta(seconds=120)},
+        ),
+        ('  {"default": 5000}  ', {'default': timedelta(seconds=5)}),
+        ('{}', {}),
+        ('5000', timedelta(seconds=5)),
+    ],
+)
+def test_command_timeouts_parses_json_object_and_scalar_strings(raw, expected):
+    options = XCUITestOptions().load_capabilities({'appium:commandTimeouts': raw})
+    assert options.command_timeouts == expected
+
+
+def test_command_timeouts_rejects_invalid_json_string():
+    options = XCUITestOptions().load_capabilities({'appium:commandTimeouts': '{invalid'})
+    with pytest.raises(ValueError):
+        _ = options.command_timeouts
+
+
+@pytest.mark.parametrize(
     'options_cls,prop_name,sample_value,expected_wire_key',
     CONCRETE_OVERRIDDEN_SETTERS,
     ids=[f'{cls.__name__}.{prop}' for cls, prop, _, _ in CONCRETE_OVERRIDDEN_SETTERS],

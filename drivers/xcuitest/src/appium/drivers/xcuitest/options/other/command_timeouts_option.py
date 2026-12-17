@@ -15,6 +15,7 @@
 # specific language governing permissions and limitations
 # under the License.
 
+import json
 from datetime import timedelta
 
 from appium.options.common.supports_capabilities import SupportsCapabilities
@@ -33,6 +34,8 @@ class CommandTimeoutsOption(SupportsCapabilities):
         value = self.get_capability(COMMAND_TIMEOUTS)
         if value is None:
             return None
+        if isinstance(value, str) and value.lstrip().startswith('{'):
+            value = json.loads(value)
         if isinstance(value, dict):
             return {k: timedelta(milliseconds=v) for k, v in value.items()}
         return timedelta(milliseconds=int(value))

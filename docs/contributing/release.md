@@ -16,9 +16,10 @@ by [python-semantic-release](https://python-semantic-release.readthedocs.io) fro
   allowlist in `publish.yml`. Inputs: `dry_run` (default on) and `units` (`core,mac2-driver,...`; core and all modules by default).
   A manual run from `beta` with `dry_run` off releases the next `-beta.N` of the selected units.
 - `.github/workflows/publish.yml` runs one release at a time (every release commit touches `uv.lock`). It releases the core (manual runs
-  only), then `.github/scripts/release.sh version` releases each module in turn, the GitHub releases are created, and the built distributions are
-  uploaded to PyPI by separate jobs: one for the core and one per module, each from the GitHub environment named after its unit
-  (`mac2-driver`, `storage-plugin`, ...). A push to `beta` is only a dry run (`--noop`) until the PyPI projects and their trusted publishers exist.
+  only), then `.github/scripts/release.sh version` releases each module in turn and builds the distributions, which are kept as an artifact.
+  Separate jobs then upload them to PyPI (one for the core and one per module, each from the GitHub environment named after its unit:
+  `mac2-driver`, `storage-plugin`, ...), and after the uploads a last job creates the GitHub releases from the same artifact. Each of
+  these can be repeated with "Re-run failed jobs" without a new build. A push to `beta` is only a dry run (`--noop`) until the PyPI projects and their trusted publishers exist.
 - **Documentation** follows the core: when a stable core release is published (not a prerelease, not a dry run), `publish.yml` calls
   `docs.yml`, which builds the docs from the release tag and publishes them with `mike` as `<major>.<minor>` (patch releases update the
   same version) with the alias `latest`, and makes `latest` the version the site root redirects to. `dev` (from `master`) and `beta` (from

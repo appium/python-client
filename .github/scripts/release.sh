@@ -45,7 +45,12 @@ case "${1:-}" in
     done
     ;;
   publish)
+    shopt -s nullglob
     while read -r unit; do
+      # the files of the module (wheel and sdist) are the assets of its GitHub release
+      name=$(basename "$unit"); prefix="appium_python_client_${name}_$(dirname "$unit" | sed 's/s$//')"
+      mkdir -p "$root/$unit/dist"
+      cp "$dist"/"$prefix"-* "$dist"/"${prefix//_/-}"-* "$root/$unit/dist/" 2>/dev/null || true
       (cd "$root/$unit" && semantic_release publish)
     done < "$units_file"
     ;;

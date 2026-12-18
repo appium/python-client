@@ -16,7 +16,7 @@ by [python-semantic-release](https://python-semantic-release.readthedocs.io) fro
   allowlist in `publish.yml`. Inputs: `dry_run` (default on) and `units` (`core,mac2-driver,...`; core and all modules by default).
   A manual run from `beta` with `dry_run` off releases the next `-beta.N` of the selected units.
 - `.github/workflows/publish.yml` runs one release at a time (every release commit touches `uv.lock`). It releases the core (manual runs
-  only), then `script/release.sh version` releases each module in turn, the GitHub releases are created, and the built distributions are
+  only), then `.github/scripts/release.sh version` releases each module in turn, the GitHub releases are created, and the built distributions are
   uploaded to PyPI by separate jobs: one for the core and one per module, each from the GitHub environment named after its unit
   (`mac2-driver`, `storage-plugin`, ...). A push to `beta` is only a dry run (`--noop`) until the PyPI projects and their trusted publishers exist.
 - **Documentation** follows the core: when a stable core release is published (not a prerelease, not a dry run), `publish.yml` calls
@@ -27,4 +27,4 @@ by [python-semantic-release](https://python-semantic-release.readthedocs.io) fro
   PyPI allows one pending publisher per repository, workflow and environment, and at most 3 pending ones at a time. Register a new module
   as a pending publisher with repository `appium/python-client`, workflow `publish.yml` and the environment named after its unit (the core has
   none), then release it: the first upload creates the project. Register the next ones once their predecessors are released.
-- Locally: `script/release.sh version --noop [--units mac2-driver]` on a branch whose name matches `beta` (or `master`) shows what each module would release.
+- Locally: `.github/scripts/release.sh version --noop [--units mac2-driver]` on a branch whose name matches `beta` (or `master`) shows what each module would release.

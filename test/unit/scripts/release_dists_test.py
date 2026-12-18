@@ -1,6 +1,5 @@
 import pytest
-
-from script.release_dists import environment_of, plan, project_of
+from release_dists import environment_of, plan, project_of
 
 
 def test_a_module_is_uploaded_from_the_environment_named_after_its_unit():

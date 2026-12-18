@@ -1,5 +1,5 @@
 {
-  "_comment": "Which CI work a changed path triggers (script/affected.py). Any path that matches nothing here runs everything.",
+  "_comment": "Which CI work a changed path triggers (.github/scripts/affected.py). Any path that matches nothing here runs everything.",
   "ignore": [
     "docs/**",
     "docs-snippets/**",

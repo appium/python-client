@@ -16,7 +16,7 @@ env:
   UV_LOCKED: 'true'
 
 jobs:
-  # Only the jobs a change can affect (script/affected.py, .github/ci-scopes.json): a module change runs that module's job,
+  # Only the jobs a change can affect (.github/scripts/affected.py, .github/ci-scopes.json): a module change runs that module's job,
   # anything shared runs all of them, documentation runs none. Manual runs run everything.
   changes:
     runs-on: ubuntu-latest
@@ -33,9 +33,9 @@ jobs:
         BASE_SHA: ${{ github.event.pull_request.base.sha }}
       run: |
         if [ "$EVENT" = "pull_request" ]; then
-          git diff --name-only --no-renames "$BASE_SHA" HEAD | python3 script/affected.py > "$RUNNER_TEMP/affected.json"
+          git diff --name-only --no-renames "$BASE_SHA" HEAD | python3 .github/scripts/affected.py > "$RUNNER_TEMP/affected.json"
         else
-          echo | python3 script/affected.py --all > "$RUNNER_TEMP/affected.json"
+          echo | python3 .github/scripts/affected.py --all > "$RUNNER_TEMP/affected.json"
         fi
         cat "$RUNNER_TEMP/affected.json"
         python3 -c "import json, os; print('e2e=' + json.dumps(json.load(open(os.environ['RUNNER_TEMP'] + '/affected.json'))['e2e']))" >> "$GITHUB_OUTPUT"

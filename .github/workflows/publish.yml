@@ -111,7 +111,7 @@ jobs:
         run: |
           args=(); if [ "$NOOP" = "true" ]; then args+=(--noop); fi
           if [ -n "$MODULE_UNITS" ]; then args+=(--units "$MODULE_UNITS"); fi
-          script/release.sh version "${args[@]}"
+          .github/scripts/release.sh version "${args[@]}"
 
       - name: Collect the built distributions
         id: check_dist
@@ -129,7 +129,7 @@ jobs:
       - name: Group the distributions by PyPI project
         id: dists
         if: steps.check_dist.outputs.exists == 'true'
-        run: python3 script/release_dists.py "$RELEASE_DIST" >> "$GITHUB_OUTPUT"
+        run: python3 .github/scripts/release_dists.py "$RELEASE_DIST" >> "$GITHUB_OUTPUT"
 
       - name: Keep the distributions for the upload jobs
         if: steps.check_dist.outputs.exists == 'true'
@@ -149,7 +149,7 @@ jobs:
         if: steps.check_dist.outputs.exists == 'true' && steps.plan.outputs.modules == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: script/release.sh publish
+        run: .github/scripts/release.sh publish
 
       # <major>.<minor> of a stable core release: patch releases update the same docs version; prereleases and dry runs publish none
       - name: Docs version of the release

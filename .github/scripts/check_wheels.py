@@ -1,6 +1,6 @@
 """Check built wheels: no file shipped twice, then (--import) import every module in them.
 
-Usage: python script/check_wheels.py WHEEL_DIR [--import]
+Usage: python .github/scripts/check_wheels.py WHEEL_DIR [--import]
 `--import` runs inside a venv holding all the wheels (install smoke test).
 """
 

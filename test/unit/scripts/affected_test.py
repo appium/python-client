@@ -1,6 +1,5 @@
 import pytest
-
-from script.affected import CONFIG, ROOT, affected, module_dirs
+from affected import CONFIG, ROOT, affected, module_dirs
 
 
 @pytest.fixture

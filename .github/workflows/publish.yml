@@ -20,7 +20,6 @@ on:
 
 permissions:
   contents: write
-  id-token: write
 
 # Every release commit touches uv.lock: one release at a time, never cancelled half way
 concurrency:
@@ -35,6 +34,11 @@ jobs:
     outputs:
       docs_version: ${{ steps.docs.outputs.docs_version }}
       tag: ${{ steps.version.outputs.tag }}
+      core: ${{ steps.dists.outputs.core }}
+      core_released: ${{ steps.version.outputs.released }}
+      built: ${{ steps.check_dist.outputs.exists }}
+      modules: ${{ steps.dists.outputs.modules }}
+      has_modules: ${{ steps.dists.outputs.has_modules }}
     runs-on: ubuntu-latest
     # Manual runs: Appium TC members and the python-client maintainers, keep in sync with GOVERNANCE.md in appium/appium
     if: >-
@@ -109,7 +113,7 @@ jobs:
         run: |
           args=(); if [ "$NOOP" = "true" ]; then args+=(--noop); fi
           if [ -n "$MODULE_UNITS" ]; then args+=(--units "$MODULE_UNITS"); fi
-          script/release.sh version "${args[@]}"
+          .github/scripts/release.sh version "${args[@]}"
 
       - name: Collect the built distributions
         id: check_dist
@@ -123,24 +127,6 @@ jobs:
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Publish to PyPI
-        if: steps.check_dist.outputs.exists == 'true'
-        uses: pypa/gh-action-pypi-publish@release/v1
-        with:
-          packages-dir: release-dist/
-
-      - name: Publish GitHub Release of the core
-        if: steps.version.outputs.released == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: uv run --no-sync semantic-release publish
-
-      - name: Publish GitHub Releases of the modules
-        if: steps.check_dist.outputs.exists == 'true' && steps.plan.outputs.modules == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: script/release.sh publish
-
       # <major>.<minor> of a stable core release: patch releases update the same docs version; prereleases and dry runs publish none
       - name: Docs version of the release
         id: docs
@@ -153,10 +139,136 @@ jobs:
             *) echo "docs_version=$(echo "$VERSION" | cut -d. -f1,2)" >> "$GITHUB_OUTPUT" ;;
           esac
 
-  # Only after the tag is pushed and the distributions are published (skipped if `release` fails);
+      # PyPI registers one pending publisher per (repository, workflow, environment): every module uploads from its own environment
+      - name: Group the distributions by PyPI project
+        id: dists
+        if: steps.check_dist.outputs.exists == 'true'
+        run: python3 .github/scripts/release_dists.py "$RELEASE_DIST" >> "$GITHUB_OUTPUT"
+
+      - name: Keep the distributions for the upload jobs
+        if: steps.check_dist.outputs.exists == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-dist
+          path: release-dist/
+          if-no-files-found: error
+
+      # The units released by release.sh (an empty file if only the core was released), for the GitHub releases
+      - name: Keep the list of released modules
+        if: steps.check_dist.outputs.exists == 'true'
+        run: touch release-units.txt
+      - uses: actions/upload-artifact@v7
+        if: steps.check_dist.outputs.exists == 'true'
+        with:
+          name: release-units
+          path: release-units.txt
+          if-no-files-found: error
+
+  # Nothing follows the upload of the artifacts in `release`: if a later job fails, "Re-run failed jobs" does not need a new build.
+  # The upload jobs hold the only `id-token: write`; they never check out or run repository code
+  pypi-core:
+    needs: release
+    if: needs.release.outputs.core != ''
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-dist
+          path: release-dist
+      - name: Keep the files of the core
+        env:
+          FILES: ${{ needs.release.outputs.core }}
+        run: |
+          mkdir upload
+          for f in $FILES; do mv "release-dist/$f" upload/; done
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: upload/
+
+  pypi-module:
+    needs: release
+    if: needs.release.outputs.has_modules == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.release.outputs.modules) }}
+    environment: ${{ matrix.environment }}
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-dist
+          path: release-dist
+      - name: Keep the files of ${{ matrix.environment }}
+        env:
+          FILES: ${{ matrix.files }}
+        run: |
+          mkdir upload
+          for f in $FILES; do mv "release-dist/$f" upload/; done
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: upload/
+
+  # After the uploads, so a failed upload can be repeated without these; the files of the release come from the artifacts
+  github-release:
+    needs: [release, pypi-core, pypi-module]
+    if: >-
+      !cancelled() && needs.release.result == 'success' && needs.release.outputs.built == 'true' &&
+      needs.pypi-core.result != 'failure' && needs.pypi-module.result != 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install uv
+        run: make install-uv
+
+      - name: Install the workspace
+        run: uv sync --locked
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-dist
+          path: release-dist
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-units
+
+      - name: Publish GitHub Release of the core
+        if: needs.release.outputs.core_released == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CORE_FILES: ${{ needs.release.outputs.core }}
+        run: |
+          mkdir -p dist
+          for f in $CORE_FILES; do cp "release-dist/$f" dist/; done
+          uv run --no-sync semantic-release publish
+
+      - name: Publish GitHub Releases of the modules
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: if [ -s release-units.txt ]; then .github/scripts/release.sh publish; fi
+
+  # Only after the tag is pushed and the core is published (skipped if one of them fails);
   # a failed run can be repeated with "Re-run failed jobs"
   docs:
-    needs: release
+    needs: [release, pypi-core]
     if: needs.release.outputs.docs_version != ''
     uses: ./.github/workflows/docs.yml
     permissions:

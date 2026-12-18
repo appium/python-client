@@ -320,7 +320,7 @@ mypy_path = [
 # importlib mode: test basenames repeat across modules; "." makes `test.helpers` importable
 [tool.pytest.ini_options]
 addopts = "-ra -q --cov=appium --import-mode=importlib --strict-markers"
-pythonpath = ["."]
+pythonpath = [".", ".github/scripts"]
 markers = [
   "functional: needs a running Appium server and lives in <module>/tests/functional",
   "green_path: the one happy-path session test of a module",

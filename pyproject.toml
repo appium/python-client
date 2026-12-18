@@ -44,6 +44,7 @@ uiautomator2 = ["appium-python-client-uiautomator2-driver>=1.0.0b0,<2"]
 wincore = ["appium-python-client-wincore-driver>=1.0.0b0,<2"]
 xcuitest = ["appium-python-client-xcuitest-driver>=1.0.0b0,<2"]
 execute-driver = ["appium-python-client-execute-driver-plugin>=1.0.0b0,<2"]
+flutter = ["appium-python-client-flutter-plugin>=1.0.0b0,<2"]
 images = ["appium-python-client-images-plugin>=1.0.0b0,<2"]
 storage = ["appium-python-client-storage-plugin>=1.0.0b0,<2"]
 all = [
@@ -57,6 +58,7 @@ all = [
   "appium-python-client-wincore-driver>=1.0.0b0,<2",
   "appium-python-client-xcuitest-driver>=1.0.0b0,<2",
   "appium-python-client-execute-driver-plugin>=1.0.0b0,<2",
+  "appium-python-client-flutter-plugin>=1.0.0b0,<2",
   "appium-python-client-images-plugin>=1.0.0b0,<2",
   "appium-python-client-storage-plugin>=1.0.0b0,<2",
 ]
@@ -82,6 +84,7 @@ modules = [
   "appium-python-client-xcuitest-driver",
   "appium-python-client-images-plugin",
   "appium-python-client-execute-driver-plugin",
+  "appium-python-client-flutter-plugin",
   "appium-python-client-storage-plugin",
 ]
 dev = [
@@ -115,6 +118,7 @@ acme-appium-example = { workspace = true }
 appium-python-client-testkit = { workspace = true }
 appium-python-client-storage-plugin = { workspace = true }
 appium-python-client-execute-driver-plugin = { workspace = true }
+appium-python-client-flutter-plugin = { workspace = true }
 appium-python-client-images-plugin = { workspace = true }
 appium-python-client-xcuitest-driver = { workspace = true }
 appium-python-client-uiautomator2-driver = { workspace = true }
@@ -252,6 +256,7 @@ forbidden_modules = [
   "appium.drivers.flutter_integration",
   "appium.plugins.images",
   "appium.plugins.execute_driver",
+  "appium.plugins.flutter",
   "appium.plugins.storage",
 ]
 ignore_imports = []
@@ -271,6 +276,7 @@ modules = [
   "appium.drivers.flutter_integration",
   "appium.plugins.images",
   "appium.plugins.execute_driver",
+  "appium.plugins.flutter",
   "appium.plugins.storage",
 ]
 ignore_imports = []
@@ -297,6 +303,7 @@ mypy_path = [
   "$MYPY_CONFIG_FILE_DIR/testkit/src",
   "$MYPY_CONFIG_FILE_DIR/plugins/storage/src",
   "$MYPY_CONFIG_FILE_DIR/plugins/execute_driver/src",
+  "$MYPY_CONFIG_FILE_DIR/plugins/flutter/src",
   "$MYPY_CONFIG_FILE_DIR/plugins/images/src",
   "$MYPY_CONFIG_FILE_DIR/drivers/xcuitest/src",
   "$MYPY_CONFIG_FILE_DIR/drivers/uiautomator2/src",

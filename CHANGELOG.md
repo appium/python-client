@@ -2,6 +2,19 @@
 
 <!-- version list -->
 
+## v6.7.10 (2026-12-18)
+
+### Bug Fixes
+
+- **service**: Reach a server on all interfaces through loopback in the status URL
+  ([#1469](https://github.com/appium/python-client/pull/1469),
+  [`ec0fc08`](https://github.com/appium/python-client/commit/ec0fc08c9f8fbf1441d837f1d1ce418379b5ebd2))
+
+- **service**: Use 127.0.0.1 for the IPv4-mapped wildcard ::ffff:0.0.0.0
+  ([#1469](https://github.com/appium/python-client/pull/1469),
+  [`ec0fc08`](https://github.com/appium/python-client/commit/ec0fc08c9f8fbf1441d837f1d1ce418379b5ebd2))
+
+
 ## v6.7.9 (2026-12-17)
 
 ### Bug Fixes

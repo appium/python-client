@@ -1423,6 +1423,21 @@
         <loc>https://appium.github.io/python-client/beta/api/appium.plugins.execute_driver/</loc>
       </url>
       <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.plugins.flutter.finder/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.plugins.flutter.mixin/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.plugins.flutter.options/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.plugins.flutter.plugin/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.plugins.flutter/</loc>
+      </url>
+      <url>
         <loc>https://appium.github.io/python-client/beta/api/appium.plugins.images.by/</loc>
       </url>
       <url>
@@ -1549,6 +1564,9 @@
         <loc>https://appium.github.io/python-client/beta/api/plugins-execute-driver/</loc>
       </url>
       <url>
+        <loc>https://appium.github.io/python-client/beta/api/plugins-flutter/</loc>
+      </url>
+      <url>
         <loc>https://appium.github.io/python-client/beta/api/plugins-images/</loc>
       </url>
       <url>
@@ -1643,6 +1661,9 @@
       </url>
       <url>
         <loc>https://appium.github.io/python-client/beta/plugins/execute-driver/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/plugins/flutter/</loc>
       </url>
       <url>
         <loc>https://appium.github.io/python-client/beta/plugins/images/</loc>

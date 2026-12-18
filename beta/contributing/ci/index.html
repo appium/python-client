@@ -2701,7 +2701,7 @@
 
 <h1 id="what-ci-runs-for-a-change">What CI runs for a change<a class="headerlink" href="#what-ci-runs-for-a-change" title="Permanent link">&para;</a></h1>
 <p>CI runs the tests a change can affect, not always all of them (the same idea as the Java client). The decision is made by
-<code>script/affected.py</code> from the workspace graph (every driver and plugin depends on the core only) and <code>.github/ci-scopes.json</code>:</p>
+<code>.github/scripts/affected.py</code> from the workspace graph (every driver and plugin depends on the core only) and <code>.github/ci-scopes.json</code>:</p>
 <table>
 <thead>
 <tr>
@@ -2747,7 +2747,7 @@
 <li><code>unit-test.yml</code> and <code>functional-test.yml</code> start with a <code>changes</code> job that prints the decision. Both run the affected work on pull requests
   to <code>master</code> and <code>beta</code>; manual runs run everything, and so do pushes to <code>master</code> and <code>beta</code> for the unit tests (e2e never runs on pushes).
   Lint and the wheel check run unless the change is documentation only.</li>
-<li>To run what CI would run: <code>git diff --name-only &lt;base&gt; HEAD | python script/affected.py</code>.</li>
+<li>To run what CI would run: <code>git diff --name-only &lt;base&gt; HEAD | python .github/scripts/affected.py</code>.</li>
 <li>A new e2e job needs an entry in <code>ci-scopes.json</code> (a test checks that it names a real module and a real job).</li>
 </ul>
 

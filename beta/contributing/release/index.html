@@ -2733,14 +2733,19 @@ by <a href="https://python-semantic-release.readthedocs.io">python-semantic-rele
   allowlist in <code>publish.yml</code>. Inputs: <code>dry_run</code> (default on) and <code>units</code> (<code>core,mac2-driver,...</code>; core and all modules by default).
   A manual run from <code>beta</code> with <code>dry_run</code> off releases the next <code>-beta.N</code> of the selected units.</li>
 <li><code>.github/workflows/publish.yml</code> runs one release at a time (every release commit touches <code>uv.lock</code>). It releases the core (manual runs
-  only), then <code>script/release.sh version</code> releases each module in turn, one PyPI upload publishes every built distribution, then the
-  GitHub releases are created. A push to <code>beta</code> is only a dry run (<code>--noop</code>) until the PyPI projects and their trusted publishers exist.</li>
+  only), then <code>.github/scripts/release.sh version</code> releases each module in turn and builds the distributions, which are kept as an artifact.
+  Separate jobs then upload them to PyPI (one for the core and one per module, each from the GitHub environment named after its unit:
+  <code>mac2-driver</code>, <code>storage-plugin</code>, ...), and after the uploads a last job creates the GitHub releases from the same artifact. Each of
+  these can be repeated with "Re-run failed jobs" without a new build. A push to <code>beta</code> is only a dry run (<code>--noop</code>) until the PyPI projects and their trusted publishers exist.</li>
 <li><strong>Documentation</strong> follows the core: when a stable core release is published (not a prerelease, not a dry run), <code>publish.yml</code> calls
   <code>docs.yml</code>, which builds the docs from the release tag and publishes them with <code>mike</code> as <code>&lt;major&gt;.&lt;minor&gt;</code> (patch releases update the
   same version) with the alias <code>latest</code>, and makes <code>latest</code> the version the site root redirects to. <code>dev</code> (from <code>master</code>) and <code>beta</code> (from
   <code>beta</code>) are published on every docs change of those branches. A failed docs job can be repeated with "Re-run failed jobs".</li>
-<li>Each new distribution needs a PyPI project with a trusted publisher (repository <code>appium/python-client</code>, workflow <code>publish.yml</code>) before its first real release; this is done by a PyPI owner of the organization.</li>
-<li>Locally: <code>script/release.sh version --noop [--units mac2-driver]</code> on a branch whose name matches <code>beta</code> (or <code>master</code>) shows what each module would release.</li>
+<li>Each new distribution needs a PyPI project with a trusted publisher before its first real release; this is done by a PyPI owner of the organization.
+  PyPI allows one pending publisher per repository, workflow and environment, and at most 3 pending ones at a time. Register a new module
+  as a pending publisher with repository <code>appium/python-client</code>, workflow <code>publish.yml</code> and the environment named after its unit (the core has
+  none), then release it: the first upload creates the project. Register the next ones once their predecessors are released.</li>
+<li>Locally: <code>.github/scripts/release.sh version --noop [--units mac2-driver]</code> on a branch whose name matches <code>beta</code> (or <code>master</code>) shows what each module would release.</li>
 </ul>
 
 

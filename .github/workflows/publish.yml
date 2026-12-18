@@ -20,7 +20,6 @@ on:
 
 permissions:
   contents: write
-  id-token: write
 
 # Every release commit touches uv.lock: one release at a time, never cancelled half way
 concurrency:
@@ -35,6 +34,9 @@ jobs:
     outputs:
       docs_version: ${{ steps.docs.outputs.docs_version }}
       tag: ${{ steps.version.outputs.tag }}
+      core: ${{ steps.dists.outputs.core }}
+      modules: ${{ steps.dists.outputs.modules }}
+      has_modules: ${{ steps.dists.outputs.has_modules }}
     runs-on: ubuntu-latest
     # Manual runs: Appium TC members and the python-client maintainers, keep in sync with GOVERNANCE.md in appium/appium
     if: >-
@@ -123,11 +125,19 @@ jobs:
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Publish to PyPI
+      # PyPI registers one pending publisher per (repository, workflow, environment): every module uploads from its own environment
+      - name: Group the distributions by PyPI project
+        id: dists
         if: steps.check_dist.outputs.exists == 'true'
-        uses: pypa/gh-action-pypi-publish@release/v1
+        run: python3 script/release_dists.py "$RELEASE_DIST" >> "$GITHUB_OUTPUT"
+
+      - name: Keep the distributions for the upload jobs
+        if: steps.check_dist.outputs.exists == 'true'
+        uses: actions/upload-artifact@v7
         with:
-          packages-dir: release-dist/
+          name: release-dist
+          path: release-dist/
+          if-no-files-found: error
 
       - name: Publish GitHub Release of the core
         if: steps.version.outputs.released == 'true'
@@ -153,10 +163,57 @@ jobs:
             *) echo "docs_version=$(echo "$VERSION" | cut -d. -f1,2)" >> "$GITHUB_OUTPUT" ;;
           esac
 
-  # Only after the tag is pushed and the distributions are published (skipped if `release` fails);
+  # The upload jobs hold the only `id-token: write`; they never check out or run repository code
+  pypi-core:
+    needs: release
+    if: needs.release.outputs.core != ''
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-dist
+          path: release-dist
+      - name: Keep the files of the core
+        env:
+          FILES: ${{ needs.release.outputs.core }}
+        run: |
+          mkdir upload
+          for f in $FILES; do mv "release-dist/$f" upload/; done
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: upload/
+
+  pypi-module:
+    needs: release
+    if: needs.release.outputs.has_modules == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.release.outputs.modules) }}
+    environment: ${{ matrix.environment }}
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-dist
+          path: release-dist
+      - name: Keep the files of ${{ matrix.environment }}
+        env:
+          FILES: ${{ matrix.files }}
+        run: |
+          mkdir upload
+          for f in $FILES; do mv "release-dist/$f" upload/; done
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: upload/
+
+  # Only after the tag is pushed and the core is published (skipped if one of them fails);
   # a failed run can be repeated with "Re-run failed jobs"
   docs:
-    needs: release
+    needs: [release, pypi-core]
     if: needs.release.outputs.docs_version != ''
     uses: ./.github/workflows/docs.yml
     permissions:

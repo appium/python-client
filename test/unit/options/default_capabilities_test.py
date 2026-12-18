@@ -12,6 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+from datetime import timedelta
+
 import pytest
 
 from appium.options.android import EspressoOptions, UiAutomator2Options
@@ -119,7 +121,10 @@ def test_get_capability_keeps_w3c_and_vendor_names_separate_from_appium_prefix()
     options.set_capability('vendor:flag', True)
     options.set_capability('appium:vendor:other', True)
     assert options.get_capability('appium:vendor:flag') is None
-    assert options.get_capability('vendor:other') is None
+    assert options.get_capability('vendor:other') is True
+
+    win_options = WindowsOptions().load_capabilities({'appium:ms:waitForAppLaunch': 2500})
+    assert win_options.wait_for_app_launch == timedelta(seconds=2500)
 
 
 def test_get_capability_reads_falsy_bare_defaults_and_set_legacy_keys():

@@ -74,10 +74,6 @@ class AppiumOptions(
         # Read by the inherited BaseOptions.proxy property
         self._proxy = None
 
-    @classmethod
-    def _is_bare_appium_name(cls, name: str) -> bool:
-        return name not in cls.W3C_CAPABILITY_NAMES and name not in cls._OSS_W3C_CONVERSION and ':' not in name
-
     def set_capability(self: T, name: str, value: Any) -> T:  # type: ignore[override]
         w3c_name = name if name in self.W3C_CAPABILITY_NAMES or ':' in name else f'{APPIUM_PREFIX}{name}'
         if w3c_name.startswith(APPIUM_PREFIX):
@@ -97,7 +93,16 @@ class AppiumOptions(
         return self
 
     def get_capability(self, name: str) -> Any:
-        """Fetches capability value or None if the capability is not set"""
+        """Fetches capability value or None if the capability is not set.
+
+        Resolution order:
+        - Exact key match first.
+        - ``appium:<name>`` also falls back to a bare default capability when ``<name>``
+          is a bare Appium name (not W3C, not legacy-converted, and without ``:``).
+        - Standard W3C names are not aliased to their ``appium:`` form.
+        - Non-W3C names (including vendor-prefixed names such as ``ms:*``) fall back to
+          their ``appium:``-prefixed key.
+        """
         if name in self._caps:
             return self._caps[name]
         if name.startswith(APPIUM_PREFIX):
@@ -105,7 +110,7 @@ class AppiumOptions(
             if self._is_bare_appium_name(bare_name):
                 return self._caps.get(bare_name)
             return None
-        if name in self.W3C_CAPABILITY_NAMES or ':' in name:
+        if name in self.W3C_CAPABILITY_NAMES:
             return None
         return self._caps.get(f'{APPIUM_PREFIX}{name}')
 
@@ -150,3 +155,10 @@ class AppiumOptions(
     @property
     def default_capabilities(self) -> dict:
         return {}
+
+    @classmethod
+    def _is_bare_appium_name(cls, name: str) -> bool:
+        """Returns True if ``name`` is a bare Appium capability name
+        (not a W3C standard name, not a legacy-converted name, and containing no ``:``).
+        """
+        return name not in cls.W3C_CAPABILITY_NAMES and name not in cls._OSS_W3C_CONVERSION and ':' not in name

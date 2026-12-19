@@ -16,7 +16,8 @@ has strategies of its own, a locator class.
 | [Chromium](chromium.md) | Chrome, Edge and other Chromium browsers | `chromium` | `appium.drivers.chromium` |
 | [Flutter Integration](flutter-integration.md) | Flutter apps on Android and iOS | `flutter-integration` | `appium.drivers.flutter_integration` |
 
-For a platform that has no driver class, use the generic `appium.webdriver.Remote` with
-[`AppiumOptions`][appium.options.common.base.AppiumOptions] and the capabilities you need: any Appium driver works with it.
+The driver extra is optional: the core alone runs a session with any Appium driver, through the generic `appium.webdriver.Remote`
+with [`AppiumOptions`][appium.options.common.base.AppiumOptions], `AppiumBy` locators and `mobile:` commands. Use it for a platform that
+has no driver class; see [Core only](../getting-started/first-session.md#core-only-any-appium-driver).
 
 The plugins are on the [plugins](../plugins/index.md) pages.

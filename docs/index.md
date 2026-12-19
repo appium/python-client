@@ -8,7 +8,8 @@ from appium import webdriver
 ```
 
 Since v7 the client is modular: the core `Appium-Python-Client` holds the WebDriver, options and extension machinery, and every automation
-driver and plugin is its own distribution that you install next to it (for example `Appium-Python-Client[uiautomator2]`).
+driver and plugin is its own distribution that you install next to it (for example `Appium-Python-Client[uiautomator2]`). The core alone also runs a session with any Appium driver
+([core only](getting-started/first-session.md#core-only-any-appium-driver)).
 
 - **[Installation](getting-started/installation.md)**: the core, the drivers and plugins, and their extras.
 - **[First session](getting-started/first-session.md)**: start a session and find an element.

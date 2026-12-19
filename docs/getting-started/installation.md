@@ -10,6 +10,9 @@ pip install "Appium-Python-Client[uiautomator2,xcuitest]" # several
 pip install "Appium-Python-Client[all]"                   # all of them
 ```
 
+A driver extra is optional: the core alone can run a session with any Appium driver (generic `webdriver.Remote` and `AppiumOptions`),
+see [Core only](first-session.md#core-only-any-appium-driver). The extra adds the typed options, locators and commands of the driver.
+
 | Extra | Distribution | Import package |
 | --- | --- | --- |
 | `uiautomator2` | `appium-python-client-uiautomator2-driver` | `appium.drivers.uiautomator2` |

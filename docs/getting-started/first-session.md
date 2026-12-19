@@ -3,9 +3,8 @@
 The Appium Python Client is fully compliant with the WebDriver Protocol
 including several helpers to make mobile testing in Python easier.
 
-To use the new functionality now, and to use the superset of functions, instead of
-including the Selenium `webdriver` module in your test code, use that from
-Appium instead.
+To use the Appium commands, instead of including the Selenium `webdriver` module in your test code,
+use that from Appium instead.
 
 ```python
 from appium import webdriver
@@ -21,6 +20,28 @@ environment:
 ```
 
 With the WinCore driver, use `WincoreBy.WINDOWS_UI_AUTOMATION` (`from appium.drivers.wincore import WincoreBy`) to find Windows elements by a UI Automation condition.
+
+## Core Only: Any Appium Driver
+
+The core `Appium-Python-Client` alone, with no driver extra, can run a session with **any** Appium driver, because the session
+is created by the server from the capabilities. Use the generic `webdriver.Remote` with
+[`AppiumOptions`][appium.options.common.base.AppiumOptions]:
+
+```python
+--8<-- "core_only.py:core-only"
+```
+
+This is enough for a driver that has no client class (for example a third-party one). Compared with the
+[driver classes](../drivers/index.md), the generic driver has no:
+
+| Generic (core only) | With the driver extra |
+|---|---|
+| `AppiumOptions` and `appium:`-prefixed capabilities | The typed options class, for example `UiAutomator2Options` |
+| `AppiumBy` locators and `AppiumBy.of('<strategy>')` | The `*By` class of the driver, for example `UiAutomator2By` |
+| `driver.execute_script('mobile: ...', {...})` | The same commands as methods, for example `driver.activate_app()` |
+
+Sessions, capabilities, status, settings, contexts, logs, W3C actions and [extensions](../extending/driver-client.md) are
+in the core and work the same way. See [Installation](installation.md) to add a driver extra.
 
 ## Available `options`
 

@@ -1,7 +1,7 @@
 [project]
 name = "appium-python-client-safari-driver"
 description = "Appium Python client: Safari driver (macOS and iOS Safari)"
-version = "0.0.0"
+version = "1.0.0-beta.1"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]

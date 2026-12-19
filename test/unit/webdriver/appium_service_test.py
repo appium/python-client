@@ -45,6 +45,39 @@ class TestAppiumService:
         with pytest.raises(AppiumServiceError, match='Node Package Manager executable cannot be found'):
             appium_service.get_npm()
 
+    def test_start_with_main_script_does_not_require_npm(self, monkeypatch):
+        process = Mock()
+        process.poll.return_value = None
+        popen = Mock(return_value=process)
+        monkeypatch.setattr(appium_service.shutil, 'which', lambda cmd: None)
+        monkeypatch.setattr(appium_service.sp, 'Popen', popen)
+
+        service = AppiumService()
+        service.start(node='/usr/bin/node', main_script='/opt/appium/main.js', timeout_ms=0)
+
+        assert service.is_running
+        assert popen.call_args.kwargs['args'] == ['/usr/bin/node', '/opt/appium/main.js']
+
+    def test_get_main_script_falls_back_to_node_when_npm_missing(self, monkeypatch):
+        check_output = Mock(return_value=b'/opt/appium/build/lib/main.js\n')
+        monkeypatch.setattr(appium_service.shutil, 'which', lambda cmd: None)
+        monkeypatch.setattr(appium_service.sp, 'check_output', check_output)
+
+        result = appium_service.get_main_script(node='/usr/bin/node', npm=None)
+
+        assert result == '/opt/appium/build/lib/main.js'
+        check_output.assert_called_once_with(
+            ['/usr/bin/node', '-e', f'console.log(require.resolve("{appium_service.MAIN_SCRIPT_PATH}"))']
+        )
+
+    def test_get_main_script_raises_when_npm_missing_and_node_resolve_fails(self, monkeypatch):
+        err = appium_service.sp.CalledProcessError(1, ['node'], output=b'Cannot find module')
+        monkeypatch.setattr(appium_service.shutil, 'which', lambda cmd: None)
+        monkeypatch.setattr(appium_service.sp, 'check_output', Mock(side_effect=err))
+
+        with pytest.raises(AppiumServiceError, match='Cannot find module'):
+            appium_service.get_main_script(node='/usr/bin/node', npm=None)
+
     @pytest.mark.parametrize(
         ('status', 'expected_result', 'expected_elapsed', 'expected_requests'),
         [(200, True, 0.0, 1), (503, False, 5.0, 10)],

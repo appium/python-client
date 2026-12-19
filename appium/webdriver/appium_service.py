@@ -88,7 +88,7 @@ class AppiumService:
 
         env = kwargs.get('env')
         node: str = kwargs.get('node') or get_node()
-        npm: str = kwargs.get('npm') or get_npm()
+        npm: str | None = kwargs.get('npm')
         main_script: str = kwargs.get('main_script') or get_main_script(node, npm)
         # A workaround for https://github.com/appium/python-client/issues/534
         default_std = sp.DEVNULL if sys.platform == 'win32' else sp.PIPE
@@ -261,16 +261,22 @@ def get_npm() -> str:
 
 def get_main_script(node: str | None, npm: str | None) -> str:
     result: str | None = None
-    npm_path = npm or get_npm()
-    for args in [['root', '-g'], ['root']]:
+    npm_path: str | None = npm
+    if not npm_path:
         try:
-            modules_root = sp.check_output([npm_path] + args).strip().decode('utf-8')
-            full_path = os.path.join(modules_root, *MAIN_SCRIPT_PATH.split('/'))
-            if os.path.exists(full_path):
-                result = full_path
-                break
-        except sp.CalledProcessError:
-            continue
+            npm_path = get_npm()
+        except AppiumServiceError:
+            npm_path = None
+    if npm_path:
+        for args in [['root', '-g'], ['root']]:
+            try:
+                modules_root = sp.check_output([npm_path] + args).strip().decode('utf-8')
+                full_path = os.path.join(modules_root, *MAIN_SCRIPT_PATH.split('/'))
+                if os.path.exists(full_path):
+                    result = full_path
+                    break
+            except sp.CalledProcessError:
+                continue
     if result is None:
         node_path = node or get_node()
         try:

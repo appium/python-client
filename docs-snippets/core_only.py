@@ -9,6 +9,7 @@ options = AppiumOptions().load_capabilities(
     {
         'platformName': 'Android',
         'appium:automationName': 'UiAutomator2',
+        'appium:app': '/path/to/test-app.apk',  # launched on start, so the lookups below see its screen
     }
 )
 driver = webdriver.Remote('http://127.0.0.1:4723', options=options)

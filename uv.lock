@@ -40,7 +40,7 @@ wheels = [
 
 [[package]]
 name = "appium-python-client"
-version = "6.7.10"
+version = "6.7.11"
 source = { editable = "." }
 dependencies = [
     { name = "selenium" },

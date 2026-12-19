@@ -2,6 +2,19 @@
 
 <!-- version list -->
 
+## v6.7.11 (2026-12-19)
+
+### Bug Fixes
+
+- **options**: Keep appium prefix fallback for vendor-prefixed names and address review
+  ([#1478](https://github.com/appium/python-client/pull/1478),
+  [`f271de2`](https://github.com/appium/python-client/commit/f271de28c83f5ba53a2951bda8bded6ead3bf297))
+
+- **options**: Resolve appium-prefixed default capabilities in get_capability
+  ([#1478](https://github.com/appium/python-client/pull/1478),
+  [`f271de2`](https://github.com/appium/python-client/commit/f271de28c83f5ba53a2951bda8bded6ead3bf297))
+
+
 ## v6.7.10 (2026-12-18)
 
 ### Bug Fixes

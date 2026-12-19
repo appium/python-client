@@ -12,7 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import contextlib
 import copy
+import inspect
 from collections.abc import Callable, Generator
 from ipaddress import AddressValueError, IPv6Address
 from typing import TYPE_CHECKING, Any
@@ -117,9 +119,8 @@ class ExtensionBase:
         #. Remove added commands (if needed)
             .. code-block:: python
 
-                # New commands are added by `setattr`. They remain in the module,
-                # so you should explicitly delete them to define the same name method
-                # with different arguments or process in the method.
+                # New commands are added to the driver instance by `setattr`.
+                # They remain on that driver until you explicitly delete them.
                 driver.delete_extensions()
 
 
@@ -282,6 +283,9 @@ class WebDriver(
             command_executor=command_executor, client_config=client_config
         )
         self._existing_session = _existing_session
+        # The commands registered for this driver's extensions, by method name. The connection's command table
+        # can be shared with other drivers, so 'execute' looks an extension's command up here first.
+        self._extension_commands: dict[str, str] = {}
         super().__init__(
             command_executor=command_executor,
             options=options,  # type: ignore[arg-type]
@@ -309,16 +313,17 @@ class WebDriver(
         self._absent_extensions: set[str] = set()
 
         self._extensions = extensions or []
-        for extension in self._extensions:
-            instance = extension(self.execute)
-            method_name = instance.method_name()
-            if hasattr(WebDriver, method_name):
-                logger.debug(f"Overriding the method '{method_name}'")
-
-            # add a new method named 'instance.method_name()' and call it
-            setattr(WebDriver, method_name, getattr(instance, method_name))
-            method, url_cmd = instance.add_command()
-            self.command_executor.add_command(method_name, method.upper(), url_cmd)
+        try:
+            # One at a time, so an extension can already use the earlier ones in its constructor
+            for extension in self._extensions:
+                self._add_extension(extension(self.execute))
+        except Exception:
+            self.delete_extensions()
+            if _existing_session is None:
+                # Don't leave the session this driver has just created running
+                with contextlib.suppress(Exception):
+                    self.quit()
+            raise
 
     @classmethod
     def attach_to(
@@ -354,13 +359,31 @@ class WebDriver(
             self, by: str | By | RelativeBy = By.ID, value: str | dict | None = None
         ) -> list['MobileWebElement']: ...
 
+    def _add_extension(self, instance: ExtensionBase) -> None:
+        method_name = instance.method_name()
+        # A property can't be replaced on the driver instance, and the driver's own attributes,
+        # such as 'session_id' or 'command_executor', must not be.
+        is_driver_attribute = method_name in self.__dict__ and method_name not in self._extension_commands
+        if is_driver_attribute or isinstance(inspect.getattr_static(type(self), method_name, None), property):
+            raise ValueError(f"The extension method name '{method_name}' clashes with a property or an attribute of the driver")
+        if hasattr(type(self), method_name):
+            logger.debug(f"Overriding the method '{method_name}'")
+
+        function = getattr(instance, method_name)
+        method, url_cmd = instance.add_command()
+        # Named after its route, so it never replaces another command in a shared command table
+        command = f'{method.upper()} {url_cmd}'
+        self.command_executor.add_command(command, method.upper(), url_cmd)
+        self._extension_commands[method_name] = command
+        # add a new method named 'instance.method_name()' and call it
+        setattr(self, method_name, function)
+
     def delete_extensions(self) -> None:
-        """Delete extensions added in the class with 'setattr'"""
-        for extension in self._extensions:
-            instance = extension(self.execute)
-            method_name = instance.method_name()
-            if hasattr(WebDriver, method_name):
-                delattr(WebDriver, method_name)
+        """Delete extensions added to this driver with 'setattr'"""
+        for method_name in self._extension_commands:
+            if method_name in self.__dict__:
+                delattr(self, method_name)
+        self._extension_commands.clear()
 
     def _update_command_executor(self, keep_alive: bool) -> None:
         """Update command executor following directConnect feature"""
@@ -457,6 +480,8 @@ class WebDriver(
         self.caps = get_response_value('capabilities') or {}
 
     def execute(self, driver_command: str | Generator[dict[str, Any], Any, Any], params: dict[str, Any] | None = None) -> Any:
+        if isinstance(driver_command, str) and driver_command in self._extension_commands:
+            return super().execute(self._extension_commands[driver_command], params)
         if driver_command == Command.GET_CAPABILITIES:
             return self._get_session_capabilities(params)
         return super().execute(driver_command, params)

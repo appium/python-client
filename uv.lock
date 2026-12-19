@@ -249,7 +249,7 @@ modules = [
 
 [[package]]
 name = "appium-python-client-chromium-driver"
-version = "0.0.0"
+version = "1.0.0b1"
 source = { editable = "drivers/chromium" }
 dependencies = [
     { name = "appium-python-client" },

@@ -282,7 +282,7 @@ requires-dist = [{ name = "appium-python-client", editable = "." }]
 
 [[package]]
 name = "appium-python-client-flutter-integration-driver"
-version = "0.0.0"
+version = "1.0.0b1"
 source = { editable = "drivers/flutter_integration" }
 dependencies = [
     { name = "appium-python-client" },

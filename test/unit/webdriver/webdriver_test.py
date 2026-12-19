@@ -969,11 +969,149 @@ class TestWebDriverWebDriver:
             def add_command(self):
                 return 'get', '/session/$sessionId/path/to/custom/url'
 
+        httpretty.register_uri(
+            httpretty.GET,
+            appium_command('/session/1234567890/path/to/custom/url'),
+            body=json.dumps({'value': 'custom value'}),
+        )
+
         driver = ios_w3c_driver_with_extensions([CustomURLCommand])
-        assert driver.command_executor.get_command('test_command') == ('GET', '/session/$sessionId/path/to/custom/url')
+        assert driver.execute('test_command', {})['value'] == 'custom value'
 
         driver.delete_extensions()
-        assert driver.command_executor.get_command('test_command') is None
+        with pytest.raises(AssertionError, match='Unrecognised command test_command'):
+            driver.execute('test_command', {})
+
+    @httpretty.activate
+    def test_command_routes_are_isolated_on_a_shared_connection(self):
+        class CustomRefreshCommand(ExtensionBase):
+            def method_name(self):
+                return 'refresh'
+
+            def refresh(self):
+                return self.execute()['value']
+
+            def add_command(self):
+                return 'get', '/session/$sessionId/path/to/custom/refresh'
+
+        class OtherRefreshCommand(CustomRefreshCommand):
+            def add_command(self):
+                return 'get', '/session/$sessionId/path/to/other/refresh'
+
+        for session_id in ('session-a', 'session-b', 'session-c'):
+            for name in ('custom', 'other'):
+                httpretty.register_uri(
+                    httpretty.GET,
+                    appium_command(f'/session/{session_id}/path/to/{name}/refresh'),
+                    body=json.dumps({'value': name}),
+                )
+            httpretty.register_uri(
+                httpretty.POST, appium_command(f'/session/{session_id}/refresh'), body=json.dumps({'value': None})
+            )
+
+        connection = AppiumConnection(SERVER_URL_BASE)
+        driver_a = WebDriver.attach_to('session-a', connection, extensions=[CustomRefreshCommand])
+        driver_b = WebDriver.attach_to('session-b', connection, extensions=[OtherRefreshCommand])
+        driver_c = WebDriver.attach_to('session-c', connection)
+
+        def assert_refresh_route(driver, method, path):
+            driver.refresh()
+            assert (httpretty.last_request().method, httpretty.last_request().path) == (method, path)
+
+        assert_refresh_route(driver_a, 'GET', '/session/session-a/path/to/custom/refresh')
+        assert_refresh_route(driver_b, 'GET', '/session/session-b/path/to/other/refresh')
+        assert_refresh_route(driver_c, 'POST', '/session/session-c/refresh')
+
+        driver_a.delete_extensions()
+        assert_refresh_route(driver_a, 'POST', '/session/session-a/refresh')
+        assert_refresh_route(driver_b, 'GET', '/session/session-b/path/to/other/refresh')
+        assert_refresh_route(driver_c, 'POST', '/session/session-c/refresh')
+
+    @httpretty.activate
+    def test_extension_can_use_an_earlier_one_in_its_constructor(self):
+        values_seen_by_second = []
+
+        class FirstCommand(ExtensionBase):
+            def method_name(self):
+                return 'first_command'
+
+            def first_command(self):
+                return self.execute()['value']
+
+            def add_command(self):
+                return 'get', '/session/$sessionId/path/to/first'
+
+        class SecondCommand(ExtensionBase):
+            def __init__(self, execute):
+                super().__init__(execute)
+                values_seen_by_second.append(execute('first_command', {})['value'])
+
+            def method_name(self):
+                return 'second_command'
+
+            def second_command(self):
+                return self.execute()['value']
+
+            def add_command(self):
+                return 'get', '/session/$sessionId/path/to/second'
+
+        for name in ('first', 'second'):
+            httpretty.register_uri(
+                httpretty.GET, appium_command(f'/session/1234567890/path/to/{name}'), body=json.dumps({'value': name})
+            )
+
+        driver = ios_w3c_driver_with_extensions([FirstCommand, SecondCommand])
+        assert values_seen_by_second == ['first']
+        assert driver.first_command() == 'first'
+        assert driver.second_command() == 'second'
+
+    @httpretty.activate
+    def test_failing_extension_removes_the_earlier_ones(self):
+        drivers = []
+
+        class FirstCommand(ExtensionBase):
+            def __init__(self, execute):
+                super().__init__(execute)
+                drivers.append(execute.__self__)
+
+            def method_name(self):
+                return 'first_command'
+
+            def first_command(self):
+                return self.execute()['value']
+
+            def add_command(self):
+                return 'get', '/session/$sessionId/path/to/first'
+
+        class FailingCommand(ExtensionBase):
+            def __init__(self, execute):
+                raise RuntimeError('broken extension')
+
+        httpretty.register_uri(
+            httpretty.POST,
+            appium_command('/session'),
+            body=json.dumps({'sessionId': '1234567890', 'capabilities': {}}),
+        )
+        httpretty.register_uri(httpretty.DELETE, appium_command('/session/1234567890'), body=json.dumps({'value': None}))
+        extensions = [FirstCommand, FailingCommand]
+
+        with pytest.raises(RuntimeError, match='broken extension'):
+            webdriver.Remote(SERVER_URL_BASE, options=UiAutomator2Options(), extensions=extensions)
+        # the session that the driver has just created is not left running
+        assert httpretty.last_request().method == 'DELETE'
+        assert httpretty.last_request().path == '/session/1234567890'
+
+        # a session the driver is attached to is shared, so it is not ended
+        requests_before_attach = len(httpretty.latest_requests())
+        with pytest.raises(RuntimeError, match='broken extension'):
+            WebDriver.attach_to('1234567890', SERVER_URL_BASE, extensions=extensions)
+        assert len(httpretty.latest_requests()) == requests_before_attach
+
+        assert len(drivers) == 2
+        for driver in drivers:
+            assert not hasattr(driver, 'first_command')
+            with pytest.raises(AssertionError, match='Unrecognised command first_command'):
+                driver.execute('first_command', {})
 
     @httpretty.activate
     def test_create_session_with_custom_connection(self):

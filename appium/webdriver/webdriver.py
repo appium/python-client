@@ -271,6 +271,9 @@ class WebDriver(
             command_executor=command_executor, client_config=client_config
         )
         self._existing_session = _existing_session
+        # The commands registered for this driver's extensions, by method name. The connection's command table
+        # can be shared with other drivers, so 'execute' looks an extension's command up here first.
+        self._extension_commands: dict[str, str] = {}
         super().__init__(
             command_executor=command_executor,
             options=options,  # type: ignore[arg-type]
@@ -297,38 +300,17 @@ class WebDriver(
         self._absent_extensions: set[str] = set()
 
         self._extensions = extensions or []
-        # Each extension is constructed once, after the session has started, and that instance is used throughout
-        instances = [extension(self.execute) for extension in self._extensions]
-        for instance in instances:
-            method_name = instance.method_name()
-            # A property can't be replaced on the driver instance, and the driver's own attributes,
-            # such as 'session_id' or 'command_executor', must not be.
-            if method_name in self.__dict__ or isinstance(inspect.getattr_static(type(self), method_name, None), property):
-                if _existing_session is None:
-                    # Don't leave the session this driver has just created running
-                    with contextlib.suppress(Exception):
-                        self.quit()
-                raise ValueError(
-                    f"The extension method name '{method_name}' clashes with a property or an attribute of the driver"
-                )
-
-        if instances:
-            # Selenium's connections share one command table. This driver gets its own copy, so the routes
-            # its extensions add or replace, and restore in delete_extensions, don't affect other drivers.
-            self.command_executor._commands = dict(self.command_executor._commands)
-
-        # The command routes the extensions replace, e.g. Selenium's 'refresh', to restore them in delete_extensions
-        self._overridden_commands: dict[str, tuple[str, str] | None] = {}
-        for instance in instances:
-            method_name = instance.method_name()
-            if hasattr(type(self), method_name):
-                logger.debug(f"Overriding the method '{method_name}'")
-
-            # add a new method named 'instance.method_name()' and call it
-            setattr(self, method_name, getattr(instance, method_name))
-            method, url_cmd = instance.add_command()
-            self._overridden_commands.setdefault(method_name, self.command_executor.get_command(method_name))
-            self.command_executor.add_command(method_name, method.upper(), url_cmd)
+        try:
+            # One at a time, so an extension can already use the earlier ones in its constructor
+            for extension in self._extensions:
+                self._add_extension(extension(self.execute))
+        except Exception:
+            self.delete_extensions()
+            if _existing_session is None:
+                # Don't leave the session this driver has just created running
+                with contextlib.suppress(Exception):
+                    self.quit()
+            raise
 
     @classmethod
     def attach_to(
@@ -364,17 +346,31 @@ class WebDriver(
             self, by: str | By | RelativeBy = By.ID, value: str | dict | None = None
         ) -> list['MobileWebElement']: ...
 
+    def _add_extension(self, instance: ExtensionBase) -> None:
+        method_name = instance.method_name()
+        # A property can't be replaced on the driver instance, and the driver's own attributes,
+        # such as 'session_id' or 'command_executor', must not be.
+        is_driver_attribute = method_name in self.__dict__ and method_name not in self._extension_commands
+        if is_driver_attribute or isinstance(inspect.getattr_static(type(self), method_name, None), property):
+            raise ValueError(f"The extension method name '{method_name}' clashes with a property or an attribute of the driver")
+        if hasattr(type(self), method_name):
+            logger.debug(f"Overriding the method '{method_name}'")
+
+        function = getattr(instance, method_name)
+        method, url_cmd = instance.add_command()
+        # Named after its route, so it never replaces another command in a shared command table
+        command = f'{method.upper()} {url_cmd}'
+        self.command_executor.add_command(command, method.upper(), url_cmd)
+        self._extension_commands[method_name] = command
+        # add a new method named 'instance.method_name()' and call it
+        setattr(self, method_name, function)
+
     def delete_extensions(self) -> None:
         """Delete extensions added to this driver with 'setattr'"""
-        for method_name, overridden_command in self._overridden_commands.items():
+        for method_name in self._extension_commands:
             if method_name in self.__dict__:
                 delattr(self, method_name)
-            if overridden_command is None:
-                # The route was added by the extension, in this driver's own copy of the command table
-                self.command_executor._commands.pop(method_name, None)
-            else:
-                self.command_executor.add_command(method_name, *overridden_command)
-        self._overridden_commands.clear()
+        self._extension_commands.clear()
 
     def _update_command_executor(self, keep_alive: bool) -> None:
         """Update command executor following directConnect feature"""
@@ -469,6 +465,8 @@ class WebDriver(
         self.caps = get_response_value('capabilities') or {}
 
     def execute(self, driver_command: str | Generator[dict[str, Any], Any, Any], params: dict[str, Any] | None = None) -> Any:
+        if isinstance(driver_command, str) and driver_command in self._extension_commands:
+            return super().execute(self._extension_commands[driver_command], params)
         if driver_command == Command.GET_CAPABILITIES:
             return self._get_session_capabilities(params)
         return super().execute(driver_command, params)

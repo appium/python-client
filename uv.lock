@@ -378,7 +378,7 @@ requires-dist = [
 
 [[package]]
 name = "appium-python-client-uiautomator2-driver"
-version = "0.0.0"
+version = "1.0.0b1"
 source = { editable = "drivers/uiautomator2" }
 dependencies = [
     { name = "appium-python-client" },

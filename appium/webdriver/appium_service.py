@@ -227,19 +227,27 @@ def is_service_listening(url: str, timeout: float = 5, custom_validator: Callabl
     Returns:
         True if Appium server is running before the timeout
     """
-    time_started_sec = time.perf_counter()
-    conn = urllib3.PoolManager(timeout=1.0)
-    while time.perf_counter() < time_started_sec + timeout:
+    deadline = time.perf_counter() + timeout
+    # The polling loop handles retries. Keep redirect handling, but don't let
+    # connection retries or Retry-After sleeps consume the startup timeout.
+    retries = urllib3.Retry.DEFAULT.new(connect=0, read=0, other=0, respect_retry_after_header=False)
+    conn = urllib3.PoolManager(retries=retries)
+    while time.perf_counter() < deadline:
         if custom_validator is not None:
             custom_validator()
-        # noinspection PyUnresolvedReferences
+        remaining = deadline - time.perf_counter()
+        if remaining <= 0:
+            break
         try:
-            resp = conn.request('GET', url)
+            resp = conn.request('GET', url, timeout=urllib3.Timeout(total=min(1.0, remaining)))
             if resp.status < HTTP_STATUS_ERROR:
-                return True
+                return time.perf_counter() < deadline
         except urllib3.exceptions.HTTPError:
             pass
-        time.sleep(STATE_CHECK_INTERVAL_MS / 1000.0)
+        remaining = deadline - time.perf_counter()
+        if remaining <= 0:
+            break
+        time.sleep(min(STATE_CHECK_INTERVAL_MS / 1000.0, remaining))
     return False
 
 

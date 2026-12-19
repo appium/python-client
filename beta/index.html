@@ -2588,7 +2588,8 @@
 <div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">appium</span><span class="w"> </span><span class="kn">import</span> <span class="n">webdriver</span>
 </span></code></pre></div>
 <p>Since v7 the client is modular: the core <code>Appium-Python-Client</code> holds the WebDriver, options and extension machinery, and every automation
-driver and plugin is its own distribution that you install next to it (for example <code>Appium-Python-Client[uiautomator2]</code>).</p>
+driver and plugin is its own distribution that you install next to it (for example <code>Appium-Python-Client[uiautomator2]</code>). The core alone also runs a session with any Appium driver
+(<a href="getting-started/first-session/#core-only-any-appium-driver">core only</a>).</p>
 <ul>
 <li><strong><a href="getting-started/installation/">Installation</a></strong>: the core, the drivers and plugins, and their extras.</li>
 <li><strong><a href="getting-started/first-session/">First session</a></strong>: start a session and find an element.</li>

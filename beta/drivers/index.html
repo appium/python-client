@@ -2791,8 +2791,9 @@ has strategies of its own, a locator class.</p>
 </tr>
 </tbody>
 </table>
-<p>For a platform that has no driver class, use the generic <code>appium.webdriver.Remote</code> with
-<a class="autorefs autorefs-internal" title="AppiumOptions" href="../api/appium.options.common.base/#appium.options.common.base.AppiumOptions"><code>AppiumOptions</code></a> and the capabilities you need: any Appium driver works with it.</p>
+<p>The driver extra is optional: the core alone runs a session with any Appium driver, through the generic <code>appium.webdriver.Remote</code>
+with <a class="autorefs autorefs-internal" title="AppiumOptions" href="../api/appium.options.common.base/#appium.options.common.base.AppiumOptions"><code>AppiumOptions</code></a>, <code>AppiumBy</code> locators and <code>mobile:</code> commands. Use it for a platform that
+has no driver class; see <a href="../getting-started/first-session/#core-only-any-appium-driver">Core only</a>.</p>
 <p>The plugins are on the <a href="../plugins/">plugins</a> pages.</p>
 
 

@@ -701,6 +701,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#core-only-any-appium-driver" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Core Only: Any Appium Driver
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#available-options" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2615,6 +2626,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#core-only-any-appium-driver" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Core Only: Any Appium Driver
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#available-options" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2719,9 +2741,8 @@
 <h1 id="first-session">First session<a class="headerlink" href="#first-session" title="Permanent link">&para;</a></h1>
 <p>The Appium Python Client is fully compliant with the WebDriver Protocol
 including several helpers to make mobile testing in Python easier.</p>
-<p>To use the new functionality now, and to use the superset of functions, instead of
-including the Selenium <code>webdriver</code> module in your test code, use that from
-Appium instead.</p>
+<p>To use the Appium commands, instead of including the Selenium <code>webdriver</code> module in your test code,
+use that from Appium instead.</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">appium</span><span class="w"> </span><span class="kn">import</span> <span class="n">webdriver</span>
 </span></code></pre></div>
 <p>From there much of your test code will work with no change.</p>
@@ -2824,6 +2845,56 @@ environment:</p>
 </span><span id="__span-1-95"><a id="__codelineno-1-95" name="__codelineno-1-95" href="#__codelineno-1-95"></a>        <span class="n">el</span><span class="o">.</span><span class="n">click</span><span class="p">()</span>
 </span></code></pre></div>
 <p>With the WinCore driver, use <code>WincoreBy.WINDOWS_UI_AUTOMATION</code> (<code>from appium.drivers.wincore import WincoreBy</code>) to find Windows elements by a UI Automation condition.</p>
+<h2 id="core-only-any-appium-driver">Core Only: Any Appium Driver<a class="headerlink" href="#core-only-any-appium-driver" title="Permanent link">&para;</a></h2>
+<p>The core <code>Appium-Python-Client</code> alone, with no driver extra, can run a session with <strong>any</strong> Appium driver, because the session
+is created by the server from the capabilities. Use the generic <code>webdriver.Remote</code> with
+<a class="autorefs autorefs-internal" title="AppiumOptions" href="../../api/appium.options.common.base/#appium.options.common.base.AppiumOptions"><code>AppiumOptions</code></a>:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">appium</span><span class="w"> </span><span class="kn">import</span> <span class="n">webdriver</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">appium.options.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">AppiumOptions</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">appium.webdriver.common.appiumby</span><span class="w"> </span><span class="kn">import</span> <span class="n">AppiumBy</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">options</span> <span class="o">=</span> <span class="n">AppiumOptions</span><span class="p">()</span><span class="o">.</span><span class="n">load_capabilities</span><span class="p">(</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="p">{</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>        <span class="s1">'platformName'</span><span class="p">:</span> <span class="s1">'Android'</span><span class="p">,</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>        <span class="s1">'appium:automationName'</span><span class="p">:</span> <span class="s1">'UiAutomator2'</span><span class="p">,</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>        <span class="s1">'appium:app'</span><span class="p">:</span> <span class="s1">'/path/to/test-app.apk'</span><span class="p">,</span>  <span class="c1"># launched on start, so the lookups below see its screen</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    <span class="p">}</span>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="p">)</span>
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">driver</span> <span class="o">=</span> <span class="n">webdriver</span><span class="o">.</span><span class="n">Remote</span><span class="p">(</span><span class="s1">'http://127.0.0.1:4723'</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="n">options</span><span class="p">)</span>
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="n">driver</span><span class="o">.</span><span class="n">find_element</span><span class="p">(</span><span class="n">AppiumBy</span><span class="o">.</span><span class="n">ACCESSIBILITY_ID</span><span class="p">,</span> <span class="s1">'Login'</span><span class="p">)</span>
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="c1"># a strategy of the server driver, which the core has no constant for</span>
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="n">driver</span><span class="o">.</span><span class="n">find_element</span><span class="p">(</span><span class="n">AppiumBy</span><span class="o">.</span><span class="n">of</span><span class="p">(</span><span class="s1">'-android predicate string'</span><span class="p">),</span> <span class="s2">"text == 'Login'"</span><span class="p">)</span>
+</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="c1"># a command without a method goes through the `mobile:` commands</span>
+</span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="n">driver</span><span class="o">.</span><span class="n">execute_script</span><span class="p">(</span><span class="s1">'mobile: activateApp'</span><span class="p">,</span> <span class="p">{</span><span class="s1">'appId'</span><span class="p">:</span> <span class="s1">'com.example'</span><span class="p">})</span>
+</span><span id="__span-2-19"><a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="n">driver</span><span class="o">.</span><span class="n">quit</span><span class="p">()</span>
+</span></code></pre></div>
+<p>This is enough for a driver that has no client class (for example a third-party one). Compared with the
+<a href="../../drivers/">driver classes</a>, the generic driver has no:</p>
+<table>
+<thead>
+<tr>
+<th>Generic (core only)</th>
+<th>With the driver extra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AppiumOptions</code> and <code>appium:</code>-prefixed capabilities</td>
+<td>The typed options class, for example <code>UiAutomator2Options</code></td>
+</tr>
+<tr>
+<td><code>AppiumBy</code> locators and <code>AppiumBy.of('&lt;strategy&gt;')</code></td>
+<td>The <code>*By</code> class of the driver, for example <code>UiAutomator2By</code></td>
+</tr>
+<tr>
+<td><code>driver.execute_script('mobile: ...', {...})</code></td>
+<td>The same commands as methods, for example <code>driver.activate_app()</code></td>
+</tr>
+</tbody>
+</table>
+<p>Sessions, capabilities, status, settings, contexts, logs, W3C actions and <a href="../../extending/driver-client/">extensions</a> are
+in the core and work the same way. See <a href="../installation/">Installation</a> to add a driver extra.</p>
 <h2 id="available-options">Available <code>options</code><a class="headerlink" href="#available-options" title="Permanent link">&para;</a></h2>
 <p>Appium Python Client has a common options class named <a class="autorefs autorefs-internal" title="AppiumOptions" href="../../api/appium.options.common.base/#appium.options.common.base.AppiumOptions"><code>AppiumOptions</code></a> but the available commands are minimal.
 It does not have driver/automationName specific commands unless adding commands with <code>add_command</code> method.</p>

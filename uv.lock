@@ -304,7 +304,7 @@ requires-dist = [{ name = "appium-python-client", editable = "." }]
 
 [[package]]
 name = "appium-python-client-gecko-driver"
-version = "0.0.0"
+version = "1.0.0b1"
 source = { editable = "drivers/gecko" }
 dependencies = [
     { name = "appium-python-client" },

@@ -1,7 +1,7 @@
 [project]
 name = "appium-python-client-wincore-driver"
 description = "Appium Python client: WinCore driver (Windows desktop automation)"
-version = "0.0.0"
+version = "1.0.0-beta.1"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]

@@ -67,16 +67,66 @@ class TestAppiumService:
 
         assert result == '/opt/appium/build/lib/main.js'
         check_output.assert_called_once_with(
-            ['/usr/bin/node', '-e', f'console.log(require.resolve("{appium_service.MAIN_SCRIPT_PATH}"))']
+            ['/usr/bin/node', '-e', f'console.log(require.resolve("{appium_service.MAIN_SCRIPT_PATH}"))'],
+            stderr=appium_service.sp.PIPE,
         )
 
     def test_get_main_script_raises_when_npm_missing_and_node_resolve_fails(self, monkeypatch):
-        err = appium_service.sp.CalledProcessError(1, ['node'], output=b'Cannot find module')
+        err = appium_service.sp.CalledProcessError(
+            1, ['node'], output=b'', stderr=b"Error: Cannot find module 'appium/build/lib/main.js'\n"
+        )
+        check_output = Mock(side_effect=err)
         monkeypatch.setattr(appium_service.shutil, 'which', lambda cmd: None)
-        monkeypatch.setattr(appium_service.sp, 'check_output', Mock(side_effect=err))
+        monkeypatch.setattr(appium_service.sp, 'check_output', check_output)
 
-        with pytest.raises(AppiumServiceError, match='Cannot find module'):
+        with pytest.raises(AppiumServiceError) as excinfo:
             appium_service.get_main_script(node='/usr/bin/node', npm=None)
+
+        msg = str(excinfo.value)
+        assert 'npm executable was not found in PATH' in msg
+        assert 'main_script' in msg
+        assert "Cannot find module 'appium/build/lib/main.js'" in msg
+        check_output.assert_called_once_with(
+            ['/usr/bin/node', '-e', f'console.log(require.resolve("{appium_service.MAIN_SCRIPT_PATH}"))'],
+            stderr=appium_service.sp.PIPE,
+        )
+
+    def test_get_main_script_raises_when_npm_available_and_node_resolve_fails(self, monkeypatch):
+        err = appium_service.sp.CalledProcessError(
+            1, ['node'], output=b'', stderr=b"Error: Cannot find module 'appium/build/lib/main.js'\n"
+        )
+        check_output = Mock(side_effect=[b'/global/node_modules\n', b'/local/node_modules\n', err])
+        monkeypatch.setattr(appium_service.os.path, 'exists', lambda path: False)
+        monkeypatch.setattr(appium_service.sp, 'check_output', check_output)
+
+        with pytest.raises(AppiumServiceError) as excinfo:
+            appium_service.get_main_script(node='/usr/bin/node', npm='/usr/bin/npm')
+
+        msg = str(excinfo.value)
+        assert 'not found via npm (/usr/bin/npm)' in msg
+        assert "Cannot find module 'appium/build/lib/main.js'" in msg
+
+    @pytest.mark.parametrize(
+        ('npm_kwarg', 'expect_npm_in_msg'),
+        [({}, False), ({'npm': '/usr/bin/npm'}, True)],
+    )
+    def test_start_failure_message_only_includes_npm_when_supplied(self, monkeypatch, npm_kwarg, expect_npm_in_msg):
+        process = Mock()
+        process.poll.return_value = 1
+        monkeypatch.setattr(appium_service.sp, 'Popen', Mock(return_value=process))
+
+        with pytest.raises(AppiumServiceError) as excinfo:
+            AppiumService().start(
+                node='/usr/bin/node',
+                main_script='/opt/appium/main.js',
+                timeout_ms=0,
+                stderr=appium_service.sp.DEVNULL,
+                **npm_kwarg,
+            )
+
+        msg = str(excinfo.value)
+        assert ("'npm' (/usr/bin/npm)" in msg) is expect_npm_in_msg
+        assert "'npm' (None)" not in msg
 
     @pytest.mark.parametrize(
         ('status', 'expected_result', 'expected_elapsed', 'expected_requests'),

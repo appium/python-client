@@ -63,8 +63,12 @@ class AppiumService:
                 which is inherited from the parent process, is assigned by default.
             node (str): The full path to the main NodeJS executable. The service will try
                 to retrieve it automatically if not provided.
-            npm (str): The full path to the Node Package Manager (npm) script. The service will try
-                to retrieve it automatically if not provided.
+            npm (str): The full path to the Node Package Manager (npm) script. Used only
+                when `main_script` is not provided to locate Appium via `npm root`;
+                retrieved automatically from PATH if available. Without `npm`, automatic
+                resolution only finds Appium if Node can resolve it (for example via
+                `NODE_PATH` or a local `node_modules` directory) rather than a global npm
+                install, so pass `main_script` explicitly or set `NODE_PATH`.
             stdout (int): Check the documentation for subprocess.Popen for more details.
                 The default value is subprocess.DEVNULL on Windows and subprocess.PIPE on other platforms.
             stderr (int): Check the documentation for subprocess.Popen for more details.
@@ -74,7 +78,8 @@ class AppiumService:
                 60000 ms by default.
             main_script (str): The full path to the main Appium executable
                 (usually located at build/lib/main.js). If not set
-                then the service tries to detect the path automatically.
+                then the service tries to detect the path automatically via `npm` or Node
+                module resolution (`NODE_PATH` / local `node_modules`).
             args (str): List of Appium arguments (all must be strings). Check
                 https://appium.io/docs/en/writing-running-appium/server-args/ for more details
                 about possible arguments and their values.
@@ -101,9 +106,10 @@ class AppiumService:
         self._cmd = args
         self._process = sp.Popen(args=args, stdout=stdout, stderr=stderr, env=env)
         error_msg: str | None = None
+        npm_arg = f", 'npm' ({npm})" if npm else ''
         startup_failure_msg = (
             'Appium server process is unable to start. Make sure proper values have been '
-            f"provided to 'node' ({node}), 'npm' ({npm}) and 'main_script' ({main_script}) "
+            f"provided to 'node' ({node}){npm_arg} and 'main_script' ({main_script}) "
             f'method arguments.'
         )
         if timeout_ms > 0:
@@ -281,12 +287,33 @@ def get_main_script(node: str | None, npm: str | None) -> str:
         node_path = node or get_node()
         try:
             result = (
-                sp.check_output([node_path, '-e', f'console.log(require.resolve("{MAIN_SCRIPT_PATH}"))'])
+                sp.check_output(
+                    [node_path, '-e', f'console.log(require.resolve("{MAIN_SCRIPT_PATH}"))'],
+                    stderr=sp.PIPE,
+                )
                 .decode('utf-8')
                 .strip()
             )
         except sp.CalledProcessError as e:
-            raise AppiumServiceError(e.output) from e
+            raw_output = e.stderr or e.output or b''
+            details = (
+                raw_output.decode('utf-8', errors='replace').strip()
+                if isinstance(raw_output, bytes)
+                else str(raw_output).strip()
+            )
+            if npm_path is None:
+                msg = (
+                    f'Cannot locate Appium main script ({MAIN_SCRIPT_PATH}): npm executable was not found in PATH '
+                    f'and Node could not resolve it. Provide main_script or ensure Appium is resolvable via NODE_PATH.'
+                )
+            else:
+                msg = (
+                    f'Cannot locate Appium main script ({MAIN_SCRIPT_PATH}): not found via npm ({npm_path}) '
+                    f'and Node could not resolve it. Provide main_script or ensure Appium is installed.'
+                )
+            if details:
+                msg = f'{msg}\nOriginal error: {details}'
+            raise AppiumServiceError(msg) from e
     return result
 
 

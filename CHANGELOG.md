@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v6.7.12 (2026-12-20)
+
+### Bug Fixes
+
+- Respect remaining time when polling Appium service status
+  ([#1480](https://github.com/appium/python-client/pull/1480),
+  [`f810ae9`](https://github.com/appium/python-client/commit/f810ae95177d40dd83b9a48d30bfc3ed6ec1dd3a))
+
+
 ## v6.7.11 (2026-12-19)
 
 ### Bug Fixes

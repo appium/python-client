@@ -14,7 +14,7 @@
 
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from unittest.mock import Mock, call
+from unittest.mock import ANY, Mock, call
 
 import pytest
 from selenium.webdriver.remote.remote_connection import urllib3
@@ -73,7 +73,9 @@ class TestAppiumService:
 
         assert service.is_listening is expected_result
         assert clock.perf_counter.return_value == expected_elapsed
-        assert connection.request.call_args_list == [call('GET', 'http://127.0.0.1:4723/status')] * expected_requests
+        assert (
+            connection.request.call_args_list == [call('GET', 'http://127.0.0.1:4723/status', timeout=ANY)] * expected_requests
+        )
 
     def test_is_service_listening_uses_get_when_server_rejects_head(self):
         received: list[tuple[str, str]] = []
@@ -128,7 +130,33 @@ class TestAppiumService:
         monkeypatch.setattr(appium_service.urllib3, 'PoolManager', Mock(return_value=connection))
 
         assert is_service_listening('http://127.0.0.1:4723/status', timeout=5.0) is True
-        assert connection.request.call_args_list == [call('GET', 'http://127.0.0.1:4723/status')] * 3
+        assert connection.request.call_args_list == [call('GET', 'http://127.0.0.1:4723/status', timeout=ANY)] * 3
+
+    @pytest.mark.parametrize(('elapsed', 'status', 'sleep'), [(0.125, 503, 0.125), (0.375, 200, None)])
+    def test_status_poll_respects_remaining_time(self, monkeypatch, elapsed, status, sleep):
+        clock = Mock()
+        clock.perf_counter.return_value = 0.0
+
+        def advance_time(seconds):
+            clock.perf_counter.return_value += seconds
+
+        def get_status(*args, **kwargs):
+            advance_time(elapsed)
+            return Mock(status=status)
+
+        clock.sleep.side_effect = advance_time
+        monkeypatch.setattr(appium_service, 'time', clock)
+        connection = Mock()
+        connection.request.side_effect = get_status
+        monkeypatch.setattr(appium_service.urllib3, 'PoolManager', Mock(return_value=connection))
+
+        assert is_service_listening('http://127.0.0.1:4723/status', timeout=0.25) is False
+        if sleep is None:
+            clock.sleep.assert_not_called()
+        else:
+            clock.sleep.assert_called_once_with(sleep)
+        connection.request.assert_called_once()
+        assert connection.request.call_args.kwargs['timeout'].total == 0.25
 
     def test_is_service_listening_propagates_custom_validator_error(self, monkeypatch):
         connection = Mock()

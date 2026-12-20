@@ -70,7 +70,8 @@ class AppiumService:
             stderr (int): Check the documentation for subprocess.Popen for more details.
                 The default value is subprocess.DEVNULL on Windows and subprocess.PIPE on other platforms.
             timeout_ms (int): The maximum time to wait until Appium process starts listening
-                for HTTP connections. If set to zero or a negative number then no wait will be applied.
+                for HTTP connections. A successful status response received at or after the deadline
+                counts as a timeout. A zero or negative value skips the check.
                 60000 ms by default.
             main_script (str): The full path to the main Appium executable
                 (usually located at build/lib/main.js). If not set
@@ -225,7 +226,8 @@ def is_service_listening(url: str, timeout: float = 5, custom_validator: Callabl
         custom_validator: Custom callable method to be executed upon each validation loop before the timeout happens
 
     Returns:
-        True if Appium server is running before the timeout
+        True only if a successful status response is received before the deadline.
+        A response received at or after the deadline returns False, even if the request started earlier.
     """
     deadline = time.perf_counter() + timeout
     # The polling loop handles retries. Keep redirect handling, but don't let

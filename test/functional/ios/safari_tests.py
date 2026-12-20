@@ -40,7 +40,9 @@ def driver() -> Generator['WebDriver', None, None]:
 
     client_config = AppiumClientConfig(remote_server_addr=SERVER_URL_BASE)
     client_config.timeout = 600
-    with webdriver.Remote(options=options, client_config=client_config) as driver:
+    driver = webdriver.Remote(options=options, client_config=client_config)
+
+    with driver:
         # A fresh iOS 17.4 simulator may not expose the webview until Safari restarts.
         driver.terminate_app('com.apple.mobilesafari')
         driver.activate_app('com.apple.mobilesafari')

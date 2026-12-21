@@ -69,6 +69,7 @@ class TestAppiumService:
         check_output.assert_called_once_with(
             ['/usr/bin/node', '-e', f'console.log(require.resolve("{appium_service.MAIN_SCRIPT_PATH}"))'],
             stderr=appium_service.sp.PIPE,
+            env=None,
         )
 
     def test_get_main_script_raises_when_npm_missing_and_node_resolve_fails(self, monkeypatch):
@@ -89,6 +90,7 @@ class TestAppiumService:
         check_output.assert_called_once_with(
             ['/usr/bin/node', '-e', f'console.log(require.resolve("{appium_service.MAIN_SCRIPT_PATH}"))'],
             stderr=appium_service.sp.PIPE,
+            env=None,
         )
 
     def test_get_main_script_raises_when_npm_available_and_node_resolve_fails(self, monkeypatch):
@@ -105,6 +107,46 @@ class TestAppiumService:
         msg = str(excinfo.value)
         assert 'not found via npm (/usr/bin/npm)' in msg
         assert "Cannot find module 'appium/build/lib/main.js'" in msg
+
+    def test_get_main_script_passes_env_to_npm_and_node_lookups(self, monkeypatch):
+        custom_env = {'PATH': '/usr/bin', 'NODE_PATH': '/custom/node_modules'}
+        check_output = Mock(side_effect=[b'/global/node_modules\n', b'/local/node_modules\n', b'/custom/main.js\n'])
+        monkeypatch.setattr(appium_service.os.path, 'exists', lambda path: False)
+        monkeypatch.setattr(appium_service.sp, 'check_output', check_output)
+
+        result = appium_service.get_main_script(node='/usr/bin/node', npm='/usr/bin/npm', env=custom_env)
+
+        assert result == '/custom/main.js'
+        assert check_output.call_args_list == [
+            call(['/usr/bin/npm', 'root', '-g'], env=custom_env),
+            call(['/usr/bin/npm', 'root'], env=custom_env),
+            call(
+                ['/usr/bin/node', '-e', f'console.log(require.resolve("{appium_service.MAIN_SCRIPT_PATH}"))'],
+                stderr=appium_service.sp.PIPE,
+                env=custom_env,
+            ),
+        ]
+
+    def test_start_forwards_env_to_get_main_script(self, monkeypatch):
+        custom_env = {'PATH': '/usr/bin', 'NODE_PATH': '/custom/node_modules'}
+        process = Mock()
+        process.poll.return_value = None
+        popen = Mock(return_value=process)
+        check_output = Mock(return_value=b'/custom/node_modules/appium/build/lib/main.js\n')
+        monkeypatch.setattr(appium_service.shutil, 'which', lambda cmd: None)
+        monkeypatch.setattr(appium_service.sp, 'check_output', check_output)
+        monkeypatch.setattr(appium_service.sp, 'Popen', popen)
+
+        service = AppiumService()
+        service.start(node='/usr/bin/node', env=custom_env, timeout_ms=0)
+
+        check_output.assert_called_once_with(
+            ['/usr/bin/node', '-e', f'console.log(require.resolve("{appium_service.MAIN_SCRIPT_PATH}"))'],
+            stderr=appium_service.sp.PIPE,
+            env=custom_env,
+        )
+        assert popen.call_args.kwargs['args'] == ['/usr/bin/node', '/custom/node_modules/appium/build/lib/main.js']
+        assert popen.call_args.kwargs['env'] == custom_env
 
     @pytest.mark.parametrize(
         ('npm_kwarg', 'expect_npm_in_msg'),

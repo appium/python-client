@@ -18,7 +18,7 @@ import shutil
 import subprocess as sp
 import sys
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from ipaddress import IPv6Address, ip_address
 from typing import Any
 
@@ -94,7 +94,7 @@ class AppiumService:
         env = kwargs.get('env')
         node: str = kwargs.get('node') or get_node()
         npm: str | None = kwargs.get('npm')
-        main_script: str = kwargs.get('main_script') or get_main_script(node, npm)
+        main_script: str = kwargs.get('main_script') or get_main_script(node, npm, env=env)
         # A workaround for https://github.com/appium/python-client/issues/534
         default_std = sp.DEVNULL if sys.platform == 'win32' else sp.PIPE
         stdout = kwargs.get('stdout', default_std)
@@ -265,7 +265,29 @@ def get_npm() -> str:
     return result
 
 
-def get_main_script(node: str | None, npm: str | None) -> str:
+def get_main_script(
+    node: str | None,
+    npm: str | None,
+    env: Mapping[str, str] | None = None,
+) -> str:
+    """Resolve the path to the Appium server main script.
+
+    Searches for `appium/build/lib/main.js` via `npm root -g`, then `npm root`,
+    and falls back to Node's `require.resolve`. `npm` is optional: when omitted
+    and unavailable in PATH, resolution skips npm and uses Node directly.
+
+    Args:
+        node: Full path to the Node.js executable, or `None` to look it up in PATH.
+        npm: Full path to the npm executable, or `None` to look it up in PATH if available.
+        env: Environment variables mapping passed to lookup subprocesses, or `None`
+            to inherit the current process environment.
+
+    Returns:
+        Full path to the Appium main script.
+
+    Raises:
+        AppiumServiceError: If the main script cannot be located.
+    """
     result: str | None = None
     npm_path: str | None = npm
     if not npm_path:
@@ -276,7 +298,7 @@ def get_main_script(node: str | None, npm: str | None) -> str:
     if npm_path:
         for args in [['root', '-g'], ['root']]:
             try:
-                modules_root = sp.check_output([npm_path] + args).strip().decode('utf-8')
+                modules_root = sp.check_output([npm_path] + args, env=env).strip().decode('utf-8')
                 full_path = os.path.join(modules_root, *MAIN_SCRIPT_PATH.split('/'))
                 if os.path.exists(full_path):
                     result = full_path
@@ -290,6 +312,7 @@ def get_main_script(node: str | None, npm: str | None) -> str:
                 sp.check_output(
                     [node_path, '-e', f'console.log(require.resolve("{MAIN_SCRIPT_PATH}"))'],
                     stderr=sp.PIPE,
+                    env=env,
                 )
                 .decode('utf-8')
                 .strip()

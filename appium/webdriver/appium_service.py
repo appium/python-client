@@ -92,7 +92,7 @@ class AppiumService:
         self.stop()
 
         env = kwargs.get('env')
-        node: str = kwargs.get('node') or get_node()
+        node: str = kwargs.get('node') or get_node(env=env)
         npm: str | None = kwargs.get('npm')
         main_script: str = kwargs.get('main_script') or get_main_script(node, npm, env=env)
         # A workaround for https://github.com/appium/python-client/issues/534
@@ -249,15 +249,37 @@ def is_service_listening(url: str, timeout: float = 5, custom_validator: Callabl
     return False
 
 
-def get_node() -> str:
-    result = shutil.which('node')
+def _get_env_path(env: Mapping[str, str] | None) -> str | None:
+    if env is None:
+        return None
+    if sys.platform == 'win32':
+        for key, value in env.items():
+            if key.upper() == 'PATH':
+                return value
+        return None
+    return env.get('PATH')
+
+
+def _with_parent_path(env: Mapping[str, str] | None) -> Mapping[str, str] | None:
+    if env is None or _get_env_path(env) is not None:
+        return env
+    parent_path = _get_env_path(os.environ)
+    if parent_path is None:
+        return env
+    return {**env, 'PATH': parent_path}
+
+
+def get_node(env: Mapping[str, str] | None = None) -> str:
+    path = _get_env_path(env)
+    result = shutil.which('node') if path is None else shutil.which('node', path=path)
     if result is None:
         raise AppiumServiceError('NodeJS main executable cannot be found. Make sure it is installed and present in PATH')
     return result
 
 
-def get_npm() -> str:
-    result = shutil.which('npm')
+def get_npm(env: Mapping[str, str] | None = None) -> str:
+    path = _get_env_path(env)
+    result = shutil.which('npm') if path is None else shutil.which('npm', path=path)
     if result is None:
         raise AppiumServiceError(
             'Node Package Manager executable cannot be found. Make sure it is installed and present in PATH'
@@ -279,8 +301,10 @@ def get_main_script(
     Args:
         node: Full path to the Node.js executable, or `None` to look it up in PATH.
         npm: Full path to the npm executable, or `None` to look it up in PATH if available.
-        env: Environment variables mapping passed to lookup subprocesses, or `None`
-            to inherit the current process environment.
+        env: Environment variables mapping passed to lookup subprocesses (also used
+            for `PATH` when resolving `node` and `npm`), or `None` to inherit the
+            current process environment. If `env` omits `PATH`, the parent `PATH`
+            is preserved for lookup subprocesses.
 
     Returns:
         Full path to the Appium main script.
@@ -290,15 +314,16 @@ def get_main_script(
     """
     result: str | None = None
     npm_path: str | None = npm
+    lookup_env = _with_parent_path(env)
     if not npm_path:
         try:
-            npm_path = get_npm()
+            npm_path = get_npm(env=env)
         except AppiumServiceError:
             npm_path = None
     if npm_path:
         for args in [['root', '-g'], ['root']]:
             try:
-                modules_root = sp.check_output([npm_path] + args, env=env).strip().decode('utf-8')
+                modules_root = sp.check_output([npm_path] + args, env=lookup_env).strip().decode('utf-8')
                 full_path = os.path.join(modules_root, *MAIN_SCRIPT_PATH.split('/'))
                 if os.path.exists(full_path):
                     result = full_path
@@ -306,13 +331,13 @@ def get_main_script(
             except sp.CalledProcessError:
                 continue
     if result is None:
-        node_path = node or get_node()
+        node_path = node or get_node(env=env)
         try:
             result = (
                 sp.check_output(
                     [node_path, '-e', f'console.log(require.resolve("{MAIN_SCRIPT_PATH}"))'],
                     stderr=sp.PIPE,
-                    env=env,
+                    env=lookup_env,
                 )
                 .decode('utf-8')
                 .strip()

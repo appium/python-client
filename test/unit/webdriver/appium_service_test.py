@@ -133,13 +133,15 @@ class TestAppiumService:
         process.poll.return_value = None
         popen = Mock(return_value=process)
         check_output = Mock(return_value=b'/custom/node_modules/appium/build/lib/main.js\n')
-        monkeypatch.setattr(appium_service.shutil, 'which', lambda cmd: None)
+        which = Mock(return_value=None)
+        monkeypatch.setattr(appium_service.shutil, 'which', which)
         monkeypatch.setattr(appium_service.sp, 'check_output', check_output)
         monkeypatch.setattr(appium_service.sp, 'Popen', popen)
 
         service = AppiumService()
         service.start(node='/usr/bin/node', env=custom_env, timeout_ms=0)
 
+        which.assert_called_once_with('npm', path='/usr/bin')
         check_output.assert_called_once_with(
             ['/usr/bin/node', '-e', f'console.log(require.resolve("{appium_service.MAIN_SCRIPT_PATH}"))'],
             stderr=appium_service.sp.PIPE,
@@ -147,6 +149,57 @@ class TestAppiumService:
         )
         assert popen.call_args.kwargs['args'] == ['/usr/bin/node', '/custom/node_modules/appium/build/lib/main.js']
         assert popen.call_args.kwargs['env'] == custom_env
+
+    def test_get_main_script_preserves_parent_path_when_env_omits_path(self, monkeypatch):
+        caller_env = {'ANDROID_HOME': '/opt/android-sdk'}
+        expected_env = {'ANDROID_HOME': '/opt/android-sdk', 'PATH': '/parent/bin'}
+        check_output = Mock(side_effect=[b'/global/node_modules\n', b'/local/node_modules\n', b'/resolved/main.js\n'])
+        monkeypatch.setenv('PATH', '/parent/bin')
+        monkeypatch.setattr(appium_service.os.path, 'exists', lambda path: False)
+        monkeypatch.setattr(appium_service.sp, 'check_output', check_output)
+
+        result = appium_service.get_main_script(node='/usr/bin/node', npm='/usr/bin/npm', env=caller_env)
+
+        assert result == '/resolved/main.js'
+        assert caller_env == {'ANDROID_HOME': '/opt/android-sdk'}
+        assert check_output.call_args_list == [
+            call(['/usr/bin/npm', 'root', '-g'], env=expected_env),
+            call(['/usr/bin/npm', 'root'], env=expected_env),
+            call(
+                ['/usr/bin/node', '-e', f'console.log(require.resolve("{appium_service.MAIN_SCRIPT_PATH}"))'],
+                stderr=appium_service.sp.PIPE,
+                env=expected_env,
+            ),
+        ]
+
+    @pytest.mark.parametrize(
+        ('platform', 'env'),
+        [
+            ('linux', {'PATH': '/opt/node/bin'}),
+            ('win32', {'Path': r'C:\node\bin'}),
+        ],
+    )
+    def test_start_uses_env_path_for_node_and_npm_lookup(self, monkeypatch, platform, env):
+        expected_path = next(iter(env.values()))
+        which = Mock(side_effect=['/opt/node/bin/node', '/opt/node/bin/npm'])
+        check_output = Mock(return_value=b'/opt/node/lib/node_modules\n')
+        process = Mock()
+        process.poll.return_value = None
+        popen = Mock(return_value=process)
+        monkeypatch.setattr(appium_service.sys, 'platform', platform)
+        monkeypatch.setattr(appium_service.shutil, 'which', which)
+        monkeypatch.setattr(appium_service.os.path, 'exists', lambda path: True)
+        monkeypatch.setattr(appium_service.sp, 'check_output', check_output)
+        monkeypatch.setattr(appium_service.sp, 'Popen', popen)
+
+        AppiumService().start(env=env, timeout_ms=0)
+
+        assert which.call_args_list == [
+            call('node', path=expected_path),
+            call('npm', path=expected_path),
+        ]
+        check_output.assert_called_once_with(['/opt/node/bin/npm', 'root', '-g'], env=env)
+        assert popen.call_args.kwargs['env'] == env
 
     @pytest.mark.parametrize(
         ('npm_kwarg', 'expect_npm_in_msg'),

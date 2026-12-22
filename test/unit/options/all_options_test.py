@@ -23,7 +23,7 @@ from typing import Any, Union, get_args, get_origin, get_type_hints
 import pytest
 
 import appium.options as options_pkg
-from appium.options.android import EspressoOptions
+from appium.options.android import EspressoOptions, UiAutomator2Options
 from appium.options.common.base import APPIUM_PREFIX, AppiumOptions
 from appium.options.common.supports_capabilities import timedelta_to_ms
 from appium.options.gecko import GeckoOptions
@@ -36,6 +36,7 @@ from appium.options.windows import WincoreOptions, WindowsOptions
 _WIRE_KEY_EXCEPTIONS = {
     'auto_web_view': 'appium:autoWebview',
     'browser_name': 'browserName',
+    'chromedriver_forward_bidi': 'appium:chromedriverForwardBiDi',
     'custom_ssl_cert': 'appium:customSSLCert',
     'device_udid': 'safari:deviceUDID',
     'experimental_webdriver': 'ms:experimental-webdriver',
@@ -404,3 +405,35 @@ def test_special_option_conversions_and_vendor_prefixes():
     wincore.browser_name = 'edge'
     assert wincore.to_w3c()['capabilities']['alwaysMatch']['browserName'] == 'edge'
     assert 'appium:browserName' not in wincore.to_w3c()['capabilities']['alwaysMatch']
+
+
+@pytest.mark.parametrize('options_class', [UiAutomator2Options, EspressoOptions])
+@pytest.mark.parametrize(
+    'prop_name, value, wire_key',
+    [
+        ('adb_listen_all_network', True, 'appium:adbListenAllNetwork'),
+        ('allow_offline_devices', True, 'appium:allowOfflineDevices'),
+        ('auto_webview_name', 'custom', 'appium:autoWebviewName'),
+        ('chromedriver_forward_bidi', True, 'appium:chromedriverForwardBiDi'),
+        ('chromedriver_grant_permissions', True, 'appium:chromedriverGrantPermissions'),
+        ('dont_stop_app_on_reset', True, 'appium:dontStopAppOnReset'),
+        ('enable_webview_details_collection', False, 'appium:enableWebviewDetailsCollection'),
+        ('skip_settings_app_reinstall', True, 'appium:skipSettingsAppReinstall'),
+        ('time_zone', 'Europe/Paris', 'appium:timeZone'),
+    ],
+)
+def test_android_options_are_available_in_both_drivers(
+    options_class: type[AppiumOptions], prop_name: str, value: Any, wire_key: str
+) -> None:
+    options = options_class()
+    assert getattr(options, prop_name) is None
+    setattr(options, prop_name, value)
+    assert getattr(options, prop_name) == value
+    assert options.to_capabilities()[wire_key] == value
+
+
+def test_accessibility_events_service_is_uiautomator2_only() -> None:
+    options = UiAutomator2Options()
+    options.enable_accessibility_events_service = True
+    assert options.to_capabilities()['appium:enableAccessibilityEventsService'] is True
+    assert not hasattr(EspressoOptions, 'enable_accessibility_events_service')

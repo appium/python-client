@@ -17,8 +17,10 @@
 
 
 from appium.options.android.common.adb.adb_exec_timeout_option import AdbExecTimeoutOption
+from appium.options.android.common.adb.adb_listen_all_network_option import AdbListenAllNetworkOption
 from appium.options.android.common.adb.adb_port_option import AdbPortOption
 from appium.options.android.common.adb.allow_delay_adb_option import AllowDelayAdbOption
+from appium.options.android.common.adb.allow_offline_devices_option import AllowOfflineDevicesOption
 from appium.options.android.common.adb.build_tools_version_option import BuildToolsVersionOption
 from appium.options.android.common.adb.clear_device_logs_on_start_option import ClearDeviceLogsOnStartOption
 from appium.options.android.common.adb.ignore_hidden_api_policy_error_option import IgnoreHiddenApiPolicyErrorOption
@@ -37,12 +39,14 @@ from appium.options.android.common.app.app_wait_duration_option import AppWaitDu
 from appium.options.android.common.app.app_wait_for_launch_option import AppWaitForLaunchOption
 from appium.options.android.common.app.app_wait_package_option import AppWaitPackageOption
 from appium.options.android.common.app.auto_grant_premissions_option import AutoGrantPermissionsOption
+from appium.options.android.common.app.dont_stop_app_on_reset_option import DontStopAppOnResetOption
 from appium.options.android.common.app.enforce_app_install_option import EnforceAppInstallOption
 from appium.options.android.common.app.intent_action_option import IntentActionOption
 from appium.options.android.common.app.intent_category_option import IntentCategoryOption
 from appium.options.android.common.app.intent_flags_option import IntentFlagsOption
 from appium.options.android.common.app.optional_intent_arguments_option import OptionalIntentArgumentsOption
 from appium.options.android.common.app.remote_apps_cache_limit_option import RemoteAppsCacheLimitOption
+from appium.options.android.common.app.skip_settings_app_reinstall_option import SkipSettingsAppReinstallOption
 from appium.options.android.common.app.uninstall_other_packages_option import UninstallOtherPackagesOption
 from appium.options.android.common.avd.avd_args_option import AvdArgsOption
 from appium.options.android.common.avd.avd_env_option import AvdEnvOption
@@ -51,6 +55,7 @@ from appium.options.android.common.avd.avd_option import AvdOption
 from appium.options.android.common.avd.avd_ready_timeout_option import AvdReadyTimeoutOption
 from appium.options.android.common.avd.gps_enabled_option import GpsEnabledOption
 from appium.options.android.common.avd.network_speed_option import NetworkSpeedOption
+from appium.options.android.common.context.auto_webview_name_option import AutoWebviewNameOption
 from appium.options.android.common.context.auto_webview_timeout_option import AutoWebviewTimeoutOption
 from appium.options.android.common.context.chrome_logging_prefs_option import ChromeLoggingPrefsOption
 from appium.options.android.common.context.chrome_options_option import ChromeOptionsOption
@@ -63,11 +68,14 @@ from appium.options.android.common.context.chromedriver_disable_build_check_opti
 )
 from appium.options.android.common.context.chromedriver_executable_dir_option import ChromedriverExecutableDirOption
 from appium.options.android.common.context.chromedriver_executable_option import ChromedriverExecutableOption
+from appium.options.android.common.context.chromedriver_forward_bidi_option import ChromedriverForwardBidiOption
+from appium.options.android.common.context.chromedriver_grant_permissions_option import ChromedriverGrantPermissionsOption
 from appium.options.android.common.context.chromedriver_port_option import ChromedriverPortOption
 from appium.options.android.common.context.chromedriver_ports_option import ChromedriverPortsOption
 from appium.options.android.common.context.chromedriver_use_system_executable_option import (
     ChromedriverUseSystemExecutableOption,
 )
+from appium.options.android.common.context.enable_webview_details_collection_option import EnableWebviewDetailsCollectionOption
 from appium.options.android.common.context.ensure_webviews_have_pages_option import EnsureWebviewsHavePagesOption
 from appium.options.android.common.context.extract_chrome_android_package_from_context_name_option import (
     ExtractChromeAndroidPackageFromContextNameOption,
@@ -79,6 +87,7 @@ from appium.options.android.common.context.recreate_chrome_driver_sessions_optio
 from appium.options.android.common.context.show_chromedriver_log_option import ShowChromedriverLogOption
 from appium.options.android.common.context.webview_devtools_port_option import WebviewDevtoolsPortOption
 from appium.options.android.common.localization.locale_script_option import LocaleScriptOption
+from appium.options.android.common.localization.time_zone_option import TimeZoneOption
 from appium.options.android.common.locking.skip_unlock_option import SkipUnlockOption
 from appium.options.android.common.locking.unlock_key_option import UnlockKeyOption
 from appium.options.android.common.locking.unlock_strategy_option import UnlockStrategyOption
@@ -87,6 +96,9 @@ from appium.options.android.common.locking.unlock_type_option import UnlockTypeO
 from appium.options.android.common.mjpeg.mjpeg_screenshot_url_option import MjpegScreenshotUrlOption
 from appium.options.android.common.other.disable_suppress_accessibility_service_option import (
     DisableSuppressAccessibilityServiceOption,
+)
+from appium.options.android.common.other.enable_accessibility_events_service_option import (
+    EnableAccessibilityEventsServiceOption,
 )
 from appium.options.android.common.other.user_profile_option import UserProfileOption
 from appium.options.android.common.signing.key_alias_option import KeyAliasOption
@@ -155,14 +167,18 @@ class UiAutomator2Options(
     IntentFlagsOption,
     OptionalIntentArgumentsOption,
     AutoGrantPermissionsOption,
+    DontStopAppOnResetOption,
     UninstallOtherPackagesOption,
     AllowTestPackagesOption,
     RemoteAppsCacheLimitOption,
+    SkipSettingsAppReinstallOption,
     EnforceAppInstallOption,
     LocaleScriptOption,
+    TimeZoneOption,
     AdbPortOption,
     RemoteAdbHostOption,
     AdbExecTimeoutOption,
+    AdbListenAllNetworkOption,
     ClearDeviceLogsOnStartOption,
     SkipLogcatCaptureOption,
     BuildToolsVersionOption,
@@ -172,6 +188,7 @@ class UiAutomator2Options(
     LogcatFormatOption,
     LogcatFilterSpecsOption,
     AllowDelayAdbOption,
+    AllowOfflineDevicesOption,
     AvdOption,
     AvdLaunchTimeoutOption,
     AvdReadyTimeoutOption,
@@ -193,6 +210,7 @@ class UiAutomator2Options(
     MjpegServerPortOption,
     MjpegScreenshotUrlOption,
     AutoWebviewTimeoutOption,
+    AutoWebviewNameOption,
     ChromeLoggingPrefsOption,
     ChromeOptionsOption,
     ChromedriverArgsOption,
@@ -200,9 +218,12 @@ class UiAutomator2Options(
     ChromedriverDisableBuildCheckOption,
     ChromedriverExecutableDirOption,
     ChromedriverExecutableOption,
+    ChromedriverForwardBidiOption,
+    ChromedriverGrantPermissionsOption,
     ChromedriverPortOption,
     ChromedriverPortsOption,
     ChromedriverUseSystemExecutableOption,
+    EnableWebviewDetailsCollectionOption,
     EnsureWebviewsHavePagesOption,
     ExtractChromeAndroidPackageFromContextNameOption,
     NativeWebScreenshotOption,
@@ -210,6 +231,7 @@ class UiAutomator2Options(
     ShowChromedriverLogOption,
     WebviewDevtoolsPortOption,
     DisableSuppressAccessibilityServiceOption,
+    EnableAccessibilityEventsServiceOption,
     UserProfileOption,
 ):
     @property

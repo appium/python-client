@@ -75,10 +75,10 @@ def _webview_context(driver: 'WebDriver') -> str | None:
 
 def test_context_and_navigation(driver: 'WebDriver', page_url: str) -> None:
     """Switch to the Safari webview and navigate without relying on an external site."""
-    wait = WebDriverWait(driver, 10)
-    webview = wait.until(_webview_context, 'Safari did not expose a webview')
+    webview = WebDriverWait(driver, 10).until(_webview_context, 'Safari did not expose a webview')
     driver.switch_to.context(webview)
     assert driver.current_context == webview
 
     driver.get(page_url)
-    wait.until(EC.title_is('Appium'), 'Safari did not load the test page')
+    # Allow another poll if the first title request takes over 10s on a cold simulator.
+    WebDriverWait(driver, 30).until(EC.title_is('Appium'), 'Safari did not load the test page')

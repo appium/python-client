@@ -12,11 +12,16 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import time
+import threading
 from collections.abc import Generator
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import WebDriverWait
 
 from appium import webdriver
 from appium.webdriver.client_config import AppiumClientConfig
@@ -41,40 +46,39 @@ def driver() -> Generator['WebDriver', None, None]:
     client_config.timeout = 600
     driver = webdriver.Remote(options=options, client_config=client_config)
 
-    # Fresh iOS 17.4 simulator may not show up the webview context with "safari"
-    # after a fresh simlator instance creation.
-    # Re-launch the process could be a workaround in my debugging.
-    driver.terminate_app('com.apple.mobilesafari')
-    driver.activate_app('com.apple.mobilesafari')
-
-    yield driver
-
-    driver.quit()
+    with driver:
+        # A fresh iOS 17.4 simulator may not expose the webview until Safari restarts.
+        driver.terminate_app('com.apple.mobilesafari')
+        driver.activate_app('com.apple.mobilesafari')
+        yield driver
 
 
-def test_context(driver: 'WebDriver') -> None:
-    """Test Safari context switching."""
+@pytest.fixture
+def page_url(tmp_path: Path) -> Generator[str, None, None]:
+    (tmp_path / 'index.html').write_text('<title>Appium</title>', encoding='utf-8')
+    handler = partial(SimpleHTTPRequestHandler, directory=tmp_path)
+    with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server:
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            yield f'http://127.0.0.1:{server.server_port}/'
+        finally:
+            server.shutdown()
+            thread.join()
+
+
+def _webview_context(driver: 'WebDriver') -> str | None:
     contexts = driver.contexts
     assert contexts[0] == 'NATIVE_APP'
-    assert contexts[1].startswith('WEBVIEW_')
-    driver.switch_to.context(contexts[1])
-    assert 'WEBVIEW_' in driver.current_context
+    return next((context for context in contexts if context.startswith('WEBVIEW_')), None)
 
 
-def test_navigation(driver: 'WebDriver') -> None:
-    """Test Safari navigation to Google."""
-    contexts = driver.contexts
-    for context in contexts:
-        if context.startswith('WEBVIEW_'):
-            driver.switch_to.context(context)
-            break
-    else:
-        pytest.fail('Could not set WEBVIEW context')
+def test_context_and_navigation(driver: 'WebDriver', page_url: str) -> None:
+    """Switch to the Safari webview and navigate without relying on an external site."""
+    webview = WebDriverWait(driver, 10).until(_webview_context, 'Safari did not expose a webview')
+    driver.switch_to.context(webview)
+    assert driver.current_context == webview
 
-    driver.get('http://google.com')
-    for _ in range(5):
-        time.sleep(0.5)
-        if driver.title == 'Google':
-            return
-
-    pytest.fail('The title was wrong')
+    driver.get(page_url)
+    # Allow another poll if the first title request takes over 10s on a cold simulator.
+    WebDriverWait(driver, 30).until(EC.title_is('Appium'), 'Safari did not load the test page')

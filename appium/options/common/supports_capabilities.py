@@ -15,9 +15,19 @@
 # specific language governing permissions and limitations
 # under the License.
 
+from datetime import timedelta
 from typing import Any, Protocol, TypeVar
 
 T = TypeVar('T')
+
+
+def timedelta_to_ms(value: timedelta) -> int:
+    """The duration in whole milliseconds, rounded to the nearest one.
+
+    The division of two timedeltas works on their microseconds, so it is exact, unlike
+    value.total_seconds() * 1000: 32.3 seconds is 32.299999999999997 as a float.
+    """
+    return round(value / timedelta(milliseconds=1))
 
 
 class SupportsCapabilities(Protocol):

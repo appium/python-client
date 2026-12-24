@@ -39,7 +39,7 @@ class TestServiceListeningOverHttps:
     def test_probe_suppresses_insecure_request_warning_only_for_its_request(self, monkeypatch):
         insecure_request_warning = appium_service.urllib3.exceptions.InsecureRequestWarning
 
-        def request(method, url):
+        def request(method, url, **kwargs):
             warnings.warn('Unverified HTTPS request', insecure_request_warning)
             return Mock(status=200)
 

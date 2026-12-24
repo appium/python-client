@@ -180,6 +180,35 @@ class TestWebDriverWebDriver:
         assert isinstance(driver.command_executor, AppiumConnection)
 
     @httpretty.activate
+    def test_create_session_register_uridirect_ipv6_host(self):
+        for host, expected_host in (('::1', '[::1]'), ('[::1]', '[::1]'), ('2001:db8::5', '[2001:db8::5]')):
+            httpretty.register_uri(
+                httpretty.POST,
+                f'{SERVER_URL_BASE}/session',
+                body=json.dumps(
+                    {
+                        'sessionId': 'session-id',
+                        'capabilities': {
+                            'deviceName': 'Android Emulator',
+                            'directConnectProtocol': 'http',
+                            'directConnectHost': host,
+                            'directConnectPort': 4800,
+                            'directConnectPath': '/wd/hub',
+                        },
+                    }
+                ),
+            )
+
+            client_config = AppiumClientConfig(remote_server_addr=SERVER_URL_BASE, direct_connection=True)
+            driver = webdriver.Remote(
+                SERVER_URL_BASE,
+                options=UiAutomator2Options().load_capabilities({'platformName': 'Android'}),
+                client_config=client_config,
+            )
+
+            assert driver.command_executor._client_config.remote_server_addr == f'http://{expected_host}:4800/wd/hub'
+
+    @httpretty.activate
     def test_create_session_register_uridirect_keeps_client_config(self):
         """The client configuration given by a user must survive the direct connect switch.
         https://github.com/appium/python-client/issues/855

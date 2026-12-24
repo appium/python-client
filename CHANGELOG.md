@@ -2,6 +2,191 @@
 
 <!-- version list -->
 
+## v6.7.12 (2026-12-20)
+
+### Bug Fixes
+
+- Respect remaining time when polling Appium service status
+  ([#1480](https://github.com/appium/python-client/pull/1480),
+  [`f810ae9`](https://github.com/appium/python-client/commit/f810ae95177d40dd83b9a48d30bfc3ed6ec1dd3a))
+
+
+## v6.7.11 (2026-12-19)
+
+### Bug Fixes
+
+- **options**: Keep appium prefix fallback for vendor-prefixed names and address review
+  ([#1478](https://github.com/appium/python-client/pull/1478),
+  [`f271de2`](https://github.com/appium/python-client/commit/f271de28c83f5ba53a2951bda8bded6ead3bf297))
+
+- **options**: Resolve appium-prefixed default capabilities in get_capability
+  ([#1478](https://github.com/appium/python-client/pull/1478),
+  [`f271de2`](https://github.com/appium/python-client/commit/f271de28c83f5ba53a2951bda8bded6ead3bf297))
+
+
+## v6.7.10 (2026-12-18)
+
+### Bug Fixes
+
+- **service**: Reach a server on all interfaces through loopback in the status URL
+  ([#1469](https://github.com/appium/python-client/pull/1469),
+  [`ec0fc08`](https://github.com/appium/python-client/commit/ec0fc08c9f8fbf1441d837f1d1ce418379b5ebd2))
+
+- **service**: Use 127.0.0.1 for the IPv4-mapped wildcard ::ffff:0.0.0.0
+  ([#1469](https://github.com/appium/python-client/pull/1469),
+  [`ec0fc08`](https://github.com/appium/python-client/commit/ec0fc08c9f8fbf1441d837f1d1ce418379b5ebd2))
+
+
+## v6.7.9 (2026-12-17)
+
+### Bug Fixes
+
+- **options**: Parse JSON object strings in CommandTimeoutsOption
+  ([#1476](https://github.com/appium/python-client/pull/1476),
+  [`bedae8e`](https://github.com/appium/python-client/commit/bedae8e7d523c6b1c4f19577f3184f3d5718a6ba))
+
+
+## v6.7.8 (2026-12-16)
+
+### Bug Fixes
+
+- **webdriver**: Handle HTTP 200 and NEW_SESSION in MobileErrorHandler
+  ([#1475](https://github.com/appium/python-client/pull/1475),
+  [`1d1c9d9`](https://github.com/appium/python-client/commit/1d1c9d9b65d5b37bbe0e7fb9acc50cd762874b25))
+
+- **webdriver**: Handle HTTP 200 payloads and NEW_SESSION errors in MobileErrorHandler
+  ([#1475](https://github.com/appium/python-client/pull/1475),
+  [`1d1c9d9`](https://github.com/appium/python-client/commit/1d1c9d9b65d5b37bbe0e7fb9acc50cd762874b25))
+
+- **webdriver**: Keep MobileErrorHandler fallback and narrow JSONWP check
+  ([#1475](https://github.com/appium/python-client/pull/1475),
+  [`1d1c9d9`](https://github.com/appium/python-client/commit/1d1c9d9b65d5b37bbe0e7fb9acc50cd762874b25))
+
+- **webdriver**: Preserve custom error_handler set in start_client
+  ([#1475](https://github.com/appium/python-client/pull/1475),
+  [`1d1c9d9`](https://github.com/appium/python-client/commit/1d1c9d9b65d5b37bbe0e7fb9acc50cd762874b25))
+
+### Continuous Integration
+
+- Add unit test coverage report and soft threshold
+  ([#1474](https://github.com/appium/python-client/pull/1474),
+  [`39b3b25`](https://github.com/appium/python-client/commit/39b3b25ae838a6aa6288a372c440a6993870e70f))
+
+
+## v6.7.7 (2026-12-13)
+
+### Bug Fixes
+
+- **options**: Let a set automation_name replace the default
+  ([#1401](https://github.com/appium/python-client/pull/1401),
+  [`6f47383`](https://github.com/appium/python-client/commit/6f47383f47b9dbe7148c26f79ca469d629524712))
+
+
+## v6.7.6 (2026-12-12)
+
+### Bug Fixes
+
+- **options**: Round the milliseconds of a timedelta instead of truncating them
+  ([#1406](https://github.com/appium/python-client/pull/1406),
+  [`ccebc27`](https://github.com/appium/python-client/commit/ccebc27486c9ebf719fa2dbe968dccaf7c495c89))
+
+### Refactoring
+
+- **options**: Convert a timedelta to milliseconds in one helper
+  ([#1406](https://github.com/appium/python-client/pull/1406),
+  [`ccebc27`](https://github.com/appium/python-client/commit/ccebc27486c9ebf719fa2dbe968dccaf7c495c89))
+
+
+## v6.7.5 (2026-12-12)
+
+### Bug Fixes
+
+- Use the client config headers and user agent in AppiumConnection
+  ([#1408](https://github.com/appium/python-client/pull/1408),
+  [`0fac3a4`](https://github.com/appium/python-client/commit/0fac3a4f6669c2283f33d2f5bcd85939eb8a0509))
+
+
+## v6.7.4 (2026-12-12)
+
+### Bug Fixes
+
+- **service**: Add the missing leading slash of a base path to the status URL
+  ([#1405](https://github.com/appium/python-client/pull/1405),
+  [`6fa59ee`](https://github.com/appium/python-client/commit/6fa59ee7f32d06f1308b9f5439f10a083851fc0e))
+
+
+## v6.7.3 (2026-12-10)
+
+### Bug Fixes
+
+- **webdriver**: Bracket an IPv6 direct connect host in the endpoint URL
+  ([#1402](https://github.com/appium/python-client/pull/1402),
+  [`b5bbf49`](https://github.com/appium/python-client/commit/b5bbf49cc473db7212ab5bce148077e595b87c8b))
+
+
+## v6.7.2 (2026-12-10)
+
+### Bug Fixes
+
+- **options**: Initialise _proxy so reading options.proxy works
+  ([#1400](https://github.com/appium/python-client/pull/1400),
+  [`5ca97ef`](https://github.com/appium/python-client/commit/5ca97efb8520e031916f3f6e671209a5d1fd4578))
+
+
+## v6.7.1 (2026-12-10)
+
+### Bug Fixes
+
+- **android**: Add AndroidKey.ZOOM_IN, ZOOM_OUT and PASTE
+  ([#1399](https://github.com/appium/python-client/pull/1399),
+  [`b3bed88`](https://github.com/appium/python-client/commit/b3bed88935d0afca6aad455265ba57a860aa3ca6))
+
+### Continuous Integration
+
+- Share setup and test commands across workflows
+  ([#1392](https://github.com/appium/python-client/pull/1392),
+  [`815baa1`](https://github.com/appium/python-client/commit/815baa10d3f84080b3b538be437518d48365ec5a))
+
+- Smoke test the installed distribution wheel
+  ([#1391](https://github.com/appium/python-client/pull/1391),
+  [`b25daf4`](https://github.com/appium/python-client/commit/b25daf4fd7240e069eab6401aeccab38c10b1095))
+
+- **deps**: Bump astral-sh/setup-uv from 10.4.0 to 10.4.2
+  ([#1395](https://github.com/appium/python-client/pull/1395),
+  [`fca31bf`](https://github.com/appium/python-client/commit/fca31bf747608a3e732d3e2ce7f78ae9b4586ba0))
+
+- **deps**: Bump gitpython from 3.1.59 to 3.2.1
+  ([#1340](https://github.com/appium/python-client/pull/1340),
+  [`a790700`](https://github.com/appium/python-client/commit/a7907008448ffa5eba0672409af3385d93116082))
+
+- **deps-dev**: Bump types-python-dateutil
+  ([#1377](https://github.com/appium/python-client/pull/1377),
+  [`719ae0f`](https://github.com/appium/python-client/commit/719ae0f940f73ccb60b4362c4443f536e91baf0e))
+
+### Refactoring
+
+- Move element command definitions to WebElement
+  ([#1393](https://github.com/appium/python-client/pull/1393),
+  [`0e877b1`](https://github.com/appium/python-client/commit/0e877b15a4f1921cc2a35767a08943cd99d97103))
+
+### Testing
+
+- Add unit tests for all Options classes and missing extension modules
+  ([#1398](https://github.com/appium/python-client/pull/1398),
+  [`fe06ebb`](https://github.com/appium/python-client/commit/fe06ebbcdd1fbba0832d25e91a7cb98184cdad66))
+
+- Make the terminate fallback test platform independent
+  ([#1389](https://github.com/appium/python-client/pull/1389),
+  [`bc9ba14`](https://github.com/appium/python-client/commit/bc9ba147b201d9aab5c6270674875822a24ef917))
+
+- Pin expected option wire keys, cover concrete overridden setters, and assert drag_and_drop targets
+  ([#1398](https://github.com/appium/python-client/pull/1398),
+  [`fe06ebb`](https://github.com/appium/python-client/commit/fe06ebbcdd1fbba0832d25e91a7cb98184cdad66))
+
+- Simplify expected option wire keys ([#1403](https://github.com/appium/python-client/pull/1403),
+  [`a172eb5`](https://github.com/appium/python-client/commit/a172eb58e60a406431e96b4630b9ae3dc1c62aa6))
+
+
 ## v6.7.0 (2026-12-01)
 
 ### Bug Fixes

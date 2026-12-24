@@ -61,6 +61,7 @@ jobs:
             chromium: appium-chromium-driver
             safari: appium-safari-driver
             mac2: appium-mac2-driver
+            linux: '@appium/linux-driver'
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
@@ -390,6 +391,53 @@ jobs:
       uses: actions/upload-artifact@master
       with:
         name: appium-${{ matrix.appium.version }}-mac2-diagnostics
+        path: |
+          appium.log
+          junit/
+
+  linux_test:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.e2e), 'linux_test')
+    name: Linux (Appium ${{ matrix.appium.version }})
+    strategy:
+      fail-fast: false
+      matrix:
+        appium: *appium_versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@v7
+
+    - uses: ./.github/actions/install-appium
+      with:
+        version: ${{ matrix.appium.version }}
+
+    - name: Install the desktop session and the app under test
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y at-spi2-core dbus xvfb xauth gnome-calculator
+
+    - name: Install the Linux driver
+      run: appium driver install --source=npm ${{ matrix.appium.linux }}
+
+    - uses: ./.github/actions/setup-test-python
+
+    # the server has to run inside the D-Bus and display session that owns the app
+    - name: Run tests
+      run: |
+        xvfb-run -a dbus-run-session -- bash -ec '
+          appium server --address "$APPIUM_TEST_SERVER_HOST" --port "$APPIUM_TEST_SERVER_PORT" > appium.log 2>&1 &
+          trap "kill $!" EXIT
+          curl --fail --silent --show-error --retry 30 --retry-connrefused --retry-delay 1 \
+            "http://$APPIUM_TEST_SERVER_HOST:$APPIUM_TEST_SERVER_PORT/status"
+          bash .github/scripts/run-functional-tests.sh drivers/linux/tests/functional/linux_test.py
+        '
+
+    - name: Save test diagnostics
+      if: ${{ always() }}
+      uses: actions/upload-artifact@master
+      with:
+        name: appium-${{ matrix.appium.version }}-linux-diagnostics
         path: |
           appium.log
           junit/

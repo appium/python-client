@@ -3,6 +3,7 @@ from selenium.webdriver.common.by import By
 
 from appium.drivers.espresso import EspressoBy
 from appium.drivers.flutter_integration import FlutterBy
+from appium.drivers.linux import LinuxBy
 from appium.drivers.mac2 import Mac2By
 from appium.drivers.uiautomator2 import UiAutomator2By
 from appium.drivers.wincore import WincoreBy
@@ -10,7 +11,7 @@ from appium.drivers.xcuitest import XCUITestBy
 from appium.plugins.images import ImagesBy
 from appium.webdriver.common.appiumby import AppiumBy
 
-ALL_BY = [UiAutomator2By, EspressoBy, XCUITestBy, Mac2By, WincoreBy, FlutterBy, ImagesBy]
+ALL_BY = [UiAutomator2By, EspressoBy, XCUITestBy, Mac2By, LinuxBy, WincoreBy, FlutterBy, ImagesBy]
 
 
 def test_core_has_only_cross_platform_strategies():
@@ -40,6 +41,8 @@ def test_driver_by_extends_core(by):
         (XCUITestBy, 'IOS_CLASS_CHAIN', '-ios class chain'),
         (Mac2By, 'IOS_PREDICATE', '-ios predicate string'),
         (Mac2By, 'IOS_CLASS_CHAIN', '-ios class chain'),
+        (LinuxBy, 'LINUX_PREDICATE', '-linux predicate string'),
+        (LinuxBy, 'LINUX_CLASS_CHAIN', '-linux class chain'),
         (WincoreBy, 'WINDOWS_UI_AUTOMATION', '-windows uiautomation'),
         (FlutterBy, 'FLUTTER_INTEGRATION_SEMANTICS_LABEL', '-flutter semantics label'),
         (FlutterBy, 'FLUTTER_INTEGRATION_TYPE', '-flutter type'),

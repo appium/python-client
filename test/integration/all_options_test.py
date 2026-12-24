@@ -26,6 +26,7 @@ import appium.drivers.chromium.options as chromium_options_pkg
 import appium.drivers.espresso.options as espresso_options_pkg
 import appium.drivers.flutter_integration.options as flutter_options_pkg
 import appium.drivers.gecko.options as gecko_options_pkg
+import appium.drivers.linux.options as linux_options_pkg
 import appium.drivers.mac2.options as mac2_options_pkg
 import appium.drivers.safari.options as safari_options_pkg
 import appium.drivers.uiautomator2.options as uiautomator2_options_pkg
@@ -49,6 +50,7 @@ _WIRE_KEY_EXCEPTIONS = {
     'device_udid': 'safari:deviceUDID',
     'experimental_webdriver': 'ms:experimental-webdriver',
     'firefox_options': 'moz:firefoxOptions',
+    'chromedriver_forward_bidi': 'appium:chromedriverForwardBiDi',
     'force_quit': 'ms:forcequit',
     'prebuilt_wda_path': 'appium:prebuiltWDAPath',
     'show_ios_log': 'appium:showIOSLog',
@@ -95,6 +97,7 @@ def _discover_options_classes() -> tuple[list[type[AppiumOptions]], list[tuple[t
     packages = [
         options_pkg,
         mac2_options_pkg,
+        linux_options_pkg,
         gecko_options_pkg,
         chromium_options_pkg,
         flutter_options_pkg,

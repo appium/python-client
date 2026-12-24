@@ -249,37 +249,39 @@ def is_service_listening(url: str, timeout: float = 5, custom_validator: Callabl
     return False
 
 
-def _get_env_path(env: Mapping[str, str] | None) -> str | None:
-    if env is None:
-        return None
-    if sys.platform == 'win32':
-        for key, value in env.items():
-            if key.upper() == 'PATH':
-                return value
-        return None
-    return env.get('PATH')
-
-
-def _with_parent_path(env: Mapping[str, str] | None) -> Mapping[str, str] | None:
-    if env is None or _get_env_path(env) is not None:
-        return env
-    parent_path = _get_env_path(os.environ)
-    if parent_path is None:
-        return env
-    return {**env, 'PATH': parent_path}
-
-
 def get_node(env: Mapping[str, str] | None = None) -> str:
-    path = _get_env_path(env)
-    result = shutil.which('node') if path is None else shutil.which('node', path=path)
+    """Return the full path to the Node.js executable.
+
+    Args:
+        env: Optional environment mapping whose `PATH` (matched case-insensitively
+            on Windows) is searched before falling back to the current process `PATH`.
+
+    Returns:
+        Full path to the `node` executable.
+
+    Raises:
+        AppiumServiceError: If `node` cannot be found.
+    """
+    result = _which_in_env('node', env)
     if result is None:
         raise AppiumServiceError('NodeJS main executable cannot be found. Make sure it is installed and present in PATH')
     return result
 
 
 def get_npm(env: Mapping[str, str] | None = None) -> str:
-    path = _get_env_path(env)
-    result = shutil.which('npm') if path is None else shutil.which('npm', path=path)
+    """Return the full path to the npm executable.
+
+    Args:
+        env: Optional environment mapping whose `PATH` (matched case-insensitively
+            on Windows) is searched before falling back to the current process `PATH`.
+
+    Returns:
+        Full path to the `npm` executable.
+
+    Raises:
+        AppiumServiceError: If `npm` cannot be found.
+    """
+    result = _which_in_env('npm', env)
     if result is None:
         raise AppiumServiceError(
             'Node Package Manager executable cannot be found. Make sure it is installed and present in PATH'
@@ -301,10 +303,9 @@ def get_main_script(
     Args:
         node: Full path to the Node.js executable, or `None` to look it up in PATH.
         npm: Full path to the npm executable, or `None` to look it up in PATH if available.
-        env: Environment variables mapping passed to lookup subprocesses (also used
-            for `PATH` when resolving `node` and `npm`), or `None` to inherit the
-            current process environment. If `env` omits `PATH`, the parent `PATH`
-            is preserved for lookup subprocesses.
+        env: Environment variables mapping passed to lookup subprocesses (with the
+            current process `PATH` appended as a fallback so `node` and `npm` remain
+            discoverable), or `None` to inherit the current process environment.
 
     Returns:
         Full path to the Appium main script.
@@ -343,12 +344,7 @@ def get_main_script(
                 .strip()
             )
         except sp.CalledProcessError as e:
-            raw_output = e.stderr or e.output or b''
-            details = (
-                raw_output.decode('utf-8', errors='replace').strip()
-                if isinstance(raw_output, bytes)
-                else str(raw_output).strip()
-            )
+            details = _extract_node_error(e.stderr or e.output)
             if npm_path is None:
                 msg = (
                     f'Cannot locate Appium main script ({MAIN_SCRIPT_PATH}): npm executable was not found in PATH '
@@ -363,6 +359,54 @@ def get_main_script(
                 msg = f'{msg}\nOriginal error: {details}'
             raise AppiumServiceError(msg) from e
     return result
+
+
+def _find_path_key(env: Mapping[str, str]) -> str | None:
+    if sys.platform == 'win32':
+        for key in env:
+            if key.upper() == 'PATH':
+                return key
+        return None
+    return 'PATH' if 'PATH' in env else None
+
+
+def _get_env_path(env: Mapping[str, str] | None) -> str | None:
+    if env is None:
+        return None
+    key = _find_path_key(env)
+    return env[key] if key is not None else None
+
+
+def _with_parent_path(env: Mapping[str, str] | None) -> Mapping[str, str] | None:
+    if env is None:
+        return None
+    parent_path = _get_env_path(os.environ)
+    if not parent_path:
+        return env
+    path_key = _find_path_key(env)
+    if path_key is None or not env[path_key]:
+        return {**env, path_key or 'PATH': parent_path}
+    env_path = env[path_key]
+    if env_path == parent_path:
+        return env
+    return {**env, path_key: f'{env_path}{os.pathsep}{parent_path}'}
+
+
+def _which_in_env(cmd: str, env: Mapping[str, str] | None) -> str | None:
+    env_path = _get_env_path(env)
+    if env_path:
+        found = shutil.which(cmd, path=env_path)
+        if found is not None:
+            return found
+    return shutil.which(cmd)
+
+
+def _extract_node_error(raw_output: bytes | str | None) -> str:
+    if not raw_output:
+        return ''
+    text = raw_output.decode('utf-8', errors='replace') if isinstance(raw_output, bytes) else str(raw_output)
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    return next((line for line in lines if re.match(r'^[A-Za-z]*Error:', line)), lines[0] if lines else '')
 
 
 def _parse_arg_value(args: list[str], arg_names: set[str], default: str) -> str:

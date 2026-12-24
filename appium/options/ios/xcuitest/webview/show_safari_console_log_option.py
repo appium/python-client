@@ -34,7 +34,8 @@ class ShowSafariConsoleLogOption(SupportsCapabilities):
         """
         Set it to true in order to add Safari JavaScript console events to the
         Appium server log. Both true and false write the events into the
-        safariConsole logs bucket. No console events are collected if it is
-        unset.
+        safariConsole logs bucket. Since driver version 7.22 no console
+        events are collected if it is unset. Earlier versions always collected
+        them in that case, and false mimics that legacy behavior.
         """
         self.set_capability(SHOW_SAFARI_CONSOLE_LOG, value)

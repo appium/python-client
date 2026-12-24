@@ -14,6 +14,7 @@
 # KIND, either express or implied.  See the License for the
 # specific language governing permissions and limitations
 # under the License.
+
 from datetime import timedelta
 
 from appium.options.common.supports_capabilities import SupportsCapabilities, timedelta_to_ms
@@ -35,7 +36,8 @@ class WebviewAtomWaitTimeoutOption(SupportsCapabilities):
         """
         The time budget for any atom script that interacts with a web view or a
         Safari page. It also limits synchronous and asynchronous script
-        execution, whatever the script timeout is. The default value of 120000ms
-        is used if the given one is zero or less.
+        execution, whatever the script timeout is. With mobile:
+        startAutomationSession it only limits asynchronous script execution.
+        The default value of 120000ms is used if the given one is zero or less.
         """
         self.set_capability(WEBVIEW_ATOM_WAIT_TIMEOUT, timedelta_to_ms(value) if isinstance(value, timedelta) else value)

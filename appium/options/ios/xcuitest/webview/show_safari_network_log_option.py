@@ -32,7 +32,9 @@ class ShowSafariNetworkLogOption(SupportsCapabilities):
     def show_safari_network_log(self, value: bool) -> None:
         """
         Set it to true in order to add Safari network events to the Appium
-        server log. Both true and false write the events into the safariNetwork
-        logs bucket. No network events are collected if it is unset.
+        server log. Both true and false write the events into the
+        safariNetwork logs bucket. Since driver version 7.22 no network
+        events are collected if it is unset. Earlier versions always collected
+        them in that case, and false mimics that legacy behavior.
         """
         self.set_capability(SHOW_SAFARI_NETWORK_LOG, value)

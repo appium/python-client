@@ -12,43 +12,120 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import shutil
+import socket
+import ssl
+import subprocess
+import threading
 import warnings
+from collections.abc import Iterator
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from unittest.mock import Mock
 
+import pytest
+
 from appium.webdriver import appium_service
-from appium.webdriver.appium_service import is_service_listening
-
-STATUS_URL = 'https://127.0.0.1:4723/status'
+from appium.webdriver.appium_service import AppiumService, is_service_listening
 
 
-def _mock_pool_manager(monkeypatch, request: Mock) -> Mock:
-    connection = Mock()
-    connection.request = request
-    pool_manager = Mock(return_value=connection)
-    monkeypatch.setattr(appium_service.urllib3, 'PoolManager', pool_manager)
-    return pool_manager
+@pytest.fixture(scope='module')
+def certificate(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path]:
+    """Self-signed certificate that is not issued for the address of the server."""
+    openssl = shutil.which('openssl')
+    if openssl is None:
+        pytest.skip('openssl is required to generate a certificate')
+    directory = tmp_path_factory.mktemp('certificate')
+    cert_path, key_path = directory / 'cert.pem', directory / 'key.pem'
+    subprocess.run(
+        [openssl, 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', '-subj', '/CN=localhost']
+        + ['-keyout', str(key_path), '-out', str(cert_path)],
+        check=True,
+        capture_output=True,
+    )
+    return cert_path, key_path
+
+
+class StatusServer(ThreadingHTTPServer):
+    status = 200
+
+    def __init__(self) -> None:
+        super().__init__(('127.0.0.1', 0), StatusHandler)
+        self.paths: list[str] = []
+        self.filters_during_request: list[list] = []
+
+    @property
+    def url(self) -> str:
+        return f'https://127.0.0.1:{self.server_port}/status'
+
+
+class StatusHandler(BaseHTTPRequestHandler):
+    server: StatusServer
+
+    def do_GET(self) -> None:
+        self.server.paths.append(self.path)
+        # The filters another thread of the same process sees while the request is in progress
+        self.server.filters_during_request.append(list(warnings.filters))
+        self.send_response(self.server.status)
+        self.send_header('Content-Length', '0')
+        self.end_headers()
+
+    def log_message(self, format: str, *args: object) -> None:
+        return
+
+
+@pytest.fixture
+def server(certificate: tuple[Path, Path]) -> Iterator[StatusServer]:
+    server = StatusServer()
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain(*certificate)
+    server.socket = context.wrap_socket(server.socket, server_side=True)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    yield server
+    server.shutdown()
+    server.server_close()
+    thread.join(timeout=2.0)
 
 
 class TestServiceListeningOverHttps:
-    def test_probe_does_not_verify_server_certificate(self, monkeypatch):
-        pool_manager = _mock_pool_manager(monkeypatch, Mock(return_value=Mock(status=200)))
+    def test_service_with_self_signed_certificate_is_listening(self, monkeypatch, certificate, server):
+        process = Mock()
+        process.poll.return_value = None
+        monkeypatch.setattr(appium_service.sp, 'Popen', Mock(return_value=process))
+        cert_path, key_path = certificate
+        args = ['--port', str(server.server_port), '--ssl-cert-path', str(cert_path), '--ssl-key-path', str(key_path)]
+        service = AppiumService()
 
-        assert is_service_listening(STATUS_URL, timeout=1)
-        assert pool_manager.call_args.kwargs['cert_reqs'] == 'CERT_NONE'
+        service.start(node='node', npm='npm', main_script='appium.js', args=args, timeout_ms=5000)
 
-    def test_probe_suppresses_insecure_request_warning_only_for_its_request(self, monkeypatch):
-        insecure_request_warning = appium_service.urllib3.exceptions.InsecureRequestWarning
+        assert service.is_listening is True
+        assert server.paths == ['/status', '/status']
 
-        def request(method, url, **kwargs):
-            warnings.warn('Unverified HTTPS request', insecure_request_warning)
-            return Mock(status=200)
+    def test_certificate_is_verified_by_default(self, server):
+        assert is_service_listening(server.url, timeout=0.5) is False
+        assert server.paths == []
+        assert is_service_listening(server.url, timeout=5, verify_certificate=False) is True
 
-        _mock_pool_manager(monkeypatch, Mock(side_effect=request))
-
+    def test_unverified_probe_does_not_touch_warnings(self, server):
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter('always')
-            assert is_service_listening(STATUS_URL, timeout=1)
-            assert caught == []
+            filters = list(warnings.filters)
+            assert is_service_listening(server.url, timeout=5, verify_certificate=False) is True
 
-            warnings.warn('Unverified HTTPS request', insecure_request_warning)
-            assert [w.category for w in caught] == [insecure_request_warning]
+        assert caught == []
+        assert server.filters_during_request == [filters]
+
+    def test_unverified_probe_rejects_error_status(self, server):
+        server.status = 503
+
+        assert is_service_listening(server.url, timeout=0.5, verify_certificate=False) is False
+        assert server.paths
+
+    @pytest.mark.parametrize('host', ['127.0.0.1', 'invalid..host'])
+    def test_unverified_probe_handles_connection_errors(self, host):
+        with socket.socket() as unused:
+            # Bound but not listening, so that nothing else can answer on this port
+            unused.bind(('127.0.0.1', 0))
+            url = f'https://{host}:{unused.getsockname()[1]}/status'
+            assert is_service_listening(url, timeout=0.5, verify_certificate=False) is False

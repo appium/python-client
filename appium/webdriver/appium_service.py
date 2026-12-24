@@ -303,9 +303,10 @@ def get_main_script(
     Args:
         node: Full path to the Node.js executable, or `None` to look it up in PATH.
         npm: Full path to the npm executable, or `None` to look it up in PATH if available.
-        env: Environment variables mapping passed to lookup subprocesses (with the
-            current process `PATH` appended as a fallback so `node` and `npm` remain
-            discoverable), or `None` to inherit the current process environment.
+        env: Environment variables mapping merged over the current process environment
+            for lookup subprocesses (with the current process `PATH` appended as a
+            fallback so `node` and `npm` remain discoverable), or `None` to inherit
+            the current process environment.
 
     Returns:
         Full path to the Appium main script.
@@ -315,7 +316,7 @@ def get_main_script(
     """
     result: str | None = None
     npm_path: str | None = npm
-    lookup_env = _with_parent_path(env)
+    lookup_env = _build_lookup_env(env)
     if not npm_path:
         try:
             npm_path = get_npm(env=env)
@@ -363,10 +364,11 @@ def get_main_script(
 
 def _find_path_key(env: Mapping[str, str]) -> str | None:
     if sys.platform == 'win32':
+        matched: str | None = None
         for key in env:
             if key.upper() == 'PATH':
-                return key
-        return None
+                matched = key
+        return matched
     return 'PATH' if 'PATH' in env else None
 
 
@@ -377,19 +379,31 @@ def _get_env_path(env: Mapping[str, str] | None) -> str | None:
     return env[key] if key is not None else None
 
 
-def _with_parent_path(env: Mapping[str, str] | None) -> Mapping[str, str] | None:
+def _build_lookup_env(env: Mapping[str, str] | None) -> dict[str, str] | None:
     if env is None:
         return None
     parent_path = _get_env_path(os.environ)
-    if not parent_path:
-        return env
-    path_key = _find_path_key(env)
-    if path_key is None or not env[path_key]:
-        return {**env, path_key or 'PATH': parent_path}
-    env_path = env[path_key]
-    if env_path == parent_path:
-        return env
-    return {**env, path_key: f'{env_path}{os.pathsep}{parent_path}'}
+    env_path = _get_env_path(env)
+    if sys.platform == 'win32':
+        merged: dict[str, str] = {}
+        upper_to_key: dict[str, str] = {}
+        for source in (os.environ, env):
+            for key, value in source.items():
+                upper = key.upper()
+                existing_key = upper_to_key.get(upper)
+                if existing_key is not None and existing_key != key:
+                    del merged[existing_key]
+                merged[key] = value
+                upper_to_key[upper] = key
+    else:
+        merged = {**os.environ, **env}
+    if parent_path:
+        path_key = _find_path_key(merged) or 'PATH'
+        if not env_path:
+            merged[path_key] = parent_path
+        elif env_path != parent_path:
+            merged[path_key] = f'{env_path}{os.pathsep}{parent_path}'
+    return merged
 
 
 def _which_in_env(cmd: str, env: Mapping[str, str] | None) -> str | None:
@@ -406,7 +420,7 @@ def _extract_node_error(raw_output: bytes | str | None) -> str:
         return ''
     text = raw_output.decode('utf-8', errors='replace') if isinstance(raw_output, bytes) else str(raw_output)
     lines = [line.strip() for line in text.splitlines() if line.strip()]
-    return next((line for line in lines if re.match(r'^[A-Za-z]*Error:', line)), lines[0] if lines else '')
+    return next((line for line in lines if re.match(r'^[A-Za-z]*Error(?: \[\w+\])?:', line)), lines[0] if lines else '')
 
 
 def _parse_arg_value(args: list[str], arg_names: set[str], default: str) -> str:

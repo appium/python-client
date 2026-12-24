@@ -157,7 +157,7 @@ def _sample_value_for_annotation(annotation: Any) -> Any:
 
 def test_all_public_options_classes_are_discovered():
     assert len(CONCRETE_OPTIONS_CLASSES) >= 10
-    assert len(OPTION_MIXIN_ENTRIES) >= 236
+    assert len(OPTION_MIXIN_ENTRIES) >= 245
 
     # Verify every concrete options class inherits only tested option mixins
     discovered_mixins = {cls for cls, _, _ in OPTION_MIXIN_ENTRIES}

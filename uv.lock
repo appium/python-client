@@ -21,6 +21,7 @@ members = [
     "appium-python-client-flutter-plugin",
     "appium-python-client-gecko-driver",
     "appium-python-client-images-plugin",
+    "appium-python-client-linux-driver",
     "appium-python-client-mac2-driver",
     "appium-python-client-safari-driver",
     "appium-python-client-storage-plugin",
@@ -90,6 +91,7 @@ all = [
     { name = "appium-python-client-flutter-plugin" },
     { name = "appium-python-client-gecko-driver" },
     { name = "appium-python-client-images-plugin" },
+    { name = "appium-python-client-linux-driver" },
     { name = "appium-python-client-mac2-driver" },
     { name = "appium-python-client-safari-driver" },
     { name = "appium-python-client-storage-plugin" },
@@ -117,6 +119,9 @@ gecko = [
 ]
 images = [
     { name = "appium-python-client-images-plugin" },
+]
+linux = [
+    { name = "appium-python-client-linux-driver" },
 ]
 mac2 = [
     { name = "appium-python-client-mac2-driver" },
@@ -169,6 +174,7 @@ modules = [
     { name = "appium-python-client-flutter-plugin" },
     { name = "appium-python-client-gecko-driver" },
     { name = "appium-python-client-images-plugin" },
+    { name = "appium-python-client-linux-driver" },
     { name = "appium-python-client-mac2-driver" },
     { name = "appium-python-client-safari-driver" },
     { name = "appium-python-client-storage-plugin" },
@@ -193,6 +199,8 @@ requires-dist = [
     { name = "appium-python-client-gecko-driver", marker = "extra == 'gecko'", editable = "drivers/gecko" },
     { name = "appium-python-client-images-plugin", marker = "extra == 'all'", editable = "plugins/images" },
     { name = "appium-python-client-images-plugin", marker = "extra == 'images'", editable = "plugins/images" },
+    { name = "appium-python-client-linux-driver", marker = "extra == 'all'", editable = "drivers/linux" },
+    { name = "appium-python-client-linux-driver", marker = "extra == 'linux'", editable = "drivers/linux" },
     { name = "appium-python-client-mac2-driver", marker = "extra == 'all'", editable = "drivers/mac2" },
     { name = "appium-python-client-mac2-driver", marker = "extra == 'mac2'", editable = "drivers/mac2" },
     { name = "appium-python-client-safari-driver", marker = "extra == 'all'", editable = "drivers/safari" },
@@ -208,7 +216,7 @@ requires-dist = [
     { name = "selenium", specifier = ">=4.51.0,<5.0" },
     { name = "typing-extensions", specifier = "~=4.16" },
 ]
-provides-extras = ["chromium", "espresso", "flutter-integration", "gecko", "mac2", "safari", "uiautomator2", "wincore", "xcuitest", "execute-driver", "flutter", "images", "storage", "all"]
+provides-extras = ["chromium", "espresso", "flutter-integration", "gecko", "linux", "mac2", "safari", "uiautomator2", "wincore", "xcuitest", "execute-driver", "flutter", "images", "storage", "all"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -239,6 +247,7 @@ modules = [
     { name = "appium-python-client-flutter-plugin", editable = "plugins/flutter" },
     { name = "appium-python-client-gecko-driver", editable = "drivers/gecko" },
     { name = "appium-python-client-images-plugin", editable = "plugins/images" },
+    { name = "appium-python-client-linux-driver", editable = "drivers/linux" },
     { name = "appium-python-client-mac2-driver", editable = "drivers/mac2" },
     { name = "appium-python-client-safari-driver", editable = "drivers/safari" },
     { name = "appium-python-client-storage-plugin", editable = "plugins/storage" },
@@ -317,6 +326,17 @@ requires-dist = [{ name = "appium-python-client", editable = "." }]
 name = "appium-python-client-images-plugin"
 version = "1.0.0b1"
 source = { editable = "plugins/images" }
+dependencies = [
+    { name = "appium-python-client" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "appium-python-client", editable = "." }]
+
+[[package]]
+name = "appium-python-client-linux-driver"
+version = "0.0.0"
+source = { editable = "drivers/linux" }
 dependencies = [
     { name = "appium-python-client" },
 ]

@@ -1,0 +1,63 @@
+# Linux Driver
+
+Automates native and hybrid Linux desktop apps (GTK, Qt, Electron) through AT-SPI2, on GNOME and KDE, Wayland and X11. It is the client of the [Appium Linux driver](https://appium.github.io/appium-linux-driver); the setup is in its [getting started guide](https://appium.github.io/appium-linux-driver/latest/getting-started/).
+
+## At a Glance
+
+| | |
+|---|---|
+| Distribution | `appium-python-client-linux-driver` (extra `linux`) |
+| Import package | `appium.drivers.linux` |
+| Driver class | [`LinuxDriver`][appium.drivers.linux.driver.LinuxDriver] |
+| Options class | [`LinuxOptions`][appium.drivers.linux.options.base.LinuxOptions] |
+| Locators | [`LinuxBy`][appium.drivers.linux.by.LinuxBy], [`AppiumBy`][appium.webdriver.common.appiumby.AppiumBy] |
+| `automationName` | `Linux` |
+| Platform | Linux (`platformName` is `linux`) |
+
+## Installation
+
+```shell
+pip install "Appium-Python-Client[linux]"
+```
+
+The extra installs the core `Appium-Python-Client` and `appium-python-client-linux-driver`; installing that distribution next to the core does the same. On the server side: `appium driver install --source=npm @appium/linux-driver`, then `appium driver doctor linux`.
+
+## Start a Session
+
+`app_path` is an executable, given as a path or a name on the `PATH` of the server.
+
+```python
+--8<-- "linux.py:session"
+```
+
+## Options
+
+[`LinuxOptions`][appium.drivers.linux.options.base.LinuxOptions] has a property for every capability of the driver (`app_path`, `arguments`, `environment`, `process_id`, `launch_timeout`, `webview_enabled`, ...). What each does is in the [capabilities reference](https://appium.github.io/appium-linux-driver/latest/reference/capabilities/) of the server driver.
+
+## Find Elements
+
+[`LinuxBy`][appium.drivers.linux.by.LinuxBy] adds `LINUX_PREDICATE` (`-linux predicate string`) and `LINUX_CLASS_CHAIN` (`-linux class chain`) to the standard locators of [`AppiumBy`][appium.webdriver.common.appiumby.AppiumBy]. The [locator strategies reference](https://appium.github.io/appium-linux-driver/latest/reference/locator-strategies/) of the server driver describes them.
+
+`AppiumBy.ACCESSIBILITY_ID` matches the widget id (such as `calc_7_button`), which GTK reports only since 4.22; an element without an id is matched by its name.
+
+```python
+--8<-- "linux.py:locators"
+```
+
+## Commands
+
+`LinuxDriver` has no commands of its own beyond [`WebDriver`][appium.webdriver.webdriver.WebDriver]. The Linux commands go through `driver.execute_script('linux: ...', {...})`; see the [execute methods reference](https://appium.github.io/appium-linux-driver/latest/reference/execute-methods/).
+
+```python
+--8<-- "linux.py:commands"
+```
+
+## Requirements and Known Limitations
+
+- The server must run on Linux, inside the desktop (D-Bus) session that owns the applications; it needs Appium 4.1 or newer.
+- Qt and Electron apps need extra settings to publish their accessibility tree: see [accessibility setup](https://appium.github.io/appium-linux-driver/latest/guides/accessibility-setup/).
+- Input, window geometry, screenshots and the clipboard need the native helper of the driver: see [getting started](https://appium.github.io/appium-linux-driver/latest/getting-started/#native-helper).
+
+## See Also
+
+- [Linux driver documentation](https://appium.github.io/appium-linux-driver)

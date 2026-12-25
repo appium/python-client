@@ -38,6 +38,7 @@ chromium = ["appium-python-client-chromium-driver>=1.0.0b0,<2"]
 espresso = ["appium-python-client-espresso-driver>=1.0.0b0,<2"]
 flutter-integration = ["appium-python-client-flutter-integration-driver>=1.0.0b0,<2"]
 gecko = ["appium-python-client-gecko-driver>=1.0.0b0,<2"]
+linux = ["appium-python-client-linux-driver>=1.0.0b0,<2"]
 mac2 = ["appium-python-client-mac2-driver>=1.0.0b0,<2"]
 safari = ["appium-python-client-safari-driver>=1.0.0b0,<2"]
 uiautomator2 = ["appium-python-client-uiautomator2-driver>=1.0.0b0,<2"]
@@ -52,6 +53,7 @@ all = [
   "appium-python-client-espresso-driver>=1.0.0b0,<2",
   "appium-python-client-flutter-integration-driver>=1.0.0b0,<2",
   "appium-python-client-gecko-driver>=1.0.0b0,<2",
+  "appium-python-client-linux-driver>=1.0.0b0,<2",
   "appium-python-client-mac2-driver>=1.0.0b0,<2",
   "appium-python-client-safari-driver>=1.0.0b0,<2",
   "appium-python-client-uiautomator2-driver>=1.0.0b0,<2",
@@ -74,6 +76,7 @@ Changelog = "https://github.com/appium/python-client/blob/master/CHANGELOG.md"
 # workspace members, installed editable; core tests run without them (`uv sync --no-group modules`)
 modules = [
   "appium-python-client-mac2-driver",
+  "appium-python-client-linux-driver",
   "appium-python-client-safari-driver",
   "appium-python-client-gecko-driver",
   "appium-python-client-chromium-driver",
@@ -129,6 +132,7 @@ appium-python-client-chromium-driver = { workspace = true }
 appium-python-client-gecko-driver = { workspace = true }
 appium-python-client-safari-driver = { workspace = true }
 appium-python-client-mac2-driver = { workspace = true }
+appium-python-client-linux-driver = { workspace = true }
 
 [build-system]
 requires = ["hatchling"]
@@ -249,6 +253,7 @@ forbidden_modules = [
   "appium.drivers.espresso",
   "appium.drivers.xcuitest",
   "appium.drivers.mac2",
+  "appium.drivers.linux",
   "appium.drivers.safari",
   "appium.drivers.gecko",
   "appium.drivers.chromium",
@@ -269,6 +274,7 @@ modules = [
   "appium.drivers.espresso",
   "appium.drivers.xcuitest",
   "appium.drivers.mac2",
+  "appium.drivers.linux",
   "appium.drivers.safari",
   "appium.drivers.gecko",
   "appium.drivers.chromium",
@@ -315,6 +321,7 @@ mypy_path = [
   "$MYPY_CONFIG_FILE_DIR/drivers/safari/src",
   "$MYPY_CONFIG_FILE_DIR/src",
   "$MYPY_CONFIG_FILE_DIR/drivers/mac2/src",
+  "$MYPY_CONFIG_FILE_DIR/drivers/linux/src",
 ]
 
 # importlib mode: test basenames repeat across modules; "." makes `test.helpers` importable

@@ -11,6 +11,7 @@ has strategies of its own, a locator class.
 | [XCUITest](xcuitest.md) | iOS, tvOS | `xcuitest` | `appium.drivers.xcuitest` |
 | [Mac2](mac2.md) | macOS | `mac2` | `appium.drivers.mac2` |
 | [WinCore](wincore.md) | Windows | `wincore` | `appium.drivers.wincore` |
+| [Linux](linux.md) | Linux | `linux` | `appium.drivers.linux` |
 | [Safari](safari.md) | macOS, iOS, iPadOS | `safari` | `appium.drivers.safari` |
 | [Gecko](gecko.md) | Firefox on desktop and Android | `gecko` | `appium.drivers.gecko` |
 | [Chromium](chromium.md) | Chrome, Edge and other Chromium browsers | `chromium` | `appium.drivers.chromium` |

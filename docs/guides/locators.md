@@ -28,7 +28,7 @@ The client sends the strategy and the value to the server as they are. Selenium'
 
 ## Strategies of a Driver
 
-Platform strategies are on the driver's own class, which extends `AppiumBy`: `UiAutomator2By`, `EspressoBy`, `XCUITestBy`, `Mac2By`,
+Platform strategies are on the driver's own class, which extends `AppiumBy`: `UiAutomator2By`, `EspressoBy`, `XCUITestBy`, `Mac2By`, `LinuxBy`,
 `WincoreBy` and `FlutterBy`, and `ImagesBy` for the images plugin. The constants and what they take are on the page of each
 [driver](../drivers/index.md). Their names do not change from the platform: `UiAutomator2By.ACCESSIBILITY_ID` and
 `UiAutomator2By.XPATH` work too.

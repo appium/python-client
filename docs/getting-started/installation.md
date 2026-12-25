@@ -20,6 +20,7 @@ see [Core only](first-session.md#core-only-any-appium-driver). The extra adds th
 | `xcuitest` | `appium-python-client-xcuitest-driver` | `appium.drivers.xcuitest` |
 | `mac2` | `appium-python-client-mac2-driver` | `appium.drivers.mac2` |
 | `wincore` | `appium-python-client-wincore-driver` | `appium.drivers.wincore` |
+| `linux` | `appium-python-client-linux-driver` | `appium.drivers.linux` |
 | `safari` | `appium-python-client-safari-driver` | `appium.drivers.safari` |
 | `gecko` | `appium-python-client-gecko-driver` | `appium.drivers.gecko` |
 | `chromium` | `appium-python-client-chromium-driver` | `appium.drivers.chromium` |

@@ -1,7 +1,7 @@
 [project]
 name = "appium-python-client-linux-driver"
 description = "Appium Python client: Linux driver (Linux desktop automation)"
-version = "1.0.0-beta.1"
+version = "1.0.0-beta.2"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]

@@ -79,7 +79,8 @@ def mixin() -> None:
     class DetoxDriver(XCUITestDriver, DetoxXcuitestMixin):
         pass
 
-    options = XCUITestOptions().set_capability('appium:detox', True)
+    options = XCUITestOptions().load_capabilities({'appium:udid': '<simulator udid>', 'appium:app': '/path/to/MyApp.app'})
+    options.set_capability('appium:detox', True)
     driver = DetoxDriver('http://127.0.0.1:4723', options=options)
     driver.switch_to.context(DetoxContext.DETOX)
     driver.detox_reload_react_native()

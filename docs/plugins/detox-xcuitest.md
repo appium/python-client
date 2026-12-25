@@ -19,8 +19,10 @@ using XCUITest.
 ## Installation
 
 ```shell
-pip install "Appium-Python-Client[detox-xcuitest]"
+pip install "Appium-Python-Client[xcuitest,detox-xcuitest]"
 ```
+
+The plugin client needs only the core; `xcuitest` adds the driver client that the samples below use.
 
 On the server side (Appium 4): `appium plugin install --source=npm @appium/detox-xcuitest-plugin`, and start the server with
 `--use-plugins=detox-xcuitest`.

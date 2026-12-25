@@ -62,8 +62,10 @@ class TestDetoxOptions:
         options.detox = {'connectTimeout': 1}
         assert options.detox == {'connectTimeout': 1}
 
-        options.detox = None
-        assert 'appium:detox' not in options.to_capabilities()
+        for off in (None, False):
+            options.detox = True
+            options.detox = off
+            assert 'appium:detox' not in options.to_capabilities()
 
     def test_sync_settings_are_nested(self):
         config = DetoxConfig(max_timer_wait=0, blacklist_urls=['.*ads.*'], sync_disabled=False)

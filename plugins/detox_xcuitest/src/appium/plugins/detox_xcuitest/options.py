@@ -49,6 +49,7 @@ class DetoxConfig:
     sync_disabled: bool | None = None
 
     def to_dict(self) -> dict[str, Any]:
+        """The capability object: unset fields are left out, the sync fields are nested under `syncSettings`."""
         sync = {
             'maxTimerWait': self.max_timer_wait,
             'blacklistURLs': self.blacklist_urls,
@@ -77,9 +78,11 @@ class DetoxOption(SupportsCapabilities):
 
     @detox.setter
     def detox(self, value: bool | DetoxConfig | Mapping[str, Any] | None) -> None:
-        """Opts in with `True`, or with a `DetoxConfig` (or its raw mapping); `None` removes the capability."""
+        """Opts in with `True`, or with a `DetoxConfig` (or its raw mapping); `False` or `None` removes the capability."""
         if isinstance(value, DetoxConfig):
             value = value.to_dict()
         elif isinstance(value, Mapping):
             value = dict(value)
+        elif value is False:
+            value = None  # the plugin refuses `false`
         self.set_capability(DETOX, value)

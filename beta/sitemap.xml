@@ -490,6 +490,60 @@
         <loc>https://appium.github.io/python-client/beta/api/appium.drivers.gecko/</loc>
       </url>
       <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.linux.by/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.linux.driver/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.linux.options.app_path_option/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.linux.options.arguments_option/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.linux.options.base/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.linux.options.chromedriver_executable_dir_option/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.linux.options.chromedriver_executable_option/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.linux.options.chromedriver_forward_bidi_option/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.linux.options.click_settle_delay_option/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.linux.options.environment_option/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.linux.options.launch_timeout_option/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.linux.options.process_id_option/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.linux.options.search_all_windows_option/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.linux.options.skip_app_kill_option/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.linux.options.webview_devtools_port_option/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.linux.options.webview_enabled_option/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.linux.options/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.linux/</loc>
+      </url>
+      <url>
         <loc>https://appium.github.io/python-client/beta/api/appium.drivers.mac2.by/</loc>
       </url>
       <url>
@@ -1546,6 +1600,9 @@
         <loc>https://appium.github.io/python-client/beta/api/drivers-gecko/</loc>
       </url>
       <url>
+        <loc>https://appium.github.io/python-client/beta/api/drivers-linux/</loc>
+      </url>
+      <url>
         <loc>https://appium.github.io/python-client/beta/api/drivers-mac2/</loc>
       </url>
       <url>
@@ -1598,6 +1655,9 @@
       </url>
       <url>
         <loc>https://appium.github.io/python-client/beta/drivers/gecko/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/drivers/linux/</loc>
       </url>
       <url>
         <loc>https://appium.github.io/python-client/beta/drivers/mac2/</loc>

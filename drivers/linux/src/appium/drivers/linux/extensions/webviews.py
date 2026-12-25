@@ -16,7 +16,7 @@ from typing import Any
 
 from appium.protocols.webdriver.can_execute_scripts import CanExecuteScripts
 
-from .common import without_none
+from ._common import without_none
 
 __all__ = ['Webviews']
 

@@ -79,6 +79,7 @@ Every command is also available through `execute_script`. The one [setting](http
 ## Requirements and Known Limitations
 
 - The server must run on Linux, inside the desktop (D-Bus) session that owns the applications; it needs Appium 4.1 or newer.
+- Some features need a newer server driver: `get_media_stream_capabilities` and the `video` stream (with `codec`, `bitrate`, `batch_ms`) 1.1.0, its `audio` 1.2.0, the `elementsCacheOverflowPolicy` setting 1.4.0.
 - Qt and Electron apps need extra settings to publish their accessibility tree: see [accessibility setup](https://appium.github.io/appium-linux-driver/latest/guides/accessibility-setup/).
 - Input, window geometry, screenshots and the clipboard need the native helper of the driver: see [getting started](https://appium.github.io/appium-linux-driver/latest/getting-started/#native-helper).
 

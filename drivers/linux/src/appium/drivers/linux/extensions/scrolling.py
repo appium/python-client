@@ -17,7 +17,7 @@ from typing_extensions import Self
 from appium.protocols.webdriver.can_execute_scripts import CanExecuteScripts
 from appium.webdriver.webelement import WebElement
 
-from .common import without_none
+from ._common import without_none
 
 __all__ = ['Scrolling']
 
@@ -38,9 +38,10 @@ class Scrolling(CanExecuteScripts):
         Args:
             delta_x: Pixels to scroll to the right; negative to the left
             delta_y: Pixels to scroll down; negative up
-            element: The element that `x` and `y` count from; the content area of the current window without it
-            x: Horizontal offset of the pointer from that origin
-            y: Vertical offset of the pointer from that origin
+            element: The element whose center `x` and `y` count from; without it they count from the top-left corner
+                of the current window content, where often nothing scrolls
+            x: Horizontal pointer offset from that origin
+            y: Vertical pointer offset from that origin
             duration_ms: How long the scroll takes
         """
         args = without_none(

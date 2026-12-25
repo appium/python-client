@@ -16,7 +16,7 @@ from typing import Any
 
 from appium.protocols.webdriver.can_execute_scripts import CanExecuteScripts
 
-from .common import without_none
+from ._common import without_none
 
 __all__ = ['Applications']
 
@@ -33,6 +33,8 @@ class Applications(CanExecuteScripts):
         environment: dict[str, str] | None = None,
     ) -> list[str]:
         """Starts the app and makes it the application under test; a running app is activated instead.
+
+        Pass exactly one of `app_path` and `process_id`: there is no fallback to the application under test.
 
         Args:
             app_path: The executable: an absolute path, or a name on the `PATH` of the server

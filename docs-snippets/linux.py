@@ -41,7 +41,8 @@ def applications(driver: LinuxDriver) -> None:
 def input_and_screen(driver: LinuxDriver) -> None:
     # --8<-- [start:input_and_screen]
     driver.set_clipboard_text('hello')
-    driver.scroll_by(delta_y=200)
+    # the wheel turns at the center of the element
+    driver.scroll_by(delta_y=200, element=driver.find_element(AppiumBy.NAME, '7'))
     primary = next(display for display in driver.list_displays() if display['primary'])
     shot = driver.get_display_screenshots(primary['id'])[0]['payload']
     png = driver.get_window_screenshot_as_png()
@@ -51,6 +52,6 @@ def input_and_screen(driver: LinuxDriver) -> None:
 
 def execute_methods(driver: LinuxDriver) -> None:
     # --8<-- [start:execute_methods]
-    driver.execute_script('linux: scroll', {'deltaY': 200})
+    driver.execute_script('linux: listDisplays')
     driver.update_settings({'elementsCacheOverflowPolicy': 'truncate'})
     # --8<-- [end:execute_methods]

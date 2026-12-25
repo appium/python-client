@@ -1,7 +1,11 @@
 """Samples of docs/drivers/linux.md; each section is included into the page."""
 
 from appium.drivers.linux import LinuxBy, LinuxDriver, LinuxOptions
+
+# --8<-- [start:applications_import]
 from appium.drivers.linux.extensions.applicationstate import ApplicationState
+
+# --8<-- [end:applications_import]
 from appium.webdriver.common.appiumby import AppiumBy
 
 

@@ -60,6 +60,7 @@ The extra installs the core `Appium-Python-Client` and `appium-python-client-lin
 An app is named by its executable (`app_path`) or by `process_id`; [`ApplicationState`][appium.drivers.linux.extensions.applicationstate.ApplicationState] holds the values of its state.
 
 ```python
+--8<-- "linux.py:applications_import"
 --8<-- "linux.py:applications"
 ```
 

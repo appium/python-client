@@ -32,7 +32,8 @@ class DontStopAppOnResetOption(SupportsCapabilities):
     @dont_stop_app_on_reset.setter
     def dont_stop_app_on_reset(self, value: bool) -> None:
         """
-        Whether to skip termination of the app under test upon session deletion, as well as
-        upon session start, in case the app is already running.
+        Whether to skip termination of the app under test upon session deletion.
+        UiAutomator2 driver only: termination is also skipped upon session start,
+        in case the app is already running.
         """
         self.set_capability(DONT_STOP_APP_ON_RESET, value)

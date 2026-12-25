@@ -36,5 +36,7 @@ class EnableAccessibilityEventsServiceOption(SupportsCapabilities):
         of the session. Chrome does not emit accessibility events for web content if
         UiAutomation is the only accessibility client, so accessibility caches may return
         stale web content without it. Not enabled by default.
+        Enabling it also stops the driver from suppressing accessibility services, unless
+        disable_suppress_accessibility_service is explicitly set to False.
         """
         self.set_capability(ENABLE_ACCESSIBILITY_EVENTS_SERVICE, value)

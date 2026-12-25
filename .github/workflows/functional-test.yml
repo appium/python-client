@@ -62,6 +62,7 @@ jobs:
             safari: appium-safari-driver
             mac2: appium-mac2-driver
             linux: '@appium/linux-driver'
+            detox_xcuitest: '@appium/detox-xcuitest-plugin'
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
@@ -581,6 +582,65 @@ jobs:
       uses: actions/upload-artifact@master
       with:
         name: appium-${{ matrix.appium.version }}-xcuitest-diagnostics
+        path: |
+          appium.log
+          junit/
+          coverage.xml
+          htmlcov/
+
+  detox_xcuitest_test:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.e2e), 'detox_xcuitest_test')
+    name: Detox XCUITest plugin (Appium ${{ matrix.appium.version }})
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        appium: *appium_versions
+
+    runs-on: macos-15
+
+    env:
+      XCODE_VERSION: '16.4'
+      IOS_VERSION: '18.5'
+      IPHONE_MODEL: 'iPhone 16 Plus'
+      PREBUILT_WDA_PATH: ${{ github.workspace }}/wda/WebDriverAgentRunner-Runner.app
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - uses: ./.github/actions/install-appium
+      with:
+        version: ${{ matrix.appium.version }}
+
+    - name: Install the driver and the plugin
+      run: |
+        appium driver install ${{ matrix.appium.xcuitest }}
+        appium plugin install --source=npm ${{ matrix.appium.detox_xcuitest }}
+
+    - name: Start Appium server
+      uses: ./.github/actions/setup-appium-server
+      with:
+        port: ${{ env.APPIUM_TEST_SERVER_PORT }}
+        host: ${{ env.APPIUM_TEST_SERVER_HOST }}
+        server_args: '--use-plugins=detox-xcuitest'
+
+    - name: Prepare the iOS simulator
+      uses: ./.github/actions/ios-simulator
+      with: *ios_simulator
+
+    - uses: ./.github/actions/setup-test-python
+
+    - name: Run tests
+      run: bash .github/scripts/run-functional-tests.sh plugins/detox_xcuitest/tests/functional/detox_test.py
+      env:
+        LOCAL_PREBUILT_WDA: ${{ env.PREBUILT_WDA_PATH }}
+
+    - name: Save test diagnostics
+      if: ${{ always() }}
+      uses: actions/upload-artifact@master
+      with:
+        name: appium-${{ matrix.appium.version }}-detox-xcuitest-diagnostics
         path: |
           appium.log
           junit/

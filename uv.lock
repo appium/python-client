@@ -15,6 +15,7 @@ members = [
     "acme-appium-example",
     "appium-python-client",
     "appium-python-client-chromium-driver",
+    "appium-python-client-detox-xcuitest-plugin",
     "appium-python-client-espresso-driver",
     "appium-python-client-execute-driver-plugin",
     "appium-python-client-flutter-integration-driver",
@@ -85,6 +86,7 @@ dependencies = [
 [package.optional-dependencies]
 all = [
     { name = "appium-python-client-chromium-driver" },
+    { name = "appium-python-client-detox-xcuitest-plugin" },
     { name = "appium-python-client-espresso-driver" },
     { name = "appium-python-client-execute-driver-plugin" },
     { name = "appium-python-client-flutter-integration-driver" },
@@ -101,6 +103,9 @@ all = [
 ]
 chromium = [
     { name = "appium-python-client-chromium-driver" },
+]
+detox-xcuitest = [
+    { name = "appium-python-client-detox-xcuitest-plugin" },
 ]
 espresso = [
     { name = "appium-python-client-espresso-driver" },
@@ -168,6 +173,7 @@ dev = [
 ]
 modules = [
     { name = "appium-python-client-chromium-driver" },
+    { name = "appium-python-client-detox-xcuitest-plugin" },
     { name = "appium-python-client-espresso-driver" },
     { name = "appium-python-client-execute-driver-plugin" },
     { name = "appium-python-client-flutter-integration-driver" },
@@ -187,6 +193,8 @@ modules = [
 requires-dist = [
     { name = "appium-python-client-chromium-driver", marker = "extra == 'all'", editable = "drivers/chromium" },
     { name = "appium-python-client-chromium-driver", marker = "extra == 'chromium'", editable = "drivers/chromium" },
+    { name = "appium-python-client-detox-xcuitest-plugin", marker = "extra == 'all'", editable = "plugins/detox_xcuitest" },
+    { name = "appium-python-client-detox-xcuitest-plugin", marker = "extra == 'detox-xcuitest'", editable = "plugins/detox_xcuitest" },
     { name = "appium-python-client-espresso-driver", marker = "extra == 'all'", editable = "drivers/espresso" },
     { name = "appium-python-client-espresso-driver", marker = "extra == 'espresso'", editable = "drivers/espresso" },
     { name = "appium-python-client-execute-driver-plugin", marker = "extra == 'all'", editable = "plugins/execute_driver" },
@@ -216,7 +224,7 @@ requires-dist = [
     { name = "selenium", specifier = ">=4.51.0,<5.0" },
     { name = "typing-extensions", specifier = "~=4.16" },
 ]
-provides-extras = ["chromium", "espresso", "flutter-integration", "gecko", "linux", "mac2", "safari", "uiautomator2", "wincore", "xcuitest", "execute-driver", "flutter", "images", "storage", "all"]
+provides-extras = ["chromium", "espresso", "flutter-integration", "gecko", "linux", "mac2", "safari", "uiautomator2", "wincore", "xcuitest", "detox-xcuitest", "execute-driver", "flutter", "images", "storage", "all"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -241,6 +249,7 @@ dev = [
 ]
 modules = [
     { name = "appium-python-client-chromium-driver", editable = "drivers/chromium" },
+    { name = "appium-python-client-detox-xcuitest-plugin", editable = "plugins/detox_xcuitest" },
     { name = "appium-python-client-espresso-driver", editable = "drivers/espresso" },
     { name = "appium-python-client-execute-driver-plugin", editable = "plugins/execute_driver" },
     { name = "appium-python-client-flutter-integration-driver", editable = "drivers/flutter_integration" },
@@ -260,6 +269,17 @@ modules = [
 name = "appium-python-client-chromium-driver"
 version = "1.0.0b1"
 source = { editable = "drivers/chromium" }
+dependencies = [
+    { name = "appium-python-client" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "appium-python-client", editable = "." }]
+
+[[package]]
+name = "appium-python-client-detox-xcuitest-plugin"
+version = "0.0.0"
+source = { editable = "plugins/detox_xcuitest" }
 dependencies = [
     { name = "appium-python-client" },
 ]

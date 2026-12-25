@@ -44,6 +44,7 @@ safari = ["appium-python-client-safari-driver>=1.0.0b0,<2"]
 uiautomator2 = ["appium-python-client-uiautomator2-driver>=1.0.0b0,<2"]
 wincore = ["appium-python-client-wincore-driver>=1.0.0b0,<2"]
 xcuitest = ["appium-python-client-xcuitest-driver>=1.0.0b0,<2"]
+detox-xcuitest = ["appium-python-client-detox-xcuitest-plugin>=1.0.0b0,<2"]
 execute-driver = ["appium-python-client-execute-driver-plugin>=1.0.0b0,<2"]
 flutter = ["appium-python-client-flutter-plugin>=1.0.0b0,<2"]
 images = ["appium-python-client-images-plugin>=1.0.0b0,<2"]
@@ -59,6 +60,7 @@ all = [
   "appium-python-client-uiautomator2-driver>=1.0.0b0,<2",
   "appium-python-client-wincore-driver>=1.0.0b0,<2",
   "appium-python-client-xcuitest-driver>=1.0.0b0,<2",
+  "appium-python-client-detox-xcuitest-plugin>=1.0.0b0,<2",
   "appium-python-client-execute-driver-plugin>=1.0.0b0,<2",
   "appium-python-client-flutter-plugin>=1.0.0b0,<2",
   "appium-python-client-images-plugin>=1.0.0b0,<2",
@@ -86,6 +88,7 @@ modules = [
   "appium-python-client-uiautomator2-driver",
   "appium-python-client-xcuitest-driver",
   "appium-python-client-images-plugin",
+  "appium-python-client-detox-xcuitest-plugin",
   "appium-python-client-execute-driver-plugin",
   "appium-python-client-flutter-plugin",
   "appium-python-client-storage-plugin",
@@ -120,6 +123,7 @@ default-groups = ["dev", "modules"]
 acme-appium-example = { workspace = true }
 appium-python-client-testkit = { workspace = true }
 appium-python-client-storage-plugin = { workspace = true }
+appium-python-client-detox-xcuitest-plugin = { workspace = true }
 appium-python-client-execute-driver-plugin = { workspace = true }
 appium-python-client-flutter-plugin = { workspace = true }
 appium-python-client-images-plugin = { workspace = true }
@@ -260,6 +264,7 @@ forbidden_modules = [
   "appium.drivers.wincore",
   "appium.drivers.flutter_integration",
   "appium.plugins.images",
+  "appium.plugins.detox_xcuitest",
   "appium.plugins.execute_driver",
   "appium.plugins.flutter",
   "appium.plugins.storage",
@@ -281,6 +286,7 @@ modules = [
   "appium.drivers.wincore",
   "appium.drivers.flutter_integration",
   "appium.plugins.images",
+  "appium.plugins.detox_xcuitest",
   "appium.plugins.execute_driver",
   "appium.plugins.flutter",
   "appium.plugins.storage",
@@ -308,6 +314,7 @@ mypy_path = [
   "$MYPY_CONFIG_FILE_DIR/examples/acme_driver/src",
   "$MYPY_CONFIG_FILE_DIR/testkit/src",
   "$MYPY_CONFIG_FILE_DIR/plugins/storage/src",
+  "$MYPY_CONFIG_FILE_DIR/plugins/detox_xcuitest/src",
   "$MYPY_CONFIG_FILE_DIR/plugins/execute_driver/src",
   "$MYPY_CONFIG_FILE_DIR/plugins/flutter/src",
   "$MYPY_CONFIG_FILE_DIR/plugins/images/src",

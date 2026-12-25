@@ -2,7 +2,7 @@
 
 Heuristic, by name: a member counts as covered when some test function of the module calls `.<member>(` (or reads `.<member>`) and
 the same test asserts a request (a method that sends no request only has to be called by a test) (`assert_last_wire`, request body/`last_request`, `assert_called`). Option mixins are skipped: the
-reflective `test/integration/all_options_test.py` covers them.
+reflective checks of `appium_testkit.option_contract` cover them, through the `options_test.py` of each driver.
 
 Usage: python script/audit_unit_tests.py [--summary]
 """

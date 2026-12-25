@@ -46,8 +46,8 @@ They go through `execute_script`, with the name `mobile: <command>` and a dictio
 until an element is visible. All commands and their arguments are in the
 [execute methods reference](https://appium.github.io/appium-xcuitest-driver/latest/reference/execute-methods/) of the server driver.
 
-Other drivers have their own commands: the Espresso, Mac2 (`macos: ...`) and WinCore (`windows: ...`) ones are in the reference of their
-server driver, linked from the [driver pages](../drivers/index.md).
+Other drivers have their own commands: the Espresso, Mac2 (`macos: ...`), WinCore (`windows: ...`) and Linux (`linux: ...`) ones are in
+the reference of their server driver, linked from the [driver pages](../drivers/index.md).
 
 ## The Action Helpers Are Deprecated
 

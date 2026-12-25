@@ -12,7 +12,7 @@ def session() -> None:
     options.app_path = 'gnome-calculator'
     driver = LinuxDriver('http://127.0.0.1:4723', options=options)
     try:
-        driver.find_element(AppiumBy.ACCESSIBILITY_ID, 'calc_7_button').click()
+        driver.find_element(AppiumBy.NAME, '7').click()
     finally:
         driver.quit()
     # --8<-- [end:session]
@@ -20,9 +20,8 @@ def session() -> None:
 
 def locators(driver: LinuxDriver) -> None:
     # --8<-- [start:locators]
-    driver.find_element(AppiumBy.ACCESSIBILITY_ID, 'calc_7_button')
     driver.find_element(AppiumBy.NAME, '7')
-    driver.find_element(LinuxBy.LINUX_PREDICATE, "role == 'button' AND name BEGINSWITH 'Sub'")
+    driver.find_element(LinuxBy.LINUX_PREDICATE, "role == 'button' AND description BEGINSWITH 'Subtract'")
     driver.find_element(LinuxBy.LINUX_CLASS_CHAIN, '**/button[`name == "7"`]')
     # --8<-- [end:locators]
 

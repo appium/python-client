@@ -38,6 +38,8 @@ The extra installs the core `Appium-Python-Client` and `appium-python-client-lin
 
 [`LinuxBy`][appium.drivers.linux.by.LinuxBy] adds `LINUX_PREDICATE` (`-linux predicate string`) and `LINUX_CLASS_CHAIN` (`-linux class chain`) to the standard locators of [`AppiumBy`][appium.webdriver.common.appiumby.AppiumBy]. The [locator strategies reference](https://appium.github.io/appium-linux-driver/latest/reference/locator-strategies/) of the server driver describes them.
 
+`AppiumBy.ACCESSIBILITY_ID` matches the widget id (such as `calc_7_button`), which GTK reports only since 4.22; an element without an id is matched by its name.
+
 ```python
 --8<-- "linux.py:locators"
 ```

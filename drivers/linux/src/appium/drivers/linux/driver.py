@@ -14,8 +14,23 @@
 
 from appium.webdriver.webdriver import WebDriver
 
+from .extensions.applications import Applications
+from .extensions.clipboard import Clipboard
+from .extensions.displays import Displays
+from .extensions.media_stream import MediaStream
+from .extensions.scrolling import Scrolling
+from .extensions.webviews import Webviews
+
 __all__ = ['LinuxDriver']
 
 
-class LinuxDriver(WebDriver):
+class LinuxDriver(
+    WebDriver,
+    Applications,
+    Clipboard,
+    Displays,
+    MediaStream,
+    Scrolling,
+    Webviews,
+):
     """WebDriver client for the Appium Linux driver (https://github.com/appium/appium-linux-driver)."""

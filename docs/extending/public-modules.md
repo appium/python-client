@@ -9,7 +9,8 @@ import-linter contract "Drivers and plugins import only public core modules" kee
 
 Driver modules (`appium.drivers.<name>`) and plugin modules (`appium.plugins.<name>`) are public in full: their `__init__` exports
 the driver class, the options class, the locator class and the plugin client; the submodules (`options`, `extensions`, `by`) are
-public too and each defines `__all__`.
+public too and each defines `__all__`. A submodule whose name starts with `_` (such as `extensions._common`) is private;
+it defines `__all__` as well, for the same test.
 
 ## Public core modules
 - `appium.version`

@@ -17,6 +17,63 @@ import pytest
 from appium.options.common.base import AppiumOptions
 
 
+class StandInOptions(AppiumOptions):
+    @property
+    def default_capabilities(self) -> dict:
+        return {'automationName': 'StandIn', 'platformName': 'Mock'}
+
+
+def test_automation_name_setter_replaces_default():
+    options = StandInOptions()
+    assert options.get_capability('appium:automationName') == 'StandIn'
+
+    options.automation_name = 'Custom'
+
+    assert options.automation_name == 'Custom'
+    assert options.get_capability('appium:automationName') == 'Custom'
+    assert 'automationName' not in options.to_capabilities()
+    assert options.to_w3c()['capabilities']['alwaysMatch']['appium:automationName'] == 'Custom'
+
+
+def test_automation_name_can_be_removed():
+    options = StandInOptions()
+    options.automation_name = None
+
+    assert options.automation_name is None
+    assert options.to_capabilities() == {'platformName': 'Mock'}
+
+
+def test_loaded_prefixed_capability_replaces_default():
+    options = StandInOptions().load_capabilities({'appium:automationName': 'Custom'})
+
+    assert options.automation_name == 'Custom'
+    assert options.to_capabilities() == {'appium:automationName': 'Custom', 'platformName': 'Mock'}
+
+
+@pytest.mark.parametrize('value', [None, 'Other'])
+def test_prefixed_w3c_name_does_not_touch_standard_capability(value):
+    options = StandInOptions()
+    options.set_capability('appium:platformName', value)
+
+    assert options.to_w3c()['capabilities']['alwaysMatch']['platformName'] == 'Mock'
+    assert options.to_capabilities()['platformName'] == 'Mock'
+
+
+def test_get_capability_keeps_w3c_and_vendor_names_separate_from_appium_prefix():
+    options = StandInOptions()
+    assert options.get_capability('appium:platformName') is None
+
+    options.set_capability('platformName', None)
+    options.set_capability('appium:platformName', 'Other')
+    assert options.get_capability('platformName') is None
+    assert options.get_capability('appium:platformName') == 'Other'
+
+    options.set_capability('vendor:flag', True)
+    options.set_capability('appium:vendor:other', True)
+    assert options.get_capability('appium:vendor:flag') is None
+    assert options.get_capability('vendor:other') is True
+
+
 @pytest.mark.parametrize(
     ('legacy_name', 'w3c_name', 'value'),
     [

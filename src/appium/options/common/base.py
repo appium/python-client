@@ -102,7 +102,7 @@ class AppiumOptions(
         - ``appium:<name>`` also falls back to a bare default capability when ``<name>``
           is a bare Appium name (not W3C, not legacy-converted, and without ``:``).
         - Standard W3C names are not aliased to their ``appium:`` form.
-        - Non-W3C names (including vendor-prefixed names such as ``ms:*``) fall back to
+        - Non-W3C names (including vendor-prefixed names such as ``vendor:*``) fall back to
           their ``appium:``-prefixed key.
         """
         if name in self._caps:

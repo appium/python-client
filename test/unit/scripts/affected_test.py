@@ -8,12 +8,12 @@ def one_e2e_job(monkeypatch):
     monkeypatch.setitem(CONFIG, 'e2e', {'drivers/xcuitest': ['xcuitest_test']})
 
 
-def test_a_module_change_runs_that_module_and_the_cross_module_tests_only(one_e2e_job):
+def test_a_module_change_runs_that_module_only(one_e2e_job):
     result = affected(['drivers/mac2/src/appium/drivers/mac2/by.py', 'drivers/mac2/tests/mac2_driver_test.py'])
 
     assert result['scope'] == 'modules'
     assert result['modules'] == ['drivers/mac2']
-    assert result['pytest_args'] == 'test/integration drivers/mac2'
+    assert result['pytest_args'] == 'drivers/mac2'
     assert result['core'] is False
     assert result['e2e'] == []
 

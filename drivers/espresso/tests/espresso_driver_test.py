@@ -7,6 +7,7 @@ import pytest
 from appium.drivers.espresso import EspressoBy, EspressoDriver, EspressoOptions
 from appium.drivers.espresso.extensions.activities import Activities
 from appium.drivers.espresso.extensions.hw_actions import HardwareActions
+from appium.webdriver.common.appiumby import AppiumBy
 from appium.webdriver.webdriver import WebDriver
 from appium_testkit.constants import SERVER_URL_BASE
 from appium_testkit.mock_server import appium_command, get_httpretty_request_body
@@ -86,7 +87,11 @@ class TestEspressoDriver:
             assert driver.location == {'latitude': 1}
 
     def test_espresso_locators(self):
+        assert issubclass(EspressoBy, AppiumBy)
         assert EspressoBy.ANDROID_VIEW_MATCHER == '-android viewmatcher'
+        assert EspressoBy.ANDROID_VIEWTAG == '-android viewtag'
+        assert EspressoBy.ANDROID_DATA_MATCHER == '-android datamatcher'
+        assert EspressoBy.ANDROID_TEXT == 'text'
 
     def test_uia2_only_capabilities_are_not_offered(self):
         options = EspressoOptions()

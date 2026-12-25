@@ -18,9 +18,20 @@ import json
 import httpretty
 
 from appium import webdriver
-from appium.drivers.uiautomator2 import UiAutomator2Options
-from appium.drivers.xcuitest import XCUITestOptions
+from appium.options.common.base import AppiumOptions
 from appium_testkit.constants import SERVER_URL_BASE
+
+
+class FirstOptions(AppiumOptions):
+    @property
+    def default_capabilities(self) -> dict:
+        return {'automationName': 'First', 'platformName': 'Mock'}
+
+
+class SecondOptions(AppiumOptions):
+    @property
+    def default_capabilities(self) -> dict:
+        return {'automationName': 'Second', 'platformName': 'Other'}
 
 
 def create_session(options):
@@ -38,13 +49,13 @@ def create_session(options):
 def test_options_list_preserves_common_and_alternative_capabilities():
     proxy = {'proxyType': 'manual', 'httpProxy': 'proxy.example:8080'}
     options = [
-        UiAutomator2Options().set_capability('deviceName', name).set_capability('proxy', proxy)
+        FirstOptions().set_capability('deviceName', name).set_capability('proxy', proxy)
         for name in ['first-device', 'second-device']
     ]
     original_capabilities = copy.deepcopy([option.to_capabilities() for option in options])
 
     assert create_session(options) == {
-        'alwaysMatch': {'platformName': 'Android', 'appium:automationName': 'UIAutomator2', 'proxy': proxy},
+        'alwaysMatch': {'platformName': 'Mock', 'appium:automationName': 'First', 'proxy': proxy},
         'firstMatch': [{'appium:deviceName': 'first-device'}, {'appium:deviceName': 'second-device'}],
     }
     assert [option.to_capabilities() for option in options] == original_capabilities
@@ -52,27 +63,27 @@ def test_options_list_preserves_common_and_alternative_capabilities():
 
 @httpretty.activate
 def test_options_list_normalizes_automation_overrides_before_matching():
-    default_options = UiAutomator2Options()
-    overridden_options = UiAutomator2Options().set_capability('automationName', 'Espresso')
+    default_options = FirstOptions()
+    overridden_options = FirstOptions().set_capability('automationName', 'Custom')
 
     assert create_session([default_options, overridden_options]) == {
-        'alwaysMatch': {'platformName': 'Android'},
-        'firstMatch': [{'appium:automationName': 'UIAutomator2'}, {'appium:automationName': 'Espresso'}],
+        'alwaysMatch': {'platformName': 'Mock'},
+        'firstMatch': [{'appium:automationName': 'First'}, {'appium:automationName': 'Custom'}],
     }
 
 
 @httpretty.activate
 def test_options_list_supports_different_platform_alternatives():
-    assert create_session([UiAutomator2Options(), XCUITestOptions()]) == {
+    assert create_session([FirstOptions(), SecondOptions()]) == {
         'alwaysMatch': {},
         'firstMatch': [
-            {'platformName': 'Android', 'appium:automationName': 'UIAutomator2'},
-            {'platformName': 'iOS', 'appium:automationName': 'XCUITest'},
+            {'platformName': 'Mock', 'appium:automationName': 'First'},
+            {'platformName': 'Other', 'appium:automationName': 'Second'},
         ],
     }
 
 
 @httpretty.activate
 def test_single_item_options_list_matches_single_options_request():
-    options = UiAutomator2Options().set_capability('deviceName', 'single-device')
+    options = FirstOptions().set_capability('deviceName', 'single-device')
     assert create_session([options]) == create_session(options)

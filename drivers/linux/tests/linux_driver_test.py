@@ -19,6 +19,7 @@ from pathlib import Path
 import httpretty
 
 from appium.drivers.linux import LinuxBy, LinuxDriver, LinuxOptions
+from appium.webdriver.common.appiumby import AppiumBy
 from appium.webdriver.webdriver import WebDriver
 from appium_testkit.constants import SERVER_URL_BASE
 from appium_testkit.mock_server import appium_command, get_httpretty_request_body
@@ -86,6 +87,7 @@ class TestLinuxDriver:
         assert options.click_settle_delay is None
 
     def test_locators_extend_core(self):
+        assert issubclass(LinuxBy, AppiumBy)
         assert LinuxBy.LINUX_PREDICATE == '-linux predicate string'
         assert LinuxBy.LINUX_CLASS_CHAIN == '-linux class chain'
         assert LinuxBy.ACCESSIBILITY_ID == 'accessibility id'

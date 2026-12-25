@@ -20,6 +20,7 @@ import pytest
 
 from appium.options.common import AppiumOptions
 from appium.plugins.images import ImagesBy, ImagesMixin, ImagesPlugin, ImagesSetting
+from appium.webdriver.common.appiumby import AppiumBy
 from appium.webdriver.webdriver import WebDriver
 from appium_testkit.constants import SERVER_URL_BASE
 from appium_testkit.mock_server import appium_command, generic_w3c_driver, get_httpretty_request_body
@@ -198,5 +199,6 @@ class TestImagesPluginWiring:
         assert not hasattr(WebDriver, 'get_images_similarity')
 
     def test_locator_and_settings_constants(self):
+        assert issubclass(ImagesBy, AppiumBy)
         assert ImagesBy.IMAGE == '-image'
         assert ImagesSetting.IMAGE_MATCH_THRESHOLD == 'imageMatchThreshold'

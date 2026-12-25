@@ -24,8 +24,8 @@ SKIP_DIRS = {'options', 'protocols'}  # capability mixins, protocol stubs
 PLUMBING = {'command_executor', 'execute'}
 # a method whose body sends no request is covered by any test that calls it
 REQUEST_MARKERS = ('execute(', 'execute_script(', '_execute(', 'command_executor', 'self.driver')
-# (name, source dirs, test dirs); the core tests also cover the cross-module integration tests
-UNITS = [('core', [ROOT / 'src' / 'appium'], [ROOT / 'test' / 'unit', ROOT / 'test' / 'integration'])]
+# (name, source dirs, test dirs)
+UNITS = [('core', [ROOT / 'src' / 'appium'], [ROOT / 'test' / 'unit'])]
 UNITS += [
     (f'{kind}/{module.name}', [module / 'src' / 'appium' / kind / module.name], [module / 'tests'])
     for kind in ('drivers', 'plugins')

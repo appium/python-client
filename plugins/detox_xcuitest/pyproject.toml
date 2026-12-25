@@ -1,7 +1,7 @@
 [project]
 name = "appium-python-client-detox-xcuitest-plugin"
 description = "Appium Python client: Detox XCUITest plugin (DETOX context for simulator sessions)"
-version = "0.0.0"
+version = "1.0.0-beta.1"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]

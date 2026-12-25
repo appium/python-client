@@ -20,9 +20,19 @@ import httpretty
 import pytest
 from selenium.common.exceptions import WebDriverException
 
-from appium.drivers.flutter_integration import FlutterIntegrationDriver, FlutterOptions
+from appium.drivers.flutter_integration import FlutterBy, FlutterIntegrationDriver, FlutterOptions
+from appium.webdriver.common.appiumby import AppiumBy
 from appium.webdriver.webdriver import WebDriver
 from appium_testkit.constants import SERVER_URL_BASE
+
+
+def test_flutter_locators():
+    assert issubclass(FlutterBy, AppiumBy)
+    assert FlutterBy.FLUTTER_INTEGRATION_SEMANTICS_LABEL == '-flutter semantics label'
+    assert FlutterBy.FLUTTER_INTEGRATION_TYPE == '-flutter type'
+    assert FlutterBy.FLUTTER_INTEGRATION_KEY == '-flutter key'
+    assert FlutterBy.FLUTTER_INTEGRATION_TEXT == '-flutter text'
+    assert FlutterBy.FLUTTER_INTEGRATION_TEXT_CONTAINING == '-flutter text containing'
 
 
 class TestFlutterIntegrationDriver:

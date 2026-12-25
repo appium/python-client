@@ -6,9 +6,15 @@ from pathlib import Path
 import httpretty
 import pytest
 
-from appium.drivers.wincore import WincoreDriver, WincoreOptions
+from appium.drivers.wincore import WincoreBy, WincoreDriver, WincoreOptions
 from appium.drivers.wincore.options import WincoreOptions as WincoreOptionsDirect
+from appium.webdriver.common.appiumby import AppiumBy
 from appium_testkit.constants import SERVER_URL_BASE
+
+
+def test_wincore_locators():
+    assert issubclass(WincoreBy, AppiumBy)
+    assert WincoreBy.WINDOWS_UI_AUTOMATION == '-windows uiautomation'
 
 
 def test_wincore_default_capabilities():

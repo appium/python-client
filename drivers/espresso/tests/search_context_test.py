@@ -18,31 +18,21 @@ import httpretty
 import pytest
 
 from appium.drivers.espresso import EspressoBy
-from appium.drivers.uiautomator2 import UiAutomator2By
-from appium.webdriver.common.appiumby import AppiumBy
 from appium.webdriver.webelement import WebElement as AppiumWebElement
 from appium_testkit.mock_server import appium_command, get_httpretty_request_body
-from drivers.uiautomator2.tests.helper import android_w3c_driver
+from drivers.espresso.tests.helper import espresso_w3c_driver
 
 
-class TestWebDriverAndroidSearchContext:
-    @pytest.mark.parametrize('by', [UiAutomator2By, UiAutomator2By()])
-    def test_android_uiautomator_deprecation(self, by):
-        with pytest.warns(DeprecationWarning, match='Use ANDROID_PREDICATE or ANDROID_CLASS_CHAIN'):
-            assert by.ANDROID_UIAUTOMATOR == '-android uiautomator'
-
+class TestEspressoSearchContext:
     @pytest.mark.parametrize(
         ('by', 'strategy', 'selector'),
         [
-            (AppiumBy.ID, 'id', 'id data'),
             (EspressoBy.ANDROID_TEXT, 'text', 'Sign in'),
-            (UiAutomator2By.ANDROID_PREDICATE, '-android predicate string', "text == 'Gallery'"),
-            (UiAutomator2By.ANDROID_CLASS_CHAIN, '-android class chain', '**/android.widget.Button[2]'),
         ],
     )
     @httpretty.activate
     def test_find_element(self, by, strategy, selector):
-        driver = android_w3c_driver()
+        driver = espresso_w3c_driver()
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/element'),
@@ -56,46 +46,8 @@ class TestWebDriverAndroidSearchContext:
         assert isinstance(el, AppiumWebElement)
 
     @httpretty.activate
-    def test_find_elements_by_id(self):
-        driver = android_w3c_driver()
-        httpretty.register_uri(
-            httpretty.POST,
-            appium_command('/session/1234567890/elements'),
-            body='{"value": [{"element-6066-11e4-a52e-4f735466cecf": "element-id1"}, '
-            '{"element-6066-11e4-a52e-4f735466cecf": "element-id2"}]}',
-        )
-        els = driver.find_elements(
-            by=AppiumBy.ID,
-            value='id data',
-        )
-
-        d = get_httpretty_request_body(httpretty.last_request())
-        assert d['using'] == 'id'
-        assert d['value'] == 'id data'
-        assert isinstance(els[0], AppiumWebElement)
-
-    @httpretty.activate
-    def test_find_child_element_by_id(self):
-        driver = android_w3c_driver()
-        element = AppiumWebElement(driver, 'element_id')
-        httpretty.register_uri(
-            httpretty.POST,
-            appium_command('/session/1234567890/element/element_id/element'),
-            body='{"value": {"element-6066-11e4-a52e-4f735466cecf": "child-element-id"}}',
-        )
-        el = element.find_element(
-            by=AppiumBy.ID,
-            value='id data',
-        )
-
-        d = get_httpretty_request_body(httpretty.last_request())
-        assert d['using'] == 'id'
-        assert d['value'] == 'id data'
-        assert isinstance(el, AppiumWebElement)
-
-    @httpretty.activate
     def test_find_element_by_android_data_matcher(self):
-        driver = android_w3c_driver()
+        driver = espresso_w3c_driver()
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/element'),
@@ -116,7 +68,7 @@ class TestWebDriverAndroidSearchContext:
 
     @httpretty.activate
     def test_find_elements_by_android_data_matcher(self):
-        driver = android_w3c_driver()
+        driver = espresso_w3c_driver()
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session/1234567890/elements'),
@@ -137,7 +89,7 @@ class TestWebDriverAndroidSearchContext:
 
     @httpretty.activate
     def test_find_elements_by_android_data_matcher_no_value(self):
-        driver = android_w3c_driver()
+        driver = espresso_w3c_driver()
         httpretty.register_uri(httpretty.POST, appium_command('/session/1234567890/elements'), body='{"value": []}')
         els = driver.find_elements(by=EspressoBy.ANDROID_DATA_MATCHER, value='{}')
 
@@ -148,7 +100,7 @@ class TestWebDriverAndroidSearchContext:
 
     @httpretty.activate
     def test_find_child_element_by_android_data_matcher(self):
-        driver = android_w3c_driver()
+        driver = espresso_w3c_driver()
         element = AppiumWebElement(driver, 'element_id')
         httpretty.register_uri(
             httpretty.POST,
@@ -170,7 +122,7 @@ class TestWebDriverAndroidSearchContext:
 
     @httpretty.activate
     def test_find_child_elements_by_android_data_matcher(self):
-        driver = android_w3c_driver()
+        driver = espresso_w3c_driver()
         element = AppiumWebElement(driver, 'element_id')
         httpretty.register_uri(
             httpretty.POST,
@@ -192,7 +144,7 @@ class TestWebDriverAndroidSearchContext:
 
     @httpretty.activate
     def test_find_child_elements_by_android_data_matcher_no_value(self):
-        driver = android_w3c_driver()
+        driver = espresso_w3c_driver()
         element = AppiumWebElement(driver, 'element_id')
         httpretty.register_uri(
             httpretty.POST, appium_command('/session/1234567890/element/element_id/elements'), body='{"value": []}'

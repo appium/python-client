@@ -146,4 +146,5 @@ jobs:
     - name: Run Unit Tests
       env:
         PYTEST_ARGS: ${{ needs.changes.outputs.pytest_args }}
-      run: make unittest ARGS="$PYTEST_ARGS"
+      # the coverage threshold only holds for full runs, which have no PYTEST_ARGS
+      run: make unittest ARGS="${PYTEST_ARGS:---cov-report=term-missing --cov-fail-under=90}"

@@ -55,8 +55,8 @@ def affected(changed: list[str], everything: bool = False) -> dict:
         else:
             everything = True
     run_modules = modules if everything else sorted(touched & set(modules))
-    # the cross-module tests run whenever a module runs; the core tests (test/unit, testkit) only for the core
-    pytest_args = [] if everything else [*(['test/integration'] if run_modules else []), *run_modules, *sorted(own_tests)]
+    # the core tests (test/unit, testkit) run only for the core
+    pytest_args = [] if everything else [*run_modules, *sorted(own_tests)]
     unit = everything or bool(pytest_args)
     e2e = e2e_jobs(sorted(touched), everything)
     return {

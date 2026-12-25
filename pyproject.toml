@@ -340,7 +340,7 @@ markers = [
   "green_path: the one happy-path session test of a module",
   "client_owned: behavior that the client implements itself and a mock cannot prove",
 ]
-testpaths = ["test/unit", "test/integration", "drivers", "plugins", "testkit", "examples"]
+testpaths = ["test/unit", "drivers", "plugins", "testkit", "examples"]
 # The functional (e2e) tests live in <module>/tests/functional and test/service and need a running Appium server
 norecursedirs = ["functional", "service", "*.egg", ".*", "build", "dist", "node_modules", "venv"]
 

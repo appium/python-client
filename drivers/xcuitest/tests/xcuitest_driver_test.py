@@ -9,6 +9,7 @@ from appium.drivers.xcuitest.extensions.applications import Applications
 from appium.drivers.xcuitest.extensions.hw_actions import HardwareActions
 from appium.drivers.xcuitest.extensions.keyboard import Keyboard
 from appium.drivers.xcuitest.extensions.location import Location
+from appium.webdriver.common.appiumby import AppiumBy
 from appium.webdriver.webdriver import WebDriver
 from appium_testkit.constants import SERVER_URL_BASE
 from appium_testkit.mock_server import appium_command, get_httpretty_request_body
@@ -87,7 +88,9 @@ class TestXCUITestDriver:
         assert not hasattr(mixin, name)
 
     def test_xcuitest_locators(self):
+        assert issubclass(XCUITestBy, AppiumBy)
         assert XCUITestBy.IOS_PREDICATE == '-ios predicate string'
+        assert XCUITestBy.IOS_CLASS_CHAIN == '-ios class chain'
 
     @pytest.mark.parametrize(
         'name',

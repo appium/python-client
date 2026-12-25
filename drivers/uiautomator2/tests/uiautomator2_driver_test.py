@@ -7,6 +7,7 @@ import pytest
 from appium.drivers.uiautomator2 import UiAutomator2By, UiAutomator2Driver, UiAutomator2Options
 from appium.drivers.uiautomator2.extensions.activities import Activities
 from appium.drivers.uiautomator2.extensions.hw_actions import HardwareActions
+from appium.webdriver.common.appiumby import AppiumBy
 from appium.webdriver.webdriver import WebDriver
 from appium_testkit.constants import SERVER_URL_BASE
 from appium_testkit.mock_server import appium_command, get_httpretty_request_body
@@ -84,7 +85,9 @@ class TestUiAutomator2Driver:
             assert driver.location == {'latitude': 1}
 
     def test_uiautomator2_locators(self):
+        assert issubclass(UiAutomator2By, AppiumBy)
         assert UiAutomator2By.ANDROID_PREDICATE == '-android predicate string'
+        assert UiAutomator2By.ANDROID_CLASS_CHAIN == '-android class chain'
 
     def test_dead_capabilities_are_not_offered(self):
         options = UiAutomator2Options()

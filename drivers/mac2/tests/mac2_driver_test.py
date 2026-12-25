@@ -4,6 +4,7 @@ import httpretty
 import pytest
 
 from appium.drivers.mac2 import Mac2By, Mac2Driver, Mac2Options
+from appium.webdriver.common.appiumby import AppiumBy
 from appium.webdriver.webdriver import WebDriver
 from appium_testkit.constants import SERVER_URL_BASE
 from appium_testkit.mock_server import appium_command, get_httpretty_request_body
@@ -42,7 +43,9 @@ class TestMac2Driver:
         assert driver.stop_recording_screen() == 'dmlkZW8='
 
     def test_locators_extend_core(self):
+        assert issubclass(Mac2By, AppiumBy)
         assert Mac2By.IOS_PREDICATE == '-ios predicate string'
+        assert Mac2By.IOS_CLASS_CHAIN == '-ios class chain'
         assert Mac2By.ACCESSIBILITY_ID == 'accessibility id'
 
     def test_old_options_module_is_gone(self):

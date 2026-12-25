@@ -19,7 +19,7 @@ import subprocess as sp
 import sys
 import time
 from collections.abc import Callable
-from ipaddress import AddressValueError, IPv6Address
+from ipaddress import IPv6Address, ip_address
 from typing import Any
 
 from selenium.webdriver.remote.remote_connection import urllib3
@@ -80,7 +80,8 @@ class AppiumService:
             stderr (int): Check the documentation for subprocess.Popen for more details.
                 The default value is subprocess.DEVNULL on Windows and subprocess.PIPE on other platforms.
             timeout_ms (int): The maximum time to wait until Appium process starts listening
-                for HTTP connections. If set to zero or a negative number then no wait will be applied.
+                for HTTP connections. A successful status response received at or after the deadline
+                counts as a timeout. A zero or negative value skips the check.
                 60000 ms by default.
             main_script (str): The full path to the main Appium executable
                 (usually located at build/lib/main.js). If not set
@@ -235,21 +236,30 @@ def is_service_listening(url: str, timeout: float = 5, custom_validator: Callabl
         custom_validator: Custom callable method to be executed upon each validation loop before the timeout happens
 
     Returns:
-        True if Appium server is running before the timeout
+        True only if a successful status response is received before the deadline.
+        A response received at or after the deadline returns False, even if the request started earlier.
     """
-    time_started_sec = time.perf_counter()
-    conn = urllib3.PoolManager(timeout=1.0)
-    while time.perf_counter() < time_started_sec + timeout:
+    deadline = time.perf_counter() + timeout
+    # The polling loop handles retries. Keep redirect handling, but don't let
+    # connection retries or Retry-After sleeps consume the startup timeout.
+    retries = urllib3.Retry.DEFAULT.new(connect=0, read=0, other=0, respect_retry_after_header=False)
+    conn = urllib3.PoolManager(retries=retries)
+    while time.perf_counter() < deadline:
         if custom_validator is not None:
             custom_validator()
-        # noinspection PyUnresolvedReferences
+        remaining = deadline - time.perf_counter()
+        if remaining <= 0:
+            break
         try:
-            resp = conn.request('GET', url)
+            resp = conn.request('GET', url, timeout=urllib3.Timeout(total=min(1.0, remaining)))
             if resp.status < HTTP_STATUS_ERROR:
-                return True
+                return time.perf_counter() < deadline
         except urllib3.exceptions.HTTPError:
             pass
-        time.sleep(STATE_CHECK_INTERVAL_MS / 1000.0)
+        remaining = deadline - time.perf_counter()
+        if remaining <= 0:
+            break
+        time.sleep(min(STATE_CHECK_INTERVAL_MS / 1000.0, remaining))
     return False
 
 
@@ -325,18 +335,29 @@ def _parse_protocol(args: list[str]) -> str:
 
 
 def _make_status_path(args: list[str]) -> str:
-    base_path = _parse_base_path(args)
-    return STATUS_URL if base_path == DEFAULT_BASE_PATH else f'{re.sub(r"/+$", "", base_path)}{STATUS_URL}'
+    base_path = re.sub(r'/+$', '', _parse_base_path(args))
+    # The server adds a missing leading slash, so `--base-path wd/hub` serves /wd/hub
+    if base_path and not base_path.startswith('/'):
+        base_path = f'/{base_path}'
+    return f'{base_path}{STATUS_URL}'
 
 
 def _make_server_url(args: list[str]) -> str:
     host = _parse_host(args)
     try:
-        IPv6Address(host)
-    except AddressValueError:
+        address = ip_address(host)
+    except ValueError:
         pass
     else:
-        host = f'[{host}]'
+        if isinstance(address, IPv6Address) and address.ipv4_mapped is not None and address.ipv4_mapped.is_unspecified:
+            # ::ffff:0.0.0.0 is the IPv4 wildcard, so the server listens on IPv4 interfaces only
+            address = address.ipv4_mapped
+        if address.is_unspecified:
+            # A server listening on all interfaces (0.0.0.0 or ::) answers on the loopback address,
+            # while Windows refuses a connection to the unspecified address itself
+            host = '::1' if isinstance(address, IPv6Address) else '127.0.0.1'
+        if isinstance(address, IPv6Address):
+            host = f'[{host}]'
     return f'{_parse_protocol(args)}://{host}:{_parse_port(args)}{_make_status_path(args)}'
 
 

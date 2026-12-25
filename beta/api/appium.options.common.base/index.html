@@ -3083,7 +3083,14 @@
 
     <div class="doc doc-contents ">
 
-        <p>Fetches capability value or None if the capability is not set</p>
+        <p>Fetches capability value or None if the capability is not set.</p>
+<p>Resolution order:
+- Exact key match first.
+- <code>appium:&lt;name&gt;</code> also falls back to a bare default capability when <code>&lt;name&gt;</code>
+  is a bare Appium name (not W3C, not legacy-converted, and without <code>:</code>).
+- Standard W3C names are not aliased to their <code>appium:</code> form.
+- Non-W3C names (including vendor-prefixed names such as <code>vendor:*</code>) fall back to
+  their <code>appium:</code>-prefixed key.</p>
 
 
     </div>

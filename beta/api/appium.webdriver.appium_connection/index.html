@@ -2978,10 +2978,6 @@
             <span class="doc doc-object-name doc-function-name">get_remote_connection_headers</span>
 
 
-  <span class="doc doc-labels">
-      <small class="doc doc-label doc-label-classmethod"><code>classmethod</code></small>
-  </span>
-
 <a href="#appium.webdriver.appium_connection.AppiumConnection.get_remote_connection_headers" class="headerlink" title="Permanent link">&para;</a></h4>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">get_remote_connection_headers</span><span class="p">(</span><span class="n">parsed_url</span><span class="p">,</span> <span class="n">keep_alive</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </span></code></pre></div>
@@ -2990,6 +2986,8 @@
 
         <p>Override get_remote_connection_headers in RemoteConnection to control the extra headers.
 This method will be used in sending a request method in this class.</p>
+<p>When called on a connection instance, the user agent and the extra headers come from
+that connection's client config, as in RemoteConnection.</p>
 
 
     </div>

@@ -3480,7 +3480,8 @@ The default value is subprocess.DEVNULL on Windows and subprocess.PIPE on other 
             <td>
               <div class="doc-md-description">
                 <p>The maximum time to wait until Appium process starts listening
-for HTTP connections. If set to zero or a negative number then no wait will be applied.
+for HTTP connections. A successful status response received at or after the deadline
+counts as a timeout. A zero or negative value skips the check.
 60000 ms by default.</p>
               </div>
             </td>
@@ -3741,7 +3742,17 @@ or has been already stopped.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>True if Appium server is running before the timeout</p>
+                <p>True only if a successful status response is received before the deadline.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A response received at or after the deadline returns False, even if the request started earlier.</p>
               </div>
             </td>
           </tr>

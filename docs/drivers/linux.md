@@ -46,10 +46,33 @@ The extra installs the core `Appium-Python-Client` and `appium-python-client-lin
 
 ## Commands
 
-`LinuxDriver` has no commands of its own beyond [`WebDriver`][appium.webdriver.webdriver.WebDriver]. The Linux commands go through `driver.execute_script('linux: ...', {...})`; see the [execute methods reference](https://appium.github.io/appium-linux-driver/latest/reference/execute-methods/).
+`LinuxDriver` has a method for every `linux:` command of the server driver. The [execute methods reference](https://appium.github.io/appium-linux-driver/latest/reference/execute-methods/) says what each needs and returns.
+
+| Area | Methods |
+|---|---|
+| Applications | `launch_app`, `activate_app`, `terminate_app`, `query_app_state`, `list_applications` |
+| Clipboard (text) | `set_clipboard_text`, `get_clipboard_text` |
+| Mouse wheel | `scroll_by` |
+| Displays and screenshots | `list_displays`, `get_display_screenshots`, `get_window_screenshot_as_png` |
+| Screen stream | `start_media_stream`, `stop_media_stream`, `get_media_stream_capabilities` |
+| Web views | `get_context_details` |
+
+An app is named by its executable (`app_path`) or by `process_id`; [`ApplicationState`][appium.drivers.linux.extensions.applicationstate.ApplicationState] holds the values of its state.
 
 ```python
---8<-- "linux.py:commands"
+--8<-- "linux.py:applications"
+```
+
+```python
+--8<-- "linux.py:input_and_screen"
+```
+
+The frames of a screen stream come as `appium:mediaStream.*` BiDi events; the client only starts and stops it.
+
+Every command is also available through `execute_script`. The one [setting](https://appium.github.io/appium-linux-driver/latest/reference/settings/) of the driver goes through `update_settings`:
+
+```python
+--8<-- "linux.py:execute_methods"
 ```
 
 ## Requirements and Known Limitations

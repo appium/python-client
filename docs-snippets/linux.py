@@ -1,8 +1,7 @@
 """Samples of docs/drivers/linux.md; each section is included into the page."""
 
-import base64
-
 from appium.drivers.linux import LinuxBy, LinuxDriver, LinuxOptions
+from appium.drivers.linux.extensions.applicationstate import ApplicationState
 from appium.webdriver.common.appiumby import AppiumBy
 
 
@@ -26,10 +25,28 @@ def locators(driver: LinuxDriver) -> None:
     # --8<-- [end:locators]
 
 
-def commands(driver: LinuxDriver) -> None:
-    # --8<-- [start:commands]
-    driver.execute_script('linux: launchApp', {'appPath': 'gnome-text-editor'})
-    driver.execute_script('linux: setClipboard', {'content': base64.b64encode(b'hello').decode()})
-    state = driver.execute_script('linux: queryAppState')
-    print(state['windows'])
-    # --8<-- [end:commands]
+def applications(driver: LinuxDriver) -> None:
+    # --8<-- [start:applications]
+    driver.launch_app('gnome-text-editor')
+    state = driver.query_app_state('gnome-text-editor')
+    assert state['state'] != ApplicationState.NOT_RUNNING
+    driver.terminate_app('gnome-text-editor')
+    # --8<-- [end:applications]
+
+
+def input_and_screen(driver: LinuxDriver) -> None:
+    # --8<-- [start:input_and_screen]
+    driver.set_clipboard_text('hello')
+    driver.scroll_by(delta_y=200)
+    primary = next(display for display in driver.list_displays() if display['primary'])
+    shot = driver.get_display_screenshots(primary['id'])[0]['payload']
+    png = driver.get_window_screenshot_as_png()
+    # --8<-- [end:input_and_screen]
+    print(shot, png)
+
+
+def execute_methods(driver: LinuxDriver) -> None:
+    # --8<-- [start:execute_methods]
+    driver.execute_script('linux: scroll', {'deltaY': 200})
+    driver.update_settings({'elementsCacheOverflowPolicy': 'truncate'})
+    # --8<-- [end:execute_methods]

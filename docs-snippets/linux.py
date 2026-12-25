@@ -1,12 +1,18 @@
 """Samples of docs/drivers/linux.md; each section is included into the page."""
 
+# isort: off
+# --8<-- [start:linux_import]
 from appium.drivers.linux import LinuxBy, LinuxDriver, LinuxOptions, LinuxSetting
 
-# --8<-- [start:applications_import]
+# --8<-- [end:linux_import]
+# --8<-- [start:state_import]
 from appium.drivers.linux.extensions.applicationstate import ApplicationState
 
-# --8<-- [end:applications_import]
+# --8<-- [end:state_import]
+# --8<-- [start:appiumby_import]
 from appium.webdriver.common.appiumby import AppiumBy
+# --8<-- [end:appiumby_import]
+# isort: on
 
 
 def session() -> None:

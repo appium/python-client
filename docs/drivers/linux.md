@@ -27,6 +27,9 @@ The extra installs the core `Appium-Python-Client` and `appium-python-client-lin
 `app_path` is an executable, given as a path or a name on the `PATH` of the server.
 
 ```python
+--8<-- "linux.py:linux_import"
+--8<-- "linux.py:appiumby_import"
+
 --8<-- "linux.py:session"
 ```
 
@@ -41,6 +44,9 @@ The extra installs the core `Appium-Python-Client` and `appium-python-client-lin
 `AppiumBy.ACCESSIBILITY_ID` matches the widget id (such as `calc_7_button`), which GTK reports only since 4.22; an element without an id is matched by its name.
 
 ```python
+--8<-- "linux.py:linux_import"
+--8<-- "linux.py:appiumby_import"
+
 --8<-- "linux.py:locators"
 ```
 
@@ -60,11 +66,13 @@ The extra installs the core `Appium-Python-Client` and `appium-python-client-lin
 An app is named by its executable (`app_path`) or by `process_id`; [`ApplicationState`][appium.drivers.linux.extensions.applicationstate.ApplicationState] holds the values of its state.
 
 ```python
---8<-- "linux.py:applications_import"
+--8<-- "linux.py:state_import"
 --8<-- "linux.py:applications"
 ```
 
 ```python
+--8<-- "linux.py:appiumby_import"
+
 --8<-- "linux.py:input_and_screen"
 ```
 
@@ -73,6 +81,7 @@ The frames of a screen stream come as `appium:mediaStream.*` BiDi events; the cl
 Every command is also available through `execute_script`. The one [setting](https://appium.github.io/appium-linux-driver/latest/reference/settings/) of the driver goes through `update_settings`; [`LinuxSetting`][appium.drivers.linux.settings.LinuxSetting] holds its name:
 
 ```python
+--8<-- "linux.py:linux_import"
 --8<-- "linux.py:execute_methods"
 ```
 

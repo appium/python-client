@@ -2863,7 +2863,8 @@ core module is missing from this page, when a public module has no <code>__all__
 import-linter contract "Drivers and plugins import only public core modules" keeps driver and plugin modules off the private ones.</p>
 <p>Driver modules (<code>appium.drivers.&lt;name&gt;</code>) and plugin modules (<code>appium.plugins.&lt;name&gt;</code>) are public in full: their <code>__init__</code> exports
 the driver class, the options class, the locator class and the plugin client; the submodules (<code>options</code>, <code>extensions</code>, <code>by</code>) are
-public too and each defines <code>__all__</code>.</p>
+public too and each defines <code>__all__</code>. A submodule whose name starts with <code>_</code> (such as <code>extensions._common</code>) is private;
+it defines <code>__all__</code> as well, for the same test.</p>
 <h2 id="public-core-modules">Public core modules<a class="headerlink" href="#public-core-modules" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>appium.version</code></li>

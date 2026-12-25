@@ -496,6 +496,30 @@
         <loc>https://appium.github.io/python-client/beta/api/appium.drivers.linux.driver/</loc>
       </url>
       <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.linux.extensions.applications/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.linux.extensions.applicationstate/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.linux.extensions.clipboard/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.linux.extensions.displays/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.linux.extensions.media_stream/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.linux.extensions.scrolling/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.linux.extensions.webviews/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.linux.extensions/</loc>
+      </url>
+      <url>
         <loc>https://appium.github.io/python-client/beta/api/appium.drivers.linux.options.app_path_option/</loc>
       </url>
       <url>
@@ -539,6 +563,9 @@
       </url>
       <url>
         <loc>https://appium.github.io/python-client/beta/api/appium.drivers.linux.options/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.linux.settings/</loc>
       </url>
       <url>
         <loc>https://appium.github.io/python-client/beta/api/appium.drivers.linux/</loc>

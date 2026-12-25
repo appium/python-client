@@ -20,6 +20,7 @@ import ssl
 import subprocess as sp
 import sys
 import time
+import urllib.error
 import urllib.request
 from collections.abc import Callable
 from ipaddress import IPv6Address, ip_address
@@ -286,8 +287,14 @@ def _get_status_without_verification(url: str, timeout: float) -> int:
         # urllib does not percent-encode the url itself
         with opener.open(urllib3.util.parse_url(url).url, timeout=timeout) as resp:
             return resp.status
+    except urllib.error.HTTPError as e:
+        with e:
+            if e.code in urllib3.HTTPResponse.REDIRECT_STATUSES and e.headers.get('Location'):
+                # The redirect could not be followed, for example because of a redirect loop
+                raise urllib3.exceptions.HTTPError(str(e)) from e
+            # urllib also raises for responses that are not redirected any further, like 304
+            return e.code
     except (OSError, ValueError, http.client.HTTPException) as e:
-        # Error statuses end up here as well
         raise urllib3.exceptions.HTTPError(str(e)) from e
 
 

@@ -48,6 +48,7 @@ def certificate(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path]:
 
 class StatusServer(ThreadingHTTPServer):
     status = 200
+    location: str | None = None
 
     def __init__(self) -> None:
         super().__init__(('127.0.0.1', 0), StatusHandler)
@@ -67,6 +68,8 @@ class StatusHandler(BaseHTTPRequestHandler):
         # The filters another thread of the same process sees while the request is in progress
         self.server.filters_during_request.append(list(warnings.filters))
         self.send_response(self.server.status)
+        if self.server.location is not None:
+            self.send_header('Location', self.server.location)
         self.send_header('Content-Length', '0')
         self.end_headers()
 
@@ -116,8 +119,17 @@ class TestServiceListeningOverHttps:
         assert caught == []
         assert server.filters_during_request == [filters]
 
-    def test_unverified_probe_rejects_error_status(self, server):
-        server.status = 503
+    @pytest.mark.parametrize('status', [300, 302, 304])
+    def test_unverified_probe_accepts_terminal_redirect_status(self, server, status):
+        server.status = status
+
+        assert is_service_listening(server.url, timeout=5, verify_certificate=False) is True
+        assert server.paths == ['/status']
+
+    @pytest.mark.parametrize(('status', 'location'), [(302, '/status'), (404, None), (503, None)])
+    def test_unverified_probe_rejects_redirect_loop_and_error_status(self, server, status, location):
+        server.status = status
+        server.location = location
 
         assert is_service_listening(server.url, timeout=0.5, verify_certificate=False) is False
         assert server.paths

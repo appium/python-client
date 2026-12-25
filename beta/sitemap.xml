@@ -1495,6 +1495,21 @@
         <loc>https://appium.github.io/python-client/beta/api/appium.options.common/</loc>
       </url>
       <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.plugins.detox_xcuitest.by/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.plugins.detox_xcuitest.mixin/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.plugins.detox_xcuitest.options/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.plugins.detox_xcuitest.plugin/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.plugins.detox_xcuitest/</loc>
+      </url>
+      <url>
         <loc>https://appium.github.io/python-client/beta/api/appium.plugins.execute_driver.mixin/</loc>
       </url>
       <url>
@@ -1645,6 +1660,9 @@
         <loc>https://appium.github.io/python-client/beta/api/drivers-xcuitest/</loc>
       </url>
       <url>
+        <loc>https://appium.github.io/python-client/beta/api/plugins-detox-xcuitest/</loc>
+      </url>
+      <url>
         <loc>https://appium.github.io/python-client/beta/api/plugins-execute-driver/</loc>
       </url>
       <url>
@@ -1745,6 +1763,9 @@
       </url>
       <url>
         <loc>https://appium.github.io/python-client/beta/plugins/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/plugins/detox-xcuitest/</loc>
       </url>
       <url>
         <loc>https://appium.github.io/python-client/beta/plugins/execute-driver/</loc>

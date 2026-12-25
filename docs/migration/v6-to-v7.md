@@ -87,6 +87,7 @@ session is still a plain `webdriver.Remote` or the driver class does not serve t
 | Execute driver | `appium.webdriver.extensions.execute_driver.ExecuteDriver` | `appium.plugins.execute_driver`: `ExecuteDriverPlugin`, `ExecuteDriverMixin`, `ExecuteDriverResult` |
 | Storage | (new) | `appium.plugins.storage`: `StorageClient` |
 | Flutter | (new) | `appium.plugins.flutter`: `FlutterPlugin`, `FlutterMixin`, `FlutterOption`, `FlutterConfig`, `FlutterFinder` |
+| Detox XCUITest | (new) | `appium.plugins.detox_xcuitest`: `DetoxXcuitestPlugin`, `DetoxXcuitestMixin`, `DetoxOption`, `DetoxConfig`, `DetoxContext`, `DetoxBy` |
 
 The `appium.options.android`, `.ios`, `.mac`, `.windows`, `.gecko` and `.flutter_integration` packages are removed, and so are the deep
 paths into them (`appium.options.android.uiautomator2.base` and so on). Each driver has its own copies of the option mixins it uses under

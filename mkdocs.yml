@@ -44,6 +44,7 @@ nav:
           - Images: plugins/images.md
           - Execute Driver: plugins/execute-driver.md
           - Flutter: plugins/flutter.md
+          - Detox XCUITest: plugins/detox-xcuitest.md
   - API Reference: api/index.md
   - Guides:
       - Finding Elements: guides/locators.md

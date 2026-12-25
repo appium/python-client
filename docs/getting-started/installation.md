@@ -27,6 +27,7 @@ see [Core only](first-session.md#core-only-any-appium-driver). The extra adds th
 | `flutter-integration` | `appium-python-client-flutter-integration-driver` | `appium.drivers.flutter_integration` |
 | `execute-driver` | `appium-python-client-execute-driver-plugin` | `appium.plugins.execute_driver` |
 | `flutter` | `appium-python-client-flutter-plugin` | `appium.plugins.flutter` |
+| `detox-xcuitest` | `appium-python-client-detox-xcuitest-plugin` | `appium.plugins.detox_xcuitest` |
 | `images` | `appium-python-client-images-plugin` | `appium.plugins.images` |
 | `storage` | `appium-python-client-storage-plugin` | `appium.plugins.storage` |
 

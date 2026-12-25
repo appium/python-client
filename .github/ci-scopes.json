@@ -38,6 +38,7 @@
     "drivers/linux": ["linux_test"],
     "drivers/safari": ["safari_test"],
     "drivers/flutter_integration": ["flutter_integration_e2e_test"],
+    "plugins/detox_xcuitest": ["detox_xcuitest_test"],
     "plugins/execute_driver": ["execute_driver_test"],
     "plugins/images": ["images_test"],
     "plugins/storage": ["storage_test"],

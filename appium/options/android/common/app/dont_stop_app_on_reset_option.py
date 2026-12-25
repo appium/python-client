@@ -34,6 +34,8 @@ class DontStopAppOnResetOption(SupportsCapabilities):
         """
         Whether to skip termination of the app under test upon session deletion.
         UiAutomator2 driver only: termination is also skipped upon session start,
-        in case the app is already running.
+        in case the app is already running. If both noReset and shouldTerminateApp are true,
+        UiAutomator2 still force-stops the app upon session deletion, even if this option
+        is enabled.
         """
         self.set_capability(DONT_STOP_APP_ON_RESET, value)

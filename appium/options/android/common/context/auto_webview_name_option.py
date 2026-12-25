@@ -33,7 +33,7 @@ class AutoWebviewNameOption(SupportsCapabilities):
     def auto_webview_name(self, value: str) -> None:
         """
         Set the custom name of a webview context. It replaces the application package part of
-        the initial webview name used by the autoWebview capability, and has no effect
-        unless auto_web_view is enabled.
+        the default webview name, which is used by the autoWebview capability and when
+        switching to the WEBVIEW context.
         """
         self.set_capability(AUTO_WEBVIEW_NAME, value)

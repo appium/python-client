@@ -1,6 +1,6 @@
 """Samples of docs/drivers/linux.md; each section is included into the page."""
 
-from appium.drivers.linux import LinuxBy, LinuxDriver, LinuxOptions
+from appium.drivers.linux import LinuxBy, LinuxDriver, LinuxOptions, LinuxSetting
 
 # --8<-- [start:applications_import]
 from appium.drivers.linux.extensions.applicationstate import ApplicationState
@@ -53,5 +53,5 @@ def input_and_screen(driver: LinuxDriver) -> None:
 def execute_methods(driver: LinuxDriver) -> None:
     # --8<-- [start:execute_methods]
     driver.execute_script('linux: listDisplays')
-    driver.update_settings({'elementsCacheOverflowPolicy': 'truncate'})
+    driver.update_settings({LinuxSetting.ELEMENTS_CACHE_OVERFLOW_POLICY: 'truncate'})
     # --8<-- [end:execute_methods]

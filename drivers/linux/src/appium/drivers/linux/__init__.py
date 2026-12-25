@@ -15,5 +15,6 @@
 from .by import LinuxBy
 from .driver import LinuxDriver
 from .options import LinuxOptions
+from .settings import LinuxSetting
 
-__all__ = ['LinuxBy', 'LinuxDriver', 'LinuxOptions']
+__all__ = ['LinuxBy', 'LinuxDriver', 'LinuxOptions', 'LinuxSetting']

@@ -70,7 +70,7 @@ An app is named by its executable (`app_path`) or by `process_id`; [`Application
 
 The frames of a screen stream come as `appium:mediaStream.*` BiDi events; the client only starts and stops it.
 
-Every command is also available through `execute_script`. The one [setting](https://appium.github.io/appium-linux-driver/latest/reference/settings/) of the driver goes through `update_settings`:
+Every command is also available through `execute_script`. The one [setting](https://appium.github.io/appium-linux-driver/latest/reference/settings/) of the driver goes through `update_settings`; [`LinuxSetting`][appium.drivers.linux.settings.LinuxSetting] holds its name:
 
 ```python
 --8<-- "linux.py:execute_methods"

@@ -35,6 +35,8 @@ class SkipTriggerInputEventAfterSendkeysOption(SupportsCapabilities):
         Set it to true in order to not fire an additional input event on the
         input field after sending keys in a web context. The event helps if a JS
         framework (like React) does not respond to the input events that occur
-        by default. Defaults to false.
+        by default. It has no effect once a mobile: startAutomationSession is
+        active, because the additional event is never fired then. Defaults to
+        false.
         """
         self.set_capability(SKIP_TRIGGER_INPUT_EVENT_AFTER_SENDKEYS, value)

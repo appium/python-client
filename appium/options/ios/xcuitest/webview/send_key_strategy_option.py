@@ -34,6 +34,7 @@ class SendKeyStrategyOption(SupportsCapabilities):
         If set to oneByOne then each character of the given string is typed in
         serial order while sending keys in a web context. This helps if a JS
         framework (like React) updates the view for each input. The whole string
-        is typed at once if any other value or no value is provided.
+        is typed at once if any other value or no value is provided. It has no
+        effect once a mobile: startAutomationSession is active.
         """
         self.set_capability(SEND_KEY_STRATEGY, value)

@@ -35,8 +35,9 @@ class NativeWebTapStrictOption(SupportsCapabilities):
         Set it to true in order to skip the additional logic that tries to match
         web view elements to native ones, and always use the coordinates
         transformation instead. It is advised to enable it together with the
-        mobile: calibrateWebToRealCoordinatesTranslation extension. Only
-        applicable if nativeWebTap is enabled, which itself has no effect once a
-        mobile: startAutomationSession is active. Defaults to false.
+        mobile: calibrateWebToRealCoordinatesTranslation extension. Setting it to
+        true also turns native web taps on, even if nativeWebTap is not enabled.
+        It has no effect once a mobile: startAutomationSession is active.
+        Defaults to false.
         """
         self.set_capability(NATIVE_WEB_TAP_STRICT, value)

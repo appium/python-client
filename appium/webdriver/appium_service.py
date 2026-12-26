@@ -59,8 +59,12 @@ class AppiumService:
         The service will be forcefully restarted if it is already running.
 
         Args:
-            env (dict): Environment variables mapping. The default system environment,
-                which is inherited from the parent process, is assigned by default.
+            env (dict): Environment variables mapping passed to the Appium server process.
+                The current process environment is inherited by default. Also affects
+                discovery when `node`, `npm`, or `main_script` are not provided explicitly:
+                `node`/`npm` are searched on `env['PATH']` first before falling back to the
+                parent `PATH`, and lookup subprocesses run with `env` merged over the parent
+                environment (keeping the parent's `NODE_OPTIONS`).
             node (str): The full path to the main NodeJS executable. The service will try
                 to retrieve it automatically if not provided.
             npm (str): The full path to the Node Package Manager (npm) script. Used only
@@ -305,8 +309,8 @@ def get_main_script(
         npm: Full path to the npm executable, or `None` to look it up in PATH if available.
         env: Environment variables mapping merged over the current process environment
             for lookup subprocesses (with the current process `PATH` appended as a
-            fallback so `node` and `npm` remain discoverable), or `None` to inherit
-            the current process environment.
+            fallback so `node` and `npm` remain discoverable, while keeping the current
+            process `NODE_OPTIONS`), or `None` to inherit the current process environment.
 
     Returns:
         Full path to the Appium main script.
@@ -362,20 +366,21 @@ def get_main_script(
     return result
 
 
-def _find_path_key(env: Mapping[str, str]) -> str | None:
+def _find_env_key(env: Mapping[str, str], target_key: str) -> str | None:
     if sys.platform == 'win32':
+        target_upper = target_key.upper()
         matched: str | None = None
         for key in env:
-            if key.upper() == 'PATH':
+            if key.upper() == target_upper:
                 matched = key
         return matched
-    return 'PATH' if 'PATH' in env else None
+    return target_key if target_key in env else None
 
 
 def _get_env_path(env: Mapping[str, str] | None) -> str | None:
     if env is None:
         return None
-    key = _find_path_key(env)
+    key = _find_env_key(env, 'PATH')
     return env[key] if key is not None else None
 
 
@@ -398,11 +403,17 @@ def _build_lookup_env(env: Mapping[str, str] | None) -> dict[str, str] | None:
     else:
         merged = {**os.environ, **env}
     if parent_path:
-        path_key = _find_path_key(merged) or 'PATH'
+        path_key = _find_env_key(merged, 'PATH') or 'PATH'
         if not env_path:
             merged[path_key] = parent_path
         elif env_path != parent_path:
             merged[path_key] = f'{env_path}{os.pathsep}{parent_path}'
+    parent_node_options_key = _find_env_key(os.environ, 'NODE_OPTIONS')
+    merged_node_options_key = _find_env_key(merged, 'NODE_OPTIONS')
+    if merged_node_options_key is not None and merged_node_options_key != parent_node_options_key:
+        del merged[merged_node_options_key]
+    if parent_node_options_key is not None:
+        merged[parent_node_options_key] = os.environ[parent_node_options_key]
     return merged
 
 

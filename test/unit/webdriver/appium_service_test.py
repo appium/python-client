@@ -317,6 +317,48 @@ class TestAppiumService:
         check_output.assert_called_once_with([r'C:\node22\npm.cmd', 'root', '-g'], env=expected_lookup_env)
 
     @pytest.mark.parametrize(
+        ('platform', 'parent_env', 'caller_env', 'expected_lookup_env'),
+        [
+            (
+                'linux',
+                {'PATH': '/usr/bin'},
+                {'PATH': '/usr/bin', 'NODE_OPTIONS': '--inspect-brk', 'ANDROID_HOME': '/opt/sdk'},
+                {'PATH': '/usr/bin', 'ANDROID_HOME': '/opt/sdk'},
+            ),
+            (
+                'linux',
+                {'PATH': '/usr/bin', 'NODE_OPTIONS': '--max-old-space-size=4096'},
+                {'PATH': '/usr/bin', 'NODE_OPTIONS': '--inspect-brk'},
+                {'PATH': '/usr/bin', 'NODE_OPTIONS': '--max-old-space-size=4096'},
+            ),
+            (
+                'win32',
+                {'PATH': r'C:\node', 'NODE_OPTIONS': '--max-old-space-size=4096'},
+                {'PATH': r'C:\node', 'node_options': '--inspect-brk'},
+                {'PATH': r'C:\node', 'NODE_OPTIONS': '--max-old-space-size=4096'},
+            ),
+            (
+                'win32',
+                {'PATH': r'C:\node'},
+                {'PATH': r'C:\node', 'Node_Options': '--inspect-brk'},
+                {'PATH': r'C:\node'},
+            ),
+        ],
+    )
+    def test_get_main_script_keeps_parent_node_options_for_lookups(
+        self, monkeypatch, platform, parent_env, caller_env, expected_lookup_env
+    ):
+        check_output = Mock(return_value=b'/usr/lib/node_modules\n')
+        monkeypatch.setattr(appium_service.sys, 'platform', platform)
+        monkeypatch.setattr(appium_service.os, 'environ', parent_env)
+        monkeypatch.setattr(appium_service.os.path, 'exists', lambda path: True)
+        monkeypatch.setattr(appium_service.sp, 'check_output', check_output)
+
+        appium_service.get_main_script(node='/usr/bin/node', npm='/usr/bin/npm', env=caller_env)
+
+        check_output.assert_called_once_with(['/usr/bin/npm', 'root', '-g'], env=expected_lookup_env)
+
+    @pytest.mark.parametrize(
         ('stderr', 'expected_suffix'),
         [
             (

@@ -12,13 +12,18 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import http.client
 import os
 import re
 import shutil
+import ssl
 import subprocess as sp
 import sys
 import time
+import urllib.error
+import urllib.request
 from collections.abc import Callable
+from http import HTTPStatus
 from ipaddress import IPv6Address, ip_address
 from typing import Any
 
@@ -114,6 +119,7 @@ class AppiumService:
                     server_url,
                     timeout=timeout_ms / 1000,
                     custom_validator=self._assert_is_running,
+                    verify_certificate=False,
                 ):
                     error_msg = (
                         f'Appium server has started but is not listening on {server_url} '
@@ -207,6 +213,7 @@ class AppiumService:
                 _make_server_url(self._cmd),
                 timeout=STATE_CHECK_INTERVAL_MS / 100.0,  # 5 seconds
                 custom_validator=self._assert_is_running,
+                verify_certificate=False,
             )
         except AppiumStartupError:
             return False
@@ -216,7 +223,13 @@ class AppiumService:
             raise AppiumStartupError()
 
 
-def is_service_listening(url: str, timeout: float = 5, custom_validator: Callable[[], None] | None = None) -> bool:
+def is_service_listening(
+    url: str,
+    timeout: float = 5,
+    custom_validator: Callable[[], None] | None = None,
+    *,
+    verify_certificate: bool = True,
+) -> bool:
     """
     Check if the service is running
 
@@ -224,6 +237,8 @@ def is_service_listening(url: str, timeout: float = 5, custom_validator: Callabl
         url: Full server url
         timeout: Timeout in float seconds
         custom_validator: Custom callable method to be executed upon each validation loop before the timeout happens
+        verify_certificate: Whether to verify the server certificate for HTTPS urls. Set it to False to detect
+            a local server that uses a self-signed certificate.
 
     Returns:
         True only if a successful status response is received before the deadline.
@@ -234,15 +249,20 @@ def is_service_listening(url: str, timeout: float = 5, custom_validator: Callabl
     # connection retries or Retry-After sleeps consume the startup timeout.
     retries = urllib3.Retry.DEFAULT.new(connect=0, read=0, other=0, respect_retry_after_header=False)
     conn = urllib3.PoolManager(retries=retries)
+    skip_verification = not verify_certificate and url.lower().startswith('https://')
     while time.perf_counter() < deadline:
         if custom_validator is not None:
             custom_validator()
         remaining = deadline - time.perf_counter()
         if remaining <= 0:
             break
+        request_timeout = min(1.0, remaining)
         try:
-            resp = conn.request('GET', url, timeout=urllib3.Timeout(total=min(1.0, remaining)))
-            if resp.status < HTTP_STATUS_ERROR:
+            if skip_verification:
+                status = _get_status_without_verification(url, request_timeout)
+            else:
+                status = conn.request('GET', url, timeout=urllib3.Timeout(total=request_timeout)).status
+            if status < HTTP_STATUS_ERROR:
                 return time.perf_counter() < deadline
         except urllib3.exceptions.HTTPError:
             pass
@@ -251,6 +271,50 @@ def is_service_listening(url: str, timeout: float = 5, custom_validator: Callabl
             break
         time.sleep(min(STATE_CHECK_INTERVAL_MS / 1000.0, remaining))
     return False
+
+
+class _RedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Follow 308 redirects on Python 3.10 too, where urllib does not support them yet."""
+
+    http_error_308 = urllib.request.HTTPRedirectHandler.http_error_302
+
+    def redirect_request(
+        self, req: urllib.request.Request, fp: Any, code: int, msg: str, headers: Any, newurl: str
+    ) -> urllib.request.Request | None:
+        if code == HTTPStatus.PERMANENT_REDIRECT:
+            # 307 and 308 are followed in the same way, but Python 3.10 only accepts 307 here
+            code = HTTPStatus.TEMPORARY_REDIRECT
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _get_status_without_verification(url: str, timeout: float) -> int:
+    """Get the response status of an HTTPS url without verifying the server certificate.
+
+    urllib3 emits InsecureRequestWarning for such requests, and hiding it would change
+    the warning filters of the whole process. The standard library does not emit it.
+    """
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    context.check_hostname = False
+    context.verify_mode = ssl.CERT_NONE
+    opener = urllib.request.build_opener(
+        # Ignore the proxy environment variables, as urllib3.PoolManager does
+        urllib.request.ProxyHandler({}),
+        urllib.request.HTTPSHandler(context=context),
+        _RedirectHandler(),
+    )
+    try:
+        # urllib does not percent-encode the url itself
+        with opener.open(urllib3.util.parse_url(url).url, timeout=timeout) as resp:
+            return resp.status
+    except urllib.error.HTTPError as e:
+        with e:
+            if e.code in urllib3.HTTPResponse.REDIRECT_STATUSES and e.headers.get('Location'):
+                # The redirect could not be followed, for example because of a redirect loop
+                raise urllib3.exceptions.HTTPError(str(e)) from e
+            # urllib also raises for responses that are not redirected any further, like 304
+            return e.code
+    except (OSError, ValueError, http.client.HTTPException) as e:
+        raise urllib3.exceptions.HTTPError(str(e)) from e
 
 
 def get_node() -> str:

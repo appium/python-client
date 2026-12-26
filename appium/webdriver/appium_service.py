@@ -295,7 +295,9 @@ def get_main_script(node: str | None, npm: str | None) -> str:
 
 
 def _parse_arg_value(args: list[str], arg_names: set[str], default: str) -> str:
-    for idx, arg in enumerate(args):
+    # Match Appium's argparse store action: the last occurrence wins.
+    for idx in range(len(args) - 1, -1, -1):
+        arg = args[idx]
         if arg in arg_names and idx < len(args) - 1:
             return args[idx + 1]
         name, separator, value = arg.partition('=')

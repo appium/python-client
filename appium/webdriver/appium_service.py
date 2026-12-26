@@ -12,18 +12,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import http.client
 import os
 import re
 import shutil
-import ssl
 import subprocess as sp
 import sys
 import time
-import urllib.error
-import urllib.request
 from collections.abc import Callable
-from http import HTTPStatus
 from ipaddress import IPv6Address, ip_address
 from typing import Any
 
@@ -248,8 +243,7 @@ def is_service_listening(
     # The polling loop handles retries. Keep redirect handling, but don't let
     # connection retries or Retry-After sleeps consume the startup timeout.
     retries = urllib3.Retry.DEFAULT.new(connect=0, read=0, other=0, respect_retry_after_header=False)
-    conn = urllib3.PoolManager(retries=retries)
-    skip_verification = not verify_certificate and url.lower().startswith('https://')
+    conn = urllib3.PoolManager(retries=retries) if verify_certificate else _make_unverified_pool_manager(retries)
     while time.perf_counter() < deadline:
         if custom_validator is not None:
             custom_validator()
@@ -258,11 +252,8 @@ def is_service_listening(
             break
         request_timeout = min(1.0, remaining)
         try:
-            if skip_verification:
-                status = _get_status_without_verification(url, request_timeout)
-            else:
-                status = conn.request('GET', url, timeout=urllib3.Timeout(total=request_timeout)).status
-            if status < HTTP_STATUS_ERROR:
+            resp = conn.request('GET', url, timeout=urllib3.Timeout(total=request_timeout))
+            if resp.status < HTTP_STATUS_ERROR:
                 return time.perf_counter() < deadline
         except urllib3.exceptions.HTTPError:
             pass
@@ -271,50 +262,6 @@ def is_service_listening(
             break
         time.sleep(min(STATE_CHECK_INTERVAL_MS / 1000.0, remaining))
     return False
-
-
-class _RedirectHandler(urllib.request.HTTPRedirectHandler):
-    """Follow 308 redirects on Python 3.10 too, where urllib does not support them yet."""
-
-    http_error_308 = urllib.request.HTTPRedirectHandler.http_error_302
-
-    def redirect_request(
-        self, req: urllib.request.Request, fp: Any, code: int, msg: str, headers: Any, newurl: str
-    ) -> urllib.request.Request | None:
-        if code == HTTPStatus.PERMANENT_REDIRECT:
-            # 307 and 308 are followed in the same way, but Python 3.10 only accepts 307 here
-            code = HTTPStatus.TEMPORARY_REDIRECT
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
-
-
-def _get_status_without_verification(url: str, timeout: float) -> int:
-    """Get the response status of an HTTPS url without verifying the server certificate.
-
-    urllib3 emits InsecureRequestWarning for such requests, and hiding it would change
-    the warning filters of the whole process. The standard library does not emit it.
-    """
-    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
-    context.check_hostname = False
-    context.verify_mode = ssl.CERT_NONE
-    opener = urllib.request.build_opener(
-        # Ignore the proxy environment variables, as urllib3.PoolManager does
-        urllib.request.ProxyHandler({}),
-        urllib.request.HTTPSHandler(context=context),
-        _RedirectHandler(),
-    )
-    try:
-        # urllib does not percent-encode the url itself
-        with opener.open(urllib3.util.parse_url(url).url, timeout=timeout) as resp:
-            return resp.status
-    except urllib.error.HTTPError as e:
-        with e:
-            if e.code in urllib3.HTTPResponse.REDIRECT_STATUSES and e.headers.get('Location'):
-                # The redirect could not be followed, for example because of a redirect loop
-                raise urllib3.exceptions.HTTPError(str(e)) from e
-            # urllib also raises for responses that are not redirected any further, like 304
-            return e.code
-    except (OSError, ValueError, http.client.HTTPException) as e:
-        raise urllib3.exceptions.HTTPError(str(e)) from e
 
 
 def get_node() -> str:
@@ -356,6 +303,28 @@ def get_main_script(node: str | None, npm: str | None) -> str:
         except sp.CalledProcessError as e:
             raise AppiumServiceError(e.output) from e
     return result
+
+
+class _UnverifiedHTTPSConnection(urllib3.connection.HTTPSConnection):
+    """HTTPS connection that skips the certificate verification without a warning.
+
+    urllib3 emits InsecureRequestWarning unless the connection is marked as verified, and
+    hiding the warning would change the warning filters of the whole process.
+    """
+
+    def connect(self) -> None:
+        super().connect()
+        self.is_verified = True
+
+
+class _UnverifiedHTTPSConnectionPool(urllib3.HTTPSConnectionPool):
+    ConnectionCls = _UnverifiedHTTPSConnection
+
+
+def _make_unverified_pool_manager(retries: urllib3.Retry) -> urllib3.PoolManager:
+    manager = urllib3.PoolManager(retries=retries, cert_reqs='CERT_NONE')
+    manager.pool_classes_by_scheme = {'http': urllib3.HTTPConnectionPool, 'https': _UnverifiedHTTPSConnectionPool}
+    return manager
 
 
 def _parse_arg_value(args: list[str], arg_names: set[str], default: str) -> str:

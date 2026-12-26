@@ -84,7 +84,7 @@ def server(certificate: tuple[Path, Path]) -> Iterator[StatusServer]:
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.load_cert_chain(*certificate)
     server.socket = context.wrap_socket(server.socket, server_side=True)
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread = threading.Thread(target=server.serve_forever, kwargs={'poll_interval': 0.01}, daemon=True)
     thread.start()
     yield server
     server.shutdown()
@@ -150,3 +150,26 @@ class TestServiceListeningOverHttps:
             unused.bind(('127.0.0.1', 0))
             url = f'https://{host}:{unused.getsockname()[1]}/status'
             assert is_service_listening(url, timeout=0.5, verify_certificate=False) is False
+
+    def test_unverified_probe_does_not_follow_redirect_to_other_schemes(self, server):
+        with socket.create_server(('127.0.0.1', 0)) as ftp_server:
+            ftp_server.settimeout(0.1)
+            server.status = 302
+            server.location = f'ftp://127.0.0.1:{ftp_server.getsockname()[1]}/x'
+
+            assert is_service_listening(server.url, timeout=0.5, verify_certificate=False) is False
+            with pytest.raises(TimeoutError):
+                ftp_server.accept()
+
+    def test_unverified_probe_ignores_userinfo(self, server):
+        url = server.url.replace('https://', 'https://user:pass@')
+
+        assert is_service_listening(url, timeout=5, verify_certificate=False) is True
+        assert server.paths == ['/status']
+
+    def test_unverified_probe_keeps_numeric_ipv6_zone_id(self, monkeypatch):
+        getaddrinfo = Mock(side_effect=OSError)
+        monkeypatch.setattr(socket, 'getaddrinfo', getaddrinfo)
+
+        assert is_service_listening('https://[fe80::1%12]:4723/status', timeout=0.1, verify_certificate=False) is False
+        assert getaddrinfo.call_args.args[0] == 'fe80::1%12'

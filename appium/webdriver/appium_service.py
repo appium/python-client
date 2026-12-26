@@ -23,6 +23,7 @@ import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable
+from http import HTTPStatus
 from ipaddress import IPv6Address, ip_address
 from typing import Any
 
@@ -272,6 +273,20 @@ def is_service_listening(
     return False
 
 
+class _RedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Follow 308 redirects on Python 3.10 too, where urllib does not support them yet."""
+
+    http_error_308 = urllib.request.HTTPRedirectHandler.http_error_302
+
+    def redirect_request(
+        self, req: urllib.request.Request, fp: Any, code: int, msg: str, headers: Any, newurl: str
+    ) -> urllib.request.Request | None:
+        if code == HTTPStatus.PERMANENT_REDIRECT:
+            # 307 and 308 are followed in the same way, but Python 3.10 only accepts 307 here
+            code = HTTPStatus.TEMPORARY_REDIRECT
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def _get_status_without_verification(url: str, timeout: float) -> int:
     """Get the response status of an HTTPS url without verifying the server certificate.
 
@@ -281,8 +296,12 @@ def _get_status_without_verification(url: str, timeout: float) -> int:
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
     context.check_hostname = False
     context.verify_mode = ssl.CERT_NONE
-    # Ignore the proxy environment variables, as urllib3.PoolManager does
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPSHandler(context=context))
+    opener = urllib.request.build_opener(
+        # Ignore the proxy environment variables, as urllib3.PoolManager does
+        urllib.request.ProxyHandler({}),
+        urllib.request.HTTPSHandler(context=context),
+        _RedirectHandler(),
+    )
     try:
         # urllib does not percent-encode the url itself
         with opener.open(urllib3.util.parse_url(url).url, timeout=timeout) as resp:

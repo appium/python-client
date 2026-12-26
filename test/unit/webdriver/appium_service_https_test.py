@@ -67,8 +67,9 @@ class StatusHandler(BaseHTTPRequestHandler):
         self.server.paths.append(self.path)
         # The filters another thread of the same process sees while the request is in progress
         self.server.filters_during_request.append(list(warnings.filters))
-        self.send_response(self.server.status)
-        if self.server.location is not None:
+        is_redirected = self.path == '/ready'
+        self.send_response(200 if is_redirected else self.server.status)
+        if self.server.location is not None and not is_redirected:
             self.send_header('Location', self.server.location)
         self.send_header('Content-Length', '0')
         self.end_headers()
@@ -126,7 +127,15 @@ class TestServiceListeningOverHttps:
         assert is_service_listening(server.url, timeout=5, verify_certificate=False) is True
         assert server.paths == ['/status']
 
-    @pytest.mark.parametrize(('status', 'location'), [(302, '/status'), (404, None), (503, None)])
+    @pytest.mark.parametrize('status', [301, 302, 303, 307, 308])
+    def test_unverified_probe_follows_redirect(self, server, status):
+        server.status = status
+        server.location = '/ready'
+
+        assert is_service_listening(server.url, timeout=5, verify_certificate=False) is True
+        assert server.paths == ['/status', '/ready']
+
+    @pytest.mark.parametrize(('status', 'location'), [(302, '/status'), (308, '/status'), (404, None), (503, None)])
     def test_unverified_probe_rejects_redirect_loop_and_error_status(self, server, status, location):
         server.status = status
         server.location = location

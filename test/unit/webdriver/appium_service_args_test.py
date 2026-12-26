@@ -37,6 +37,31 @@ from appium.webdriver.appium_service import _make_server_url
         (['-p', '1234', '--base-path=/wd/hub'], 'http://127.0.0.1:1234/wd/hub/status'),
         (['--base-path=/value=with=equals/'], 'http://127.0.0.1:4723/value=with=equals/status'),
         (['--port-extra=1234', '--address-extra=appium.test'], 'http://127.0.0.1:4723/status'),
+        # Appium's argparse store action uses the last value of repeated options.
+        (
+            ['--base-path', '/old', '--base-path=/actual'],
+            'http://127.0.0.1:4723/actual/status',
+        ),
+        (
+            ['--base-path=/old', '-pa', '/actual/'],
+            'http://127.0.0.1:4723/actual/status',
+        ),
+        (
+            ['--port', '1234', '-p=4321'],
+            'http://127.0.0.1:4321/status',
+        ),
+        (
+            ['-p=1234', '--port', '4321'],
+            'http://127.0.0.1:4321/status',
+        ),
+        (
+            ['--address=old.example', '-a', '127.0.0.1'],
+            'http://127.0.0.1:4723/status',
+        ),
+        (
+            ['-a', '127.0.0.1', '--address=::1', '--port=1234', '-p', '4321', '-pa=/old', '--base-path=actual'],
+            'http://[::1]:4321/actual/status',
+        ),
         # The server adds the missing leading slash to a base path
         (['--base-path', 'wd/hub'], 'http://127.0.0.1:4723/wd/hub/status'),
         (['--base-path=wd/hub/'], 'http://127.0.0.1:4723/wd/hub/status'),

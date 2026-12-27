@@ -2,6 +2,77 @@
 
 <!-- version list -->
 
+## v6.8.0 (2026-12-27)
+
+### Bug Fixes
+
+- **service**: Capture node stderr and update startup error and docs
+  ([#1481](https://github.com/appium/python-client/pull/1481),
+  [`a827180`](https://github.com/appium/python-client/commit/a8271809067b08d3afc32a84038e63c4e5d909c3))
+
+- **service**: Do not require npm when main_script is provided or resolvable via node
+  ([#1481](https://github.com/appium/python-client/pull/1481),
+  [`a827180`](https://github.com/appium/python-client/commit/a8271809067b08d3afc32a84038e63c4e5d909c3))
+
+- **service**: Fall back to parent PATH and trim node stderr
+  ([#1481](https://github.com/appium/python-client/pull/1481),
+  [`a827180`](https://github.com/appium/python-client/commit/a8271809067b08d3afc32a84038e63c4e5d909c3))
+
+- **service**: Forward env to get_main_script and add docstring
+  ([#1481](https://github.com/appium/python-client/pull/1481),
+  [`a827180`](https://github.com/appium/python-client/commit/a8271809067b08d3afc32a84038e63c4e5d909c3))
+
+- **service**: Keep parent NODE_OPTIONS during discovery and document env
+  ([#1481](https://github.com/appium/python-client/pull/1481),
+  [`a827180`](https://github.com/appium/python-client/commit/a8271809067b08d3afc32a84038e63c4e5d909c3))
+
+- **service**: Merge parent env for lookups and match coded node errors
+  ([#1481](https://github.com/appium/python-client/pull/1481),
+  [`a827180`](https://github.com/appium/python-client/commit/a8271809067b08d3afc32a84038e63c4e5d909c3))
+
+- **service**: Preserve parent PATH and use env PATH for node/npm lookup
+  ([#1481](https://github.com/appium/python-client/pull/1481),
+  [`a827180`](https://github.com/appium/python-client/commit/a8271809067b08d3afc32a84038e63c4e5d909c3))
+
+### Documentation
+
+- **options**: Add the missing driver caveats to the web context options
+  ([#1488](https://github.com/appium/python-client/pull/1488),
+  [`67e7ad8`](https://github.com/appium/python-client/commit/67e7ad808b4c33e53f240e046476a101d27c3104))
+
+- **options**: Clarify when the web context options apply, test all nine on XCUITestOptions
+  ([#1488](https://github.com/appium/python-client/pull/1488),
+  [`67e7ad8`](https://github.com/appium/python-client/commit/67e7ad808b4c33e53f240e046476a101d27c3104))
+
+### Features
+
+- **options**: Add missing XCUITest web context options
+  ([#1488](https://github.com/appium/python-client/pull/1488),
+  [`67e7ad8`](https://github.com/appium/python-client/commit/67e7ad808b4c33e53f240e046476a101d27c3104))
+
+### Testing
+
+- **ios**: Allow another title poll after slow Safari navigation
+  ([#1483](https://github.com/appium/python-client/pull/1483),
+  [`34c7e0f`](https://github.com/appium/python-client/commit/34c7e0f8c866ee7ded915e3a77809a9863d46cd2))
+
+- **ios**: Check Safari context switching and navigation in one offline session
+  ([#1483](https://github.com/appium/python-client/pull/1483),
+  [`34c7e0f`](https://github.com/appium/python-client/commit/34c7e0f8c866ee7ded915e3a77809a9863d46cd2))
+
+- **ios**: Exercise Safari context switching and navigation in one offline session
+  ([#1483](https://github.com/appium/python-client/pull/1483),
+  [`34c7e0f`](https://github.com/appium/python-client/commit/34c7e0f8c866ee7ded915e3a77809a9863d46cd2))
+
+- **ios**: Keep session creation separate for the WDA retry helper
+  ([#1483](https://github.com/appium/python-client/pull/1483),
+  [`34c7e0f`](https://github.com/appium/python-client/commit/34c7e0f8c866ee7ded915e3a77809a9863d46cd2))
+
+- **ios**: Serve the Safari page on an ephemeral loopback port
+  ([#1483](https://github.com/appium/python-client/pull/1483),
+  [`34c7e0f`](https://github.com/appium/python-client/commit/34c7e0f8c866ee7ded915e3a77809a9863d46cd2))
+
+
 ## v6.7.12 (2026-12-20)
 
 ### Bug Fixes

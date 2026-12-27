@@ -18,7 +18,7 @@ import shutil
 import subprocess as sp
 import sys
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from ipaddress import IPv6Address, ip_address
 from typing import Any
 
@@ -59,12 +59,20 @@ class AppiumService:
         The service will be forcefully restarted if it is already running.
 
         Args:
-            env (dict): Environment variables mapping. The default system environment,
-                which is inherited from the parent process, is assigned by default.
+            env (dict): Environment variables mapping passed to the Appium server process.
+                The current process environment is inherited by default. Also affects
+                discovery when `node`, `npm`, or `main_script` are not provided explicitly:
+                `node`/`npm` are searched on `env['PATH']` first before falling back to the
+                parent `PATH`, and lookup subprocesses run with `env` merged over the parent
+                environment (keeping the parent's `NODE_OPTIONS`).
             node (str): The full path to the main NodeJS executable. The service will try
                 to retrieve it automatically if not provided.
-            npm (str): The full path to the Node Package Manager (npm) script. The service will try
-                to retrieve it automatically if not provided.
+            npm (str): The full path to the Node Package Manager (npm) script. Used only
+                when `main_script` is not provided to locate Appium via `npm root`;
+                retrieved automatically from PATH if available. Without `npm`, automatic
+                resolution only finds Appium if Node can resolve it (for example via
+                `NODE_PATH` or a local `node_modules` directory) rather than a global npm
+                install, so pass `main_script` explicitly or set `NODE_PATH`.
             stdout (int): Check the documentation for subprocess.Popen for more details.
                 The default value is subprocess.DEVNULL on Windows and subprocess.PIPE on other platforms.
             stderr (int): Check the documentation for subprocess.Popen for more details.
@@ -75,7 +83,8 @@ class AppiumService:
                 60000 ms by default.
             main_script (str): The full path to the main Appium executable
                 (usually located at build/lib/main.js). If not set
-                then the service tries to detect the path automatically.
+                then the service tries to detect the path automatically via `npm` or Node
+                module resolution (`NODE_PATH` / local `node_modules`).
             args (str): List of Appium arguments (all must be strings). Check
                 https://appium.io/docs/en/writing-running-appium/server-args/ for more details
                 about possible arguments and their values.
@@ -88,9 +97,9 @@ class AppiumService:
         self.stop()
 
         env = kwargs.get('env')
-        node: str = kwargs.get('node') or get_node()
-        npm: str = kwargs.get('npm') or get_npm()
-        main_script: str = kwargs.get('main_script') or get_main_script(node, npm)
+        node: str = kwargs.get('node') or get_node(env=env)
+        npm: str | None = kwargs.get('npm')
+        main_script: str = kwargs.get('main_script') or get_main_script(node, npm, env=env)
         # A workaround for https://github.com/appium/python-client/issues/534
         default_std = sp.DEVNULL if sys.platform == 'win32' else sp.PIPE
         stdout = kwargs.get('stdout', default_std)
@@ -102,9 +111,10 @@ class AppiumService:
         self._cmd = args
         self._process = sp.Popen(args=args, stdout=stdout, stderr=stderr, env=env)
         error_msg: str | None = None
+        npm_arg = f", 'npm' ({npm})" if npm else ''
         startup_failure_msg = (
             'Appium server process is unable to start. Make sure proper values have been '
-            f"provided to 'node' ({node}), 'npm' ({npm}) and 'main_script' ({main_script}) "
+            f"provided to 'node' ({node}){npm_arg} and 'main_script' ({main_script}) "
             f'method arguments.'
         )
         if timeout_ms > 0:
@@ -253,15 +263,39 @@ def is_service_listening(url: str, timeout: float = 5, custom_validator: Callabl
     return False
 
 
-def get_node() -> str:
-    result = shutil.which('node')
+def get_node(env: Mapping[str, str] | None = None) -> str:
+    """Return the full path to the Node.js executable.
+
+    Args:
+        env: Optional environment mapping whose `PATH` (matched case-insensitively
+            on Windows) is searched before falling back to the current process `PATH`.
+
+    Returns:
+        Full path to the `node` executable.
+
+    Raises:
+        AppiumServiceError: If `node` cannot be found.
+    """
+    result = _which_in_env('node', env)
     if result is None:
         raise AppiumServiceError('NodeJS main executable cannot be found. Make sure it is installed and present in PATH')
     return result
 
 
-def get_npm() -> str:
-    result = shutil.which('npm')
+def get_npm(env: Mapping[str, str] | None = None) -> str:
+    """Return the full path to the npm executable.
+
+    Args:
+        env: Optional environment mapping whose `PATH` (matched case-insensitively
+            on Windows) is searched before falling back to the current process `PATH`.
+
+    Returns:
+        Full path to the `npm` executable.
+
+    Raises:
+        AppiumServiceError: If `npm` cannot be found.
+    """
+    result = _which_in_env('npm', env)
     if result is None:
         raise AppiumServiceError(
             'Node Package Manager executable cannot be found. Make sure it is installed and present in PATH'
@@ -269,29 +303,145 @@ def get_npm() -> str:
     return result
 
 
-def get_main_script(node: str | None, npm: str | None) -> str:
+def get_main_script(
+    node: str | None,
+    npm: str | None,
+    env: Mapping[str, str] | None = None,
+) -> str:
+    """Resolve the path to the Appium server main script.
+
+    Searches for `appium/build/lib/main.js` via `npm root -g`, then `npm root`,
+    and falls back to Node's `require.resolve`. `npm` is optional: when omitted
+    and unavailable in PATH, resolution skips npm and uses Node directly.
+
+    Args:
+        node: Full path to the Node.js executable, or `None` to look it up in PATH.
+        npm: Full path to the npm executable, or `None` to look it up in PATH if available.
+        env: Environment variables mapping merged over the current process environment
+            for lookup subprocesses (with the current process `PATH` appended as a
+            fallback so `node` and `npm` remain discoverable, while keeping the current
+            process `NODE_OPTIONS`), or `None` to inherit the current process environment.
+
+    Returns:
+        Full path to the Appium main script.
+
+    Raises:
+        AppiumServiceError: If the main script cannot be located.
+    """
     result: str | None = None
-    npm_path = npm or get_npm()
-    for args in [['root', '-g'], ['root']]:
+    npm_path: str | None = npm
+    lookup_env = _build_lookup_env(env)
+    if not npm_path:
         try:
-            modules_root = sp.check_output([npm_path] + args).strip().decode('utf-8')
-            full_path = os.path.join(modules_root, *MAIN_SCRIPT_PATH.split('/'))
-            if os.path.exists(full_path):
-                result = full_path
-                break
-        except sp.CalledProcessError:
-            continue
+            npm_path = get_npm(env=env)
+        except AppiumServiceError:
+            npm_path = None
+    if npm_path:
+        for args in [['root', '-g'], ['root']]:
+            try:
+                modules_root = sp.check_output([npm_path] + args, env=lookup_env).strip().decode('utf-8')
+                full_path = os.path.join(modules_root, *MAIN_SCRIPT_PATH.split('/'))
+                if os.path.exists(full_path):
+                    result = full_path
+                    break
+            except sp.CalledProcessError:
+                continue
     if result is None:
-        node_path = node or get_node()
+        node_path = node or get_node(env=env)
         try:
             result = (
-                sp.check_output([node_path, '-e', f'console.log(require.resolve("{MAIN_SCRIPT_PATH}"))'])
+                sp.check_output(
+                    [node_path, '-e', f'console.log(require.resolve("{MAIN_SCRIPT_PATH}"))'],
+                    stderr=sp.PIPE,
+                    env=lookup_env,
+                )
                 .decode('utf-8')
                 .strip()
             )
         except sp.CalledProcessError as e:
-            raise AppiumServiceError(e.output) from e
+            details = _extract_node_error(e.stderr or e.output)
+            if npm_path is None:
+                msg = (
+                    f'Cannot locate Appium main script ({MAIN_SCRIPT_PATH}): npm executable was not found in PATH '
+                    f'and Node could not resolve it. Provide main_script or ensure Appium is resolvable via NODE_PATH.'
+                )
+            else:
+                msg = (
+                    f'Cannot locate Appium main script ({MAIN_SCRIPT_PATH}): not found via npm ({npm_path}) '
+                    f'and Node could not resolve it. Provide main_script or ensure Appium is installed.'
+                )
+            if details:
+                msg = f'{msg}\nOriginal error: {details}'
+            raise AppiumServiceError(msg) from e
     return result
+
+
+def _find_env_key(env: Mapping[str, str], target_key: str) -> str | None:
+    if sys.platform == 'win32':
+        target_upper = target_key.upper()
+        matched: str | None = None
+        for key in env:
+            if key.upper() == target_upper:
+                matched = key
+        return matched
+    return target_key if target_key in env else None
+
+
+def _get_env_path(env: Mapping[str, str] | None) -> str | None:
+    if env is None:
+        return None
+    key = _find_env_key(env, 'PATH')
+    return env[key] if key is not None else None
+
+
+def _build_lookup_env(env: Mapping[str, str] | None) -> dict[str, str] | None:
+    if env is None:
+        return None
+    parent_path = _get_env_path(os.environ)
+    env_path = _get_env_path(env)
+    if sys.platform == 'win32':
+        merged: dict[str, str] = {}
+        upper_to_key: dict[str, str] = {}
+        for source in (os.environ, env):
+            for key, value in source.items():
+                upper = key.upper()
+                existing_key = upper_to_key.get(upper)
+                if existing_key is not None and existing_key != key:
+                    del merged[existing_key]
+                merged[key] = value
+                upper_to_key[upper] = key
+    else:
+        merged = {**os.environ, **env}
+    if parent_path:
+        path_key = _find_env_key(merged, 'PATH') or 'PATH'
+        if not env_path:
+            merged[path_key] = parent_path
+        elif env_path != parent_path:
+            merged[path_key] = f'{env_path}{os.pathsep}{parent_path}'
+    parent_node_options_key = _find_env_key(os.environ, 'NODE_OPTIONS')
+    merged_node_options_key = _find_env_key(merged, 'NODE_OPTIONS')
+    if merged_node_options_key is not None and merged_node_options_key != parent_node_options_key:
+        del merged[merged_node_options_key]
+    if parent_node_options_key is not None:
+        merged[parent_node_options_key] = os.environ[parent_node_options_key]
+    return merged
+
+
+def _which_in_env(cmd: str, env: Mapping[str, str] | None) -> str | None:
+    env_path = _get_env_path(env)
+    if env_path:
+        found = shutil.which(cmd, path=env_path)
+        if found is not None:
+            return found
+    return shutil.which(cmd)
+
+
+def _extract_node_error(raw_output: bytes | str | None) -> str:
+    if not raw_output:
+        return ''
+    text = raw_output.decode('utf-8', errors='replace') if isinstance(raw_output, bytes) else str(raw_output)
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    return next((line for line in lines if re.match(r'^[A-Za-z]*Error(?: \[\w+\])?:', line)), lines[0] if lines else '')
 
 
 def _parse_arg_value(args: list[str], arg_names: set[str], default: str) -> str:

@@ -13,6 +13,7 @@
 # limitations under the License.
 
 from datetime import timedelta
+from typing import Any
 
 import pytest
 
@@ -101,3 +102,25 @@ def test_wait_for_idle_timeout_is_sent_in_seconds() -> None:
     assert options.wait_for_idle_timeout == timedelta(seconds=1.5)
     options.wait_for_idle_timeout = timedelta(milliseconds=500)
     assert options.to_capabilities()['appium:waitForIdleTimeout'] == 0.5
+
+
+@pytest.mark.parametrize(
+    'prop_name, value, wire_key',
+    [
+        ('ignored_webview_bundle_ids', ['com.apple.amsengagementd'], 'appium:ignoredWebviewBundleIds'),
+        ('native_web_tap_strict', True, 'appium:nativeWebTapStrict'),
+        ('safari_allow_popups', True, 'appium:safariAllowPopups'),
+        ('safari_global_preferences', {'ShowTabBar': 0}, 'appium:safariGlobalPreferences'),
+        ('send_key_strategy', 'oneByOne', 'appium:sendKeyStrategy'),
+        ('show_safari_console_log', True, 'appium:showSafariConsoleLog'),
+        ('show_safari_network_log', True, 'appium:showSafariNetworkLog'),
+        ('skip_trigger_input_event_after_sendkeys', True, 'appium:skipTriggerInputEventAfterSendkeys'),
+        ('webview_atom_wait_timeout', timedelta(seconds=5), 'appium:webviewAtomWaitTimeout'),
+    ],
+)
+def test_web_context_options_are_available_in_xcuitest(prop_name: str, value: Any, wire_key: str) -> None:
+    options = XCUITestOptions()
+    assert getattr(options, prop_name) is None
+    setattr(options, prop_name, value)
+    assert getattr(options, prop_name) == value
+    assert options.to_capabilities()[wire_key] == (5000 if isinstance(value, timedelta) else value)

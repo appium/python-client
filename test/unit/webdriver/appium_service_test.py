@@ -555,6 +555,20 @@ class TestAppiumService:
         process.terminate.assert_called_once_with()
         assert not service.is_running
 
+    def test_start_kills_the_server_if_cleanup_is_also_interrupted(self, monkeypatch):
+        process = Mock()
+        process.poll.return_value = None
+        process.communicate.side_effect = KeyboardInterrupt
+        monkeypatch.setattr(appium_service.sp, 'Popen', Mock(return_value=process))
+        monkeypatch.setattr(appium_service, 'is_service_listening', Mock(side_effect=KeyboardInterrupt))
+        service = AppiumService()
+
+        with pytest.raises(KeyboardInterrupt):
+            service.start(node='node', main_script='appium.js')
+
+        process.kill.assert_called_once_with()
+        assert not service.is_running
+
     @pytest.mark.parametrize(
         ('poll_result', 'is_service_listening', 'expected_message'),
         [

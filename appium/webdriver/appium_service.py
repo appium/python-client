@@ -189,6 +189,10 @@ class AppiumService:
                     # Another process might still hold stderr open. Keep the output read so far.
                     stderr = e.stderr
             return stderr
+        except BaseException:
+            # An interrupted wait must not leave a live server without a handle.
+            process.kill()
+            raise
         finally:
             self._process = None
             self._cmd = None

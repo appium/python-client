@@ -102,9 +102,13 @@ from .webview.absolute_web_locations_option import AbsoluteWebLocationsOption
 from .webview.additional_webview_bundle_ids_option import AdditionalWebviewBundleIdsOption
 from .webview.enable_async_execute_from_https_option import EnableAsyncExecuteFromHttpsOption
 from .webview.full_context_list_option import FullContextListOption
+from .webview.ignored_webview_bundle_ids_option import IgnoredWebviewBundleIdsOption
 from .webview.include_safari_in_webviews_option import IncludeSafariInWebviewsOption
 from .webview.native_web_tap_option import NativeWebTapOption
+from .webview.native_web_tap_strict_option import NativeWebTapStrictOption
+from .webview.safari_allow_popups_option import SafariAllowPopupsOption
 from .webview.safari_garbage_collect_option import SafariGarbageCollectOption
+from .webview.safari_global_preferences_option import SafariGlobalPreferencesOption
 from .webview.safari_ignore_fraud_warning_option import SafariIgnoreFraudWarningOption
 from .webview.safari_ignore_web_hostnames_option import SafariIgnoreWebHostnamesOption
 from .webview.safari_initial_url_option import SafariInitialUrlOption
@@ -113,7 +117,12 @@ from .webview.safari_log_all_communication_option import SafariLogAllCommunicati
 from .webview.safari_open_links_in_background_option import SafariOpenLinksInBackgroundOption
 from .webview.safari_socket_chunk_size_option import SafariSocketChunkSizeOption
 from .webview.safari_web_inspector_max_frame_length_option import SafariWebInspectorMaxFrameLengthOption
+from .webview.send_key_strategy_option import SendKeyStrategyOption
+from .webview.show_safari_console_log_option import ShowSafariConsoleLogOption
+from .webview.show_safari_network_log_option import ShowSafariNetworkLogOption
+from .webview.skip_trigger_input_event_after_sendkeys_option import SkipTriggerInputEventAfterSendkeysOption
 from .webview.webkit_response_timeout_option import WebkitResponseTimeoutOption
+from .webview.webview_atom_wait_timeout_option import WebviewAtomWaitTimeoutOption
 from .webview.webview_connect_retries_option import WebviewConnectRetriesOption
 from .webview.webview_connect_timeout_option import WebviewConnectTimeoutOption
 
@@ -203,9 +212,13 @@ class XCUITestOptions(
     AdditionalWebviewBundleIdsOption,
     EnableAsyncExecuteFromHttpsOption,
     FullContextListOption,
+    IgnoredWebviewBundleIdsOption,
     IncludeSafariInWebviewsOption,
     NativeWebTapOption,
+    NativeWebTapStrictOption,
+    SafariAllowPopupsOption,
     SafariGarbageCollectOption,
+    SafariGlobalPreferencesOption,
     SafariIgnoreFraudWarningOption,
     SafariIgnoreWebHostnamesOption,
     SafariInitialUrlOption,
@@ -214,7 +227,12 @@ class XCUITestOptions(
     SafariOpenLinksInBackgroundOption,
     SafariSocketChunkSizeOption,
     SafariWebInspectorMaxFrameLengthOption,
+    SendKeyStrategyOption,
+    ShowSafariConsoleLogOption,
+    ShowSafariNetworkLogOption,
+    SkipTriggerInputEventAfterSendkeysOption,
     WebkitResponseTimeoutOption,
+    WebviewAtomWaitTimeoutOption,
     WebviewConnectRetriesOption,
     WebviewConnectTimeoutOption,
 ):

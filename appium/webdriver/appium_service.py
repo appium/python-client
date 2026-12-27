@@ -243,7 +243,8 @@ def is_service_listening(
         timeout: Timeout in float seconds
         custom_validator: Custom callable method to be executed upon each validation loop before the timeout happens
         verify_certificate: Whether to verify the server certificate for HTTPS urls. Set it to False to detect
-            a local server that uses a self-signed certificate.
+            a local server that uses a self-signed certificate. Certificate verification is skipped only
+            when the initial url is HTTPS.
 
     Returns:
         True only if a successful status response is received before the deadline.
@@ -253,7 +254,9 @@ def is_service_listening(
     # The polling loop handles retries. Keep redirect handling, but don't let
     # connection retries or Retry-After sleeps consume the startup timeout.
     retries = urllib3.Retry.DEFAULT.new(connect=0, read=0, other=0, respect_retry_after_header=False)
-    conn = urllib3.PoolManager(retries=retries) if verify_certificate else _make_unverified_pool_manager(retries)
+    # An HTTP probe keeps certificate verification, including when it redirects to HTTPS.
+    skip_verification = not verify_certificate and urllib3.util.parse_url(url).scheme == 'https'
+    conn = _make_unverified_pool_manager(retries) if skip_verification else urllib3.PoolManager(retries=retries)
     while time.perf_counter() < deadline:
         if custom_validator is not None:
             custom_validator()

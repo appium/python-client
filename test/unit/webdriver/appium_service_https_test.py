@@ -151,6 +151,30 @@ class TestServiceListeningOverHttps:
             url = f'https://{host}:{unused.getsockname()[1]}/status'
             assert is_service_listening(url, timeout=0.5, verify_certificate=False) is False
 
+    def test_http_probe_verifies_certificate_after_redirect_to_https(self, server):
+        class RedirectHandler(BaseHTTPRequestHandler):
+            def do_GET(self) -> None:
+                self.send_response(302)
+                self.send_header('Location', server.url)
+                self.send_header('Content-Length', '0')
+                self.end_headers()
+
+            def log_message(self, format: str, *args: object) -> None:
+                return
+
+        http_server = ThreadingHTTPServer(('127.0.0.1', 0), RedirectHandler)
+        thread = threading.Thread(target=http_server.serve_forever, kwargs={'poll_interval': 0.01}, daemon=True)
+        thread.start()
+        try:
+            url = f'http://127.0.0.1:{http_server.server_port}/status'
+            assert is_service_listening(url, timeout=0.5) is False
+            assert is_service_listening(url, timeout=0.5, verify_certificate=False) is False
+            assert server.paths == []
+        finally:
+            http_server.shutdown()
+            http_server.server_close()
+            thread.join(timeout=2.0)
+
     def test_unverified_probe_does_not_follow_redirect_to_other_schemes(self, server):
         with socket.create_server(('127.0.0.1', 0)) as ftp_server:
             ftp_server.settimeout(0.1)

@@ -532,6 +532,29 @@ class TestAppiumService:
 
         connection.request.assert_not_called()
 
+    def test_start_checks_the_port_before_launching_the_server(self, monkeypatch):
+        popen = Mock()
+        monkeypatch.setattr(appium_service.sp, 'Popen', popen)
+
+        with pytest.raises(ValueError):
+            AppiumService().start(node='node', main_script='appium.js', args=['--port=invalid'])
+
+        popen.assert_not_called()
+
+    def test_start_stops_the_server_when_the_status_check_is_interrupted(self, monkeypatch):
+        process = Mock()
+        process.poll.return_value = None
+        process.communicate.return_value = (None, None)
+        monkeypatch.setattr(appium_service.sp, 'Popen', Mock(return_value=process))
+        monkeypatch.setattr(appium_service, 'is_service_listening', Mock(side_effect=KeyboardInterrupt))
+        service = AppiumService()
+
+        with pytest.raises(KeyboardInterrupt):
+            service.start(node='node', main_script='appium.js')
+
+        process.terminate.assert_called_once_with()
+        assert not service.is_running
+
     @pytest.mark.parametrize(
         ('poll_result', 'is_service_listening', 'expected_message'),
         [

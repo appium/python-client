@@ -108,6 +108,7 @@ class AppiumService:
         args: list[str] = [node, main_script]
         if 'args' in kwargs:
             args.extend(kwargs['args'])
+        server_url = _make_server_url(args) if timeout_ms > 0 else None
         self._cmd = args
         self._process = sp.Popen(args=args, stdout=stdout, stderr=stderr, env=env)
         error_msg: str | None = None
@@ -117,8 +118,7 @@ class AppiumService:
             f"provided to 'node' ({node}){npm_arg} and 'main_script' ({main_script}) "
             f'method arguments.'
         )
-        if timeout_ms > 0:
-            server_url = _make_server_url(args)
+        if server_url is not None:
             try:
                 if not is_service_listening(
                     server_url,
@@ -132,6 +132,10 @@ class AppiumService:
                     )
             except AppiumStartupError:
                 error_msg = startup_failure_msg
+            except BaseException:
+                # An interrupted status check must not leave the server running.
+                self.stop()
+                raise
         elif not self.is_running:
             error_msg = startup_failure_msg
         if error_msg is not None:

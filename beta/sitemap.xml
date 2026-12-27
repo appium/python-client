@@ -1417,13 +1417,25 @@
         <loc>https://appium.github.io/python-client/beta/api/appium.drivers.xcuitest.options.webview.full_context_list_option/</loc>
       </url>
       <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.xcuitest.options.webview.ignored_webview_bundle_ids_option/</loc>
+      </url>
+      <url>
         <loc>https://appium.github.io/python-client/beta/api/appium.drivers.xcuitest.options.webview.include_safari_in_webviews_option/</loc>
       </url>
       <url>
         <loc>https://appium.github.io/python-client/beta/api/appium.drivers.xcuitest.options.webview.native_web_tap_option/</loc>
       </url>
       <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.xcuitest.options.webview.native_web_tap_strict_option/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.xcuitest.options.webview.safari_allow_popups_option/</loc>
+      </url>
+      <url>
         <loc>https://appium.github.io/python-client/beta/api/appium.drivers.xcuitest.options.webview.safari_garbage_collect_option/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.xcuitest.options.webview.safari_global_preferences_option/</loc>
       </url>
       <url>
         <loc>https://appium.github.io/python-client/beta/api/appium.drivers.xcuitest.options.webview.safari_ignore_fraud_warning_option/</loc>
@@ -1448,6 +1460,21 @@
       </url>
       <url>
         <loc>https://appium.github.io/python-client/beta/api/appium.drivers.xcuitest.options.webview.safari_web_inspector_max_frame_length_option/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.xcuitest.options.webview.send_key_strategy_option/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.xcuitest.options.webview.show_safari_console_log_option/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.xcuitest.options.webview.show_safari_network_log_option/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.xcuitest.options.webview.skip_trigger_input_event_after_sendkeys_option/</loc>
+      </url>
+      <url>
+        <loc>https://appium.github.io/python-client/beta/api/appium.drivers.xcuitest.options.webview.webview_atom_wait_timeout_option/</loc>
       </url>
       <url>
         <loc>https://appium.github.io/python-client/beta/api/appium.drivers.xcuitest.options.webview.webview_connect_retries_option/</loc>

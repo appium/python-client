@@ -80,7 +80,12 @@ class AppiumConnection(RemoteConnection):
         init_args_for_pool_manager: dict | None = None,
         client_config: 'ClientConfig | None' = None,
     ) -> None:
-        """The arguments are the same as in RemoteConnection."""
+        """The arguments are the same as in RemoteConnection.
+
+        If the server address of ``client_config`` ends with a slash, the connection keeps a copy of the config.
+        Later changes to the original, like a new ``token``, do not reach the connection then.
+        Change ``driver.command_executor.client_config`` instead.
+        """
         if remote_server_addr:
             remote_server_addr = strip_trailing_slash(remote_server_addr)
         if client_config:

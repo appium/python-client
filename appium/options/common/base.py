@@ -18,7 +18,9 @@
 import copy
 from typing import Any, TypeVar
 
+from selenium.common.exceptions import InvalidArgumentException
 from selenium.webdriver.common.options import BaseOptions
+from selenium.webdriver.common.proxy import Proxy
 
 from .automation_name_option import AutomationNameOption
 from .browser_name_option import BROWSER_NAME, BrowserNameOption
@@ -31,6 +33,7 @@ from .print_page_source_on_find_failure_option import PrintPageSourceOnFindFailu
 APPIUM_PREFIX = 'appium:'
 T = TypeVar('T', bound='AppiumOptions')
 PLATFORM_NAME = 'platformName'
+PROXY = 'proxy'
 
 
 class AppiumOptions(
@@ -51,7 +54,7 @@ class AppiumOptions(
             'browserVersion',
             PLATFORM_NAME,
             'pageLoadStrategy',
-            'proxy',
+            PROXY,
             'setWindowRect',
             'timeouts',
             'unhandledPromptBehavior',
@@ -71,11 +74,41 @@ class AppiumOptions(
         self._caps = self.default_capabilities
         # FIXME: https://github.com/SeleniumHQ/selenium/issues/10755
         self._ignore_local_proxy = False
-        # Read by the inherited BaseOptions.proxy property
-        self._proxy = None
+        self._proxy: Proxy | None = None  # type: ignore[assignment]
+
+    @property
+    def proxy(self) -> Proxy | None:
+        """
+        Get proxy settings as a Selenium Proxy instance, or None if unset.
+        """
+        if self._proxy is not None:
+            return self._proxy
+        raw_proxy = self._caps.get(PROXY)
+        return None if raw_proxy is None else Proxy(raw_proxy)
+
+    @proxy.setter
+    def proxy(self, value: Proxy | None) -> None:
+        """
+        Set or clear proxy settings.
+        """
+        if value is None:
+            self._proxy = None
+            self._caps.pop(PROXY, None)
+            return
+        if not isinstance(value, Proxy):
+            raise InvalidArgumentException('Only Proxy objects can be passed in.')
+        self._proxy = value
+        self._caps[PROXY] = value.to_capabilities()
 
     def set_capability(self: T, name: str, value: Any) -> T:  # type: ignore[override]
         w3c_name = name if name in self.W3C_CAPABILITY_NAMES or ':' in name else f'{APPIUM_PREFIX}{name}'
+        if w3c_name == PROXY:
+            if value is None or isinstance(value, Proxy):
+                self.proxy = value
+            else:
+                self._proxy = None
+                self._caps[PROXY] = value
+            return self
         if w3c_name.startswith(APPIUM_PREFIX):
             # Default capabilities are stored under their bare names, e.g. 'automationName'.
             # Drop the bare entry, otherwise get_capability keeps returning the default.

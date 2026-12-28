@@ -82,6 +82,36 @@ class TestWebDriverWebDriver:
 
         assert driver.session_id == 'session-id'
 
+    @pytest.mark.parametrize('as_client_config', [False, True])
+    @httpretty.activate
+    def test_create_session_server_url_with_trailing_slash(self, as_client_config):
+        # Selenium appends '/session' straight to the server address. Appium server answers
+        # '//session' with 404, so the client must drop the trailing slash.
+        httpretty.register_uri(
+            httpretty.POST,
+            f'{SERVER_URL_BASE}/session',
+            body='{ "value": {"sessionId": "session-id", "capabilities": {"deviceName": "Android Emulator"}} }',
+        )
+        httpretty.register_uri(
+            httpretty.GET,
+            f'{SERVER_URL_BASE}/session/session-id/contexts',
+            body=json.dumps({'value': ['NATIVE_APP']}),
+        )
+
+        server_url = f'{SERVER_URL_BASE}/'
+        if as_client_config:
+            driver = webdriver.Remote(
+                options=UiAutomator2Options(), client_config=AppiumClientConfig(remote_server_addr=server_url)
+            )
+        else:
+            driver = webdriver.Remote(server_url, options=UiAutomator2Options())
+
+        assert driver.command_executor.client_config.remote_server_addr == SERVER_URL_BASE
+        assert httpretty.last_request().path == '/session'
+        assert driver.session_id == 'session-id'
+        assert driver.contexts == ['NATIVE_APP']
+        assert httpretty.last_request().path == '/session/session-id/contexts'
+
     @pytest.mark.parametrize('capabilities', [None, {'platformName': 'Android'}])
     @httpretty.activate
     def test_attach_to_existing_session(self, capabilities):
@@ -436,7 +466,8 @@ class TestWebDriverWebDriver:
             f'{SERVER_URL_BASE}/session',
             body=json.dumps({'sessionId': 'session-id', 'capabilities': caps}),
         )
-        endpoint = SERVER_URL_BASE if path is None else f'http://localhost2:4800{path}'
+        # A root path must leave no trailing slash. The server does not route '//session/...'.
+        endpoint = SERVER_URL_BASE if path is None else 'http://localhost2:4800'
         httpretty.register_uri(
             httpretty.GET,
             f'{endpoint}/session/session-id/contexts',

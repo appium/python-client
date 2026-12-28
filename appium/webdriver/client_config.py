@@ -29,7 +29,9 @@ class AppiumClientConfig(ClientConfig):
             feature.
         """
         self._direct_connection = kwargs.pop('direct_connection', False)
-        super().__init__(remote_server_addr, *args, **kwargs)
+        # Selenium appends each command path, such as '/session', straight to the server address.
+        # A trailing slash would turn that into '//session', and Appium server answers it with 404.
+        super().__init__(remote_server_addr.rstrip('/'), *args, **kwargs)
 
     @property
     def direct_connection(self) -> bool:

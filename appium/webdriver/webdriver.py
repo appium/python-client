@@ -382,7 +382,9 @@ class WebDriver(
         hostname = _format_url_host(values[direct_host])
         port = values[direct_port]
         path = values[direct_path]
-        executor = f'{protocol}://{hostname}:{port}{path}'
+        # Command paths start with a slash, so drop any trailing slash from the endpoint.
+        # A root direct connect path of '/' would otherwise give '//session/...'.
+        executor = f'{protocol}://{hostname}:{port}{path}'.rstrip('/')
 
         logger.debug('Updated request endpoint to %s', executor)
 

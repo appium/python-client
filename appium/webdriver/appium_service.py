@@ -296,26 +296,33 @@ def get_main_script(node: str | None, npm: str | None) -> str:
 
 def _parse_arg_value(args: list[str], arg_names: set[str], default: str) -> str:
     # Match Appium's argparse store action: the last occurrence wins.
-    for idx in range(len(args) - 1, -1, -1):
+    end = args.index('--') if '--' in args else len(args)
+    for idx in range(end - 1, -1, -1):
         arg = args[idx]
-        if arg in arg_names and idx < len(args) - 1:
+        if arg in arg_names and idx < end - 1:
             return args[idx + 1]
         name, separator, value = arg.partition('=')
         if separator and name in arg_names:
             return value
+        # Only accept digits after -p so the base-path alias -pa stays distinct.
+        if '-p' in arg_names and arg.startswith('-p') and arg[2:].isdecimal():
+            return arg[2:]
+        if '-a' in arg_names and arg.startswith('-a') and arg[2:]:
+            return arg[2:]
     return default
 
 
 def _parse_port(args: list[str]) -> int:
-    return int(_parse_arg_value(args, {'--port', '-p'}, str(DEFAULT_PORT)))
+    return int(_parse_arg_value(args, {'--port', '--por', '-p'}, str(DEFAULT_PORT)))
 
 
 def _parse_base_path(args: list[str]) -> str:
-    return _parse_arg_value(args, {'--base-path', '-pa'}, DEFAULT_BASE_PATH)
+    names = {'--base-path', '--base-pat', '--base-pa', '--base-p', '--base-', '--base', '-pa'}
+    return _parse_arg_value(args, names, DEFAULT_BASE_PATH)
 
 
 def _parse_host(args: list[str]) -> str:
-    return _parse_arg_value(args, {'--address', '-a'}, DEFAULT_HOST)
+    return _parse_arg_value(args, {'--address', '--addres', '--addre', '--addr', '-a'}, DEFAULT_HOST)
 
 
 def _parse_protocol(args: list[str]) -> str:

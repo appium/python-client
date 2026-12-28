@@ -20,6 +20,7 @@ import pytest
 import urllib3
 from selenium.common.exceptions import InvalidArgumentException, WebDriverException
 from selenium.webdriver.common.by import By
+from selenium.webdriver.remote.client_config import ClientConfig
 
 from appium import webdriver
 from appium.options.android import UiAutomator2Options
@@ -44,6 +45,10 @@ def register_removed_session_endpoint():
         status=404,
         body=json.dumps({'value': {'error': 'unknown command', 'message': 'Unknown endpoint'}}),
     )
+
+
+class CustomConnectionWithoutInit(AppiumConnection):
+    pass
 
 
 class TestWebDriverWebDriver:
@@ -82,9 +87,23 @@ class TestWebDriverWebDriver:
 
         assert driver.session_id == 'session-id'
 
-    @pytest.mark.parametrize('as_client_config', [False, True])
+    @pytest.mark.parametrize(
+        'get_remote_args',
+        [
+            pytest.param(lambda url: {'command_executor': url}, id='url'),
+            pytest.param(lambda url: {'client_config': AppiumClientConfig(remote_server_addr=url)}, id='appium_client_config'),
+            pytest.param(
+                lambda url: {'command_executor': url, 'client_config': ClientConfig(remote_server_addr=url)},
+                id='selenium_client_config',
+            ),
+            pytest.param(lambda url: {'command_executor': AppiumConnection(remote_server_addr=url)}, id='connection'),
+            pytest.param(
+                lambda url: {'command_executor': CustomConnectionWithoutInit(remote_server_addr=url)}, id='custom_connection'
+            ),
+        ],
+    )
     @httpretty.activate
-    def test_create_session_server_url_with_trailing_slash(self, as_client_config):
+    def test_create_session_server_url_with_trailing_slash(self, get_remote_args):
         # Selenium appends '/session' straight to the server address. Appium server answers
         # '//session' with 404, so the client must drop the trailing slash.
         httpretty.register_uri(
@@ -98,13 +117,7 @@ class TestWebDriverWebDriver:
             body=json.dumps({'value': ['NATIVE_APP']}),
         )
 
-        server_url = f'{SERVER_URL_BASE}/'
-        if as_client_config:
-            driver = webdriver.Remote(
-                options=UiAutomator2Options(), client_config=AppiumClientConfig(remote_server_addr=server_url)
-            )
-        else:
-            driver = webdriver.Remote(server_url, options=UiAutomator2Options())
+        driver = webdriver.Remote(options=UiAutomator2Options(), **get_remote_args(f'{SERVER_URL_BASE}/'))
 
         assert driver.command_executor.client_config.remote_server_addr == SERVER_URL_BASE
         assert httpretty.last_request().path == '/session'

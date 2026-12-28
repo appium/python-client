@@ -30,6 +30,7 @@ from selenium.webdriver.remote.remote_connection import RemoteConnection
 from selenium.webdriver.remote.webdriver import WebDriver as Remote
 from typing_extensions import Self
 
+from appium.common.helper import strip_trailing_slash
 from appium.common.logger import logger
 from appium.options.common.base import APPIUM_PREFIX, AppiumOptions
 
@@ -382,9 +383,8 @@ class WebDriver(
         hostname = _format_url_host(values[direct_host])
         port = values[direct_port]
         path = values[direct_path]
-        # Command paths start with a slash, so drop any trailing slash from the endpoint.
-        # A root direct connect path of '/' would otherwise give '//session/...'.
-        executor = f'{protocol}://{hostname}:{port}{path}'.rstrip('/')
+        # The path can be a bare '/'.
+        executor = strip_trailing_slash(f'{protocol}://{hostname}:{port}{path}')
 
         logger.debug('Updated request endpoint to %s', executor)
 

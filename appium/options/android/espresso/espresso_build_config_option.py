@@ -36,11 +36,14 @@ class EspressoBuildConfigOption(SupportsCapabilities):
             return value
 
     @espresso_build_config.setter
-    def espresso_build_config(self, value: dict[str, Any] | str) -> None:
+    def espresso_build_config(self, value: dict[str, Any] | str | None) -> None:
         """
         This config allows to customize several important properties of
         Espresso server. Refer to
         https://appium.github.io/appium-espresso-driver/latest/reference/capabilities/#espressobuildconfig
         for more information on how to properly construct such config.
         """
-        self.set_capability(ESPRESSO_BUILD_CONFIG, value if isinstance(value, str) else json.dumps(value, ensure_ascii=False))
+        self.set_capability(
+            ESPRESSO_BUILD_CONFIG,
+            value if value is None or isinstance(value, str) else json.dumps(value, ensure_ascii=False),
+        )

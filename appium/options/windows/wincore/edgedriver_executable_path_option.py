@@ -31,9 +31,9 @@ class EdgedriverExecutablePathOption(SupportsCapabilities):
         return self.get_capability(EDGEDRIVER_EXECUTABLE_PATH)
 
     @edgedriver_executable_path.setter
-    def edgedriver_executable_path(self, value: str | PathLike[str]) -> None:
+    def edgedriver_executable_path(self, value: str | PathLike[str] | None) -> None:
         """
         Set the path to a local Microsoft Edge WebDriver (msedgedriver) binary
         to use instead of downloading one.
         """
-        self.set_capability(EDGEDRIVER_EXECUTABLE_PATH, fspath(value))
+        self.set_capability(EDGEDRIVER_EXECUTABLE_PATH, None if value is None else fspath(value))

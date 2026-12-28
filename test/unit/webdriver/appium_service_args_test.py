@@ -68,6 +68,12 @@ from appium.webdriver.appium_service import _make_server_url
         (['--base-path=/old', '--base', '/new', '--addr=::1'], 'http://[::1]:4723/new/status'),
         (['-p', '1234', '--allow-unknown-args', '--', '--port', '9'], 'http://127.0.0.1:1234/status'),
         (['--', '--address=other', '-p1234', '--base-path=/other'], 'http://127.0.0.1:4723/status'),
+        (['--po', '4321', '--ba=/wd', '--ad=::1'], 'http://[::1]:4321/wd/status'),
+        (['--base-path=/old', '--bas', '/new', '--add=example.org'], 'http://example.org:4723/new/status'),
+        (['--ssl-cert', 'cert.pem', '--ssl-key=key.pem'], 'https://127.0.0.1:4723/status'),
+        (['--ssl-c=cert.pem', '--ssl-k', 'key.pem'], 'https://127.0.0.1:4723/status'),
+        (['--ssl-cert=cert.pem', '--', '--ssl-key=key.pem'], 'http://127.0.0.1:4723/status'),
+        (['--p=4321', '--b=/wd', '--a=example.org', '--ssl=cert', '--ssl-k=key'], 'http://127.0.0.1:4723/status'),
         # The server adds the missing leading slash to a base path
         (['--base-path', 'wd/hub'], 'http://127.0.0.1:4723/wd/hub/status'),
         (['--base-path=wd/hub/'], 'http://127.0.0.1:4723/wd/hub/status'),

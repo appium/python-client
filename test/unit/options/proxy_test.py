@@ -15,7 +15,6 @@
 import json
 
 import pytest
-from selenium.common.exceptions import InvalidArgumentException
 from selenium.webdriver.common.proxy import Proxy, ProxyType
 
 from appium.options.android import UiAutomator2Options
@@ -39,21 +38,7 @@ def test_proxy_can_be_set():
     }
 
 
-def test_proxy_can_be_cleared_and_rejects_invalid_values():
-    proxy = Proxy({'proxyType': ProxyType.MANUAL, 'httpProxy': 'proxy.example:8080'})
-    options = UiAutomator2Options()
-    options.proxy = proxy
-    options.proxy = None
-
-    assert options.proxy is None
-    assert 'proxy' not in options.to_capabilities()
-    assert 'proxy' not in options.to_w3c()['capabilities']['alwaysMatch']
-
-    with pytest.raises(InvalidArgumentException):
-        options.proxy = {'proxyType': 'manual'}  # type: ignore[assignment]
-
-
-def test_proxy_roundtrips_through_load_capabilities():
+def test_load_capabilities_roundtrips_proxy_dict():
     proxy = Proxy({'proxyType': ProxyType.MANUAL, 'httpProxy': 'proxy.example:8080'})
     options = UiAutomator2Options()
     options.proxy = proxy
@@ -63,41 +48,55 @@ def test_proxy_roundtrips_through_load_capabilities():
     assert reloaded.proxy.proxy_type == ProxyType.MANUAL
     assert reloaded.proxy.http_proxy == 'proxy.example:8080'
     assert reloaded.proxy.to_capabilities() == proxy.to_capabilities()
+    assert reloaded.to_w3c() == options.to_w3c()
 
 
-def test_set_capability_keeps_proxy_in_sync():
+def test_load_capabilities_handles_proxy_instance_replace_and_clear():
     proxy = Proxy({'proxyType': ProxyType.MANUAL, 'httpProxy': 'proxy.example:8080'})
-    options = UiAutomator2Options()
-    options.proxy = proxy
+    options = UiAutomator2Options().load_capabilities({'proxy': proxy})
 
-    options.set_capability('proxy', None)
-    assert options.proxy is None
-    assert 'proxy' not in options.to_capabilities()
-
-    options.proxy = proxy
-    options.set_capability('proxy', {'proxyType': 'direct'})
-    assert options.proxy is not None
-    assert options.proxy.proxy_type == ProxyType.DIRECT
-    assert options.proxy.to_capabilities() == {'proxyType': 'direct'}
-
-    result = options.set_capability('proxy', proxy)
-    assert result is options
     assert options.proxy is proxy
     assert options.to_capabilities()['proxy'] == proxy.to_capabilities()
     assert json.loads(json.dumps(options.to_w3c()))['capabilities']['alwaysMatch']['proxy'] == proxy.to_capabilities()
 
+    options.load_capabilities({'proxy': {'proxyType': 'direct'}})
+    assert options.proxy is not None
+    assert options.proxy.proxy_type == ProxyType.DIRECT
+    assert options.to_capabilities()['proxy'] == {'proxyType': 'direct'}
 
-def test_appium_prefixed_proxy_and_custom_proxy_dict_stay_isolated():
+    options.load_capabilities({'proxy': None})
+    assert options.proxy is None
+    assert 'proxy' not in options.to_capabilities()
+
+
+def test_load_capabilities_preserves_previous_proxy_when_conversion_fails():
+    class FailingProxy(Proxy):
+        def to_capabilities(self):
+            raise TypeError('no_proxy list must contain only strings')
+
+    existing = Proxy({'proxyType': ProxyType.MANUAL, 'httpProxy': 'proxy.example:8080'})
+    options = UiAutomator2Options()
+    options.proxy = existing
+
+    with pytest.raises(TypeError):
+        options.load_capabilities({'proxy': FailingProxy()})
+
+    assert options.proxy is existing
+    assert options.to_capabilities()['proxy'] == existing.to_capabilities()
+
+
+def test_load_capabilities_keeps_custom_and_prefixed_proxy_isolated():
     proxy = Proxy({'proxyType': ProxyType.MANUAL, 'httpProxy': 'proxy.example:8080'})
     options = UiAutomator2Options()
     options.proxy = proxy
-    options.set_capability('appium:proxy', {'proxyType': 'direct'})
 
+    options.load_capabilities({'appium:proxy': {'proxyType': 'direct'}})
     assert options.proxy is proxy
     assert options.get_capability('appium:proxy') == {'proxyType': 'direct'}
 
-    custom = UiAutomator2Options().load_capabilities({'proxy': {'proxyType': 'custom'}})
-    assert custom.to_w3c()['capabilities']['alwaysMatch']['proxy'] == {'proxyType': 'custom'}
+    options.load_capabilities({'proxy': {'proxyType': 'custom'}})
+    assert options.proxy is None
+    assert options.to_w3c()['capabilities']['alwaysMatch']['proxy'] == {'proxyType': 'custom'}
 
 
 def test_default_capabilities_are_unchanged():

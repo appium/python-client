@@ -172,10 +172,7 @@ def test_all_public_options_classes_are_discovered():
         (concrete_cls, prop_name)
         for concrete_cls in CONCRETE_OPTIONS_CLASSES
         for prop_name, attr in concrete_cls.__dict__.items()
-        if isinstance(attr, property)
-        and prop_name != 'default_capabilities'
-        and (concrete_cls, prop_name) != (AppiumOptions, 'proxy')
-        and attr.fset is not None
+        if isinstance(attr, property) and prop_name != 'default_capabilities' and attr.fset is not None
     }
     assert actual_overrides == tested_overrides
 

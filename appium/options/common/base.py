@@ -18,7 +18,6 @@
 import copy
 from typing import Any, TypeVar
 
-from selenium.common.exceptions import InvalidArgumentException
 from selenium.webdriver.common.options import BaseOptions
 from selenium.webdriver.common.proxy import Proxy
 
@@ -74,41 +73,11 @@ class AppiumOptions(
         self._caps = self.default_capabilities
         # FIXME: https://github.com/SeleniumHQ/selenium/issues/10755
         self._ignore_local_proxy = False
+        # Read by the inherited BaseOptions.proxy property
         self._proxy: Proxy | None = None  # type: ignore[assignment]
-
-    @property
-    def proxy(self) -> Proxy | None:
-        """
-        Get proxy settings as a Selenium Proxy instance, or None if unset.
-        """
-        if self._proxy is not None:
-            return self._proxy
-        raw_proxy = self._caps.get(PROXY)
-        return None if raw_proxy is None else Proxy(raw_proxy)
-
-    @proxy.setter
-    def proxy(self, value: Proxy | None) -> None:
-        """
-        Set or clear proxy settings.
-        """
-        if value is None:
-            self._proxy = None
-            self._caps.pop(PROXY, None)
-            return
-        if not isinstance(value, Proxy):
-            raise InvalidArgumentException('Only Proxy objects can be passed in.')
-        self._proxy = value
-        self._caps[PROXY] = value.to_capabilities()
 
     def set_capability(self: T, name: str, value: Any) -> T:  # type: ignore[override]
         w3c_name = name if name in self.W3C_CAPABILITY_NAMES or ':' in name else f'{APPIUM_PREFIX}{name}'
-        if w3c_name == PROXY:
-            if value is None or isinstance(value, Proxy):
-                self.proxy = value
-            else:
-                self._proxy = None
-                self._caps[PROXY] = value
-            return self
         if w3c_name.startswith(APPIUM_PREFIX):
             # Default capabilities are stored under their bare names, e.g. 'automationName'.
             # Drop the bare entry, otherwise get_capability keeps returning the default.
@@ -150,7 +119,10 @@ class AppiumOptions(
     def load_capabilities(self: T, caps: dict[str, Any]) -> T:
         """Sets multiple capabilities"""
         for name, value in caps.items():
-            self.set_capability(name, value)
+            if name == PROXY:
+                self._load_proxy_capability(value)
+            else:
+                self.set_capability(name, value)
         return self
 
     @staticmethod
@@ -188,6 +160,23 @@ class AppiumOptions(
     @property
     def default_capabilities(self) -> dict:
         return {}
+
+    def _load_proxy_capability(self, value: Any) -> None:
+        if isinstance(value, Proxy):
+            capabilities = value.to_capabilities()
+            self.set_capability(PROXY, capabilities)
+            self._proxy = value
+            return
+        if isinstance(value, dict):
+            try:
+                proxy: Proxy | None = Proxy(value)
+            except Exception:
+                proxy = None
+            self.set_capability(PROXY, value)
+            self._proxy = proxy
+            return
+        self.set_capability(PROXY, value)
+        self._proxy = None
 
     @classmethod
     def _is_bare_appium_name(cls, name: str) -> bool:

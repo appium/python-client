@@ -2,6 +2,21 @@
 
 <!-- version list -->
 
+## v6.8.1 (2026-12-28)
+
+### Bug Fixes
+
+- **options**: Allow clearing JSON and path option capabilities with None
+  ([#1499](https://github.com/appium/python-client/pull/1499),
+  [`e7f0f93`](https://github.com/appium/python-client/commit/e7f0f937b59b71036cb5c32ada2dc73d96861057))
+
+### Continuous Integration
+
+- Point AGENTS.md to the pull request self-review checklist
+  ([#1500](https://github.com/appium/python-client/pull/1500),
+  [`b28caf6`](https://github.com/appium/python-client/commit/b28caf61e81957390f98a9b9a10ac1ead2ac499d))
+
+
 ## v6.8.0 (2026-12-27)
 
 ### Bug Fixes

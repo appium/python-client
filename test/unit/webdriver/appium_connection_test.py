@@ -160,14 +160,17 @@ class AppiumConnectionTest(unittest.TestCase):
     def test_preserves_keywords_for_forwarding_mixin(self):
         class Mixin(RemoteConnection):
             def __init__(self, **kwargs):
+                self.options = kwargs
                 super().__init__(**kwargs)
 
         class Connection(appium_connection.AppiumConnection, Mixin):
             pass
 
-        connection = Connection(remote_server_addr='http://localhost:4723/', keep_alive=False)
-        self.assertEqual(connection.client_config.remote_server_addr, 'http://localhost:4723')
-        self.assertFalse(connection.client_config.keep_alive)
+        url = 'http://localhost:4723/'
+        for connection in (Connection(remote_server_addr=url, keep_alive=False), Connection(url, False)):
+            self.assertEqual(connection.client_config.remote_server_addr, 'http://localhost:4723')
+            self.assertFalse(connection.client_config.keep_alive)
+            self.assertIn('client_config', connection.options)
 
     def test_normalizes_with_instrumented_selenium_constructor(self):
         original = RemoteConnection.__init__
@@ -179,6 +182,36 @@ class AppiumConnectionTest(unittest.TestCase):
             connection = appium_connection.AppiumConnection(remote_server_addr='http://localhost:4723/')
 
         self.assertEqual(connection.client_config.remote_server_addr, 'http://localhost:4723')
+
+    def test_normalizes_when_instrumentation_hides_signature_before_import(self):
+        def opaque(*args, **kwargs):
+            pass
+
+        url = 'http://localhost:4723/'
+        config = ClientConfig(url)
+
+        class Mixin(RemoteConnection):
+            def __init__(self, **kwargs):
+                super().__init__(**kwargs)
+
+        class Connection(appium_connection.AppiumConnection, Mixin):
+            pass
+
+        with patch.object(appium_connection, '_CONNECTION_SIGNATURE', inspect.signature(opaque)):
+            with self.assertRaises(TypeError):
+                Connection(url, remote_server_addr=url)
+            with self.assertRaises(TypeError):
+                Connection(url, True, False, False, None, None, 'extra')
+            connections = (
+                Connection(url, False),
+                appium_connection.AppiumConnection(url),
+                appium_connection.AppiumConnection(remote_server_addr=url),
+                appium_connection.AppiumConnection(client_config=config),
+                appium_connection.AppiumConnection(None, True, False, False, None, config),
+            )
+        for connection in connections:
+            self.assertEqual(connection.client_config.remote_server_addr, 'http://localhost:4723')
+        self.assertEqual(config.remote_server_addr, url)
 
     def test_trailing_slash_is_dropped_for_every_call_form(self):
         url = 'http://127.0.0.1:4723/wd/hub/'

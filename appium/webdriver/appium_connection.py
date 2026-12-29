@@ -45,22 +45,45 @@ def _bind_connection_args(*args: Any, **kwargs: Any) -> tuple[tuple[Any, ...], d
     except TypeError as exc:
         raise TypeError(f'AppiumConnection.__init__() {exc}') from None
 
-    address: str | None = bound.arguments.get('remote_server_addr')
+    parameters = bound.signature.parameters.values()
+    if all(p.kind in (p.VAR_POSITIONAL, p.VAR_KEYWORD) for p in parameters):
+        # Only an opaque wrapper installed before import needs the legacy positional order.
+        names = (
+            'remote_server_addr',
+            'keep_alive',
+            'ignore_proxy',
+            'ignore_certificates',
+            'init_args_for_pool_manager',
+            'client_config',
+        )
+        if len(args) > len(names):
+            raise TypeError(f'AppiumConnection.__init__() expected at most {len(names)} positional arguments')
+        for name, value in zip(names, args, strict=False):
+            if name in kwargs:
+                raise TypeError(f"AppiumConnection.__init__() got multiple values for argument '{name}'")
+            kwargs[name] = value
+        _normalize_options(kwargs)
+        return (), kwargs
+
+    _normalize_options(bound.arguments)
+    # Preserve the keyword forwarding contract for mixins, even for positional callers.
+    if all(p.kind in (p.POSITIONAL_OR_KEYWORD, p.KEYWORD_ONLY) for p in parameters):
+        bound.apply_defaults()
+        return (), bound.arguments
+    return bound.args, bound.kwargs
+
+
+def _normalize_options(options: dict[str, Any]) -> None:
+    address: str | None = options.get('remote_server_addr')
     if address:
-        bound.arguments['remote_server_addr'] = strip_trailing_slash(address)
-    config: ClientConfig | None = bound.arguments.get('client_config')
+        options['remote_server_addr'] = strip_trailing_slash(address)
+    config: ClientConfig | None = options.get('client_config')
     if config:
         address = strip_trailing_slash(config.remote_server_addr)
         if address != config.remote_server_addr:
             config = copy.copy(config)
             config.remote_server_addr = address
-            bound.arguments['client_config'] = config
-
-    # BoundArguments.args can turn keywords into positional arguments, breaking forwarding mixins.
-    for name in ('remote_server_addr', 'client_config'):
-        if name in kwargs and name in bound.arguments:
-            kwargs[name] = bound.arguments[name]
-    return bound.args[: len(args)], kwargs
+            options['client_config'] = config
 
 
 def _get_new_headers(key: str, headers: dict[str, str]) -> dict[str, str]:

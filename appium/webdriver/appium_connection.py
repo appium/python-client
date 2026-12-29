@@ -44,13 +44,16 @@ def _bind_connection_args(*args: Any, **kwargs: Any) -> tuple[tuple[Any, ...], d
     except TypeError as exc:
         raise TypeError(f'AppiumConnection.__init__() {exc}') from None
 
-    parameters = bound.signature.parameters.values()
-    if all(p.kind in (p.VAR_POSITIONAL, p.VAR_KEYWORD) for p in parameters):
+    parameters = bound.signature.parameters
+    # A wrapper can expose the URL but still hide client_config inside **kwargs.
+    if not {'remote_server_addr', 'client_config'}.issubset(parameters) and any(
+        p.kind in (p.VAR_POSITIONAL, p.VAR_KEYWORD) for p in parameters.values()
+    ):
         return _normalize_wrapped_args(args, kwargs)
 
     _normalize_options(bound.arguments)
     # Preserve keyword forwarding for mixins when Selenium accepts named arguments.
-    if all(p.kind in (p.POSITIONAL_OR_KEYWORD, p.KEYWORD_ONLY) for p in parameters):
+    if all(p.kind in (p.POSITIONAL_OR_KEYWORD, p.KEYWORD_ONLY) for p in parameters.values()):
         bound.apply_defaults()
         return (), bound.arguments
     return bound.args, bound.kwargs

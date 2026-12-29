@@ -187,6 +187,23 @@ class AppiumConnectionTest(unittest.TestCase):
 
         self.assertEqual(connection.client_config.remote_server_addr, 'http://localhost:4723')
 
+    def test_wrapper_exposing_only_the_address_normalizes_client_config(self):
+        original = RemoteConnection.__init__
+
+        def wrapped(self, remote_server_addr=None, *args, **kwargs):
+            original(self, remote_server_addr, *args, **kwargs)
+
+        signature = inspect.signature(lambda remote_server_addr=None, *args, **kwargs: None)
+        config = ClientConfig('http://localhost:4723/')
+        with (
+            patch.object(appium_connection, '_CONNECTION_SIGNATURE', signature),
+            patch.object(RemoteConnection, '__init__', wrapped),
+        ):
+            connection = appium_connection.AppiumConnection(client_config=config)
+
+        self.assertEqual(connection.client_config.remote_server_addr, 'http://localhost:4723')
+        self.assertEqual(config.remote_server_addr, 'http://localhost:4723/')
+
     def test_opaque_wrapper_names_constructor_for_duplicate_arguments(self):
         url = 'http://localhost:4723/'
         with patch.object(appium_connection, '_CONNECTION_SIGNATURE', _OPAQUE_SIGNATURE):

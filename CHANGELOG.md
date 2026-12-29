@@ -2,6 +2,29 @@
 
 <!-- version list -->
 
+## v6.8.3 (2026-12-29)
+
+### Bug Fixes
+
+- **options**: Keep AppiumOptions.proxy in sync with proxy capability
+  ([#1502](https://github.com/appium/python-client/pull/1502),
+  [`bbf6cb6`](https://github.com/appium/python-client/commit/bbf6cb69b3ff82c4b71ebe815f240b5b12a60198))
+
+- **options**: Narrow proxy sync to load_capabilities
+  ([#1502](https://github.com/appium/python-client/pull/1502),
+  [`bbf6cb6`](https://github.com/appium/python-client/commit/bbf6cb69b3ff82c4b71ebe815f240b5b12a60198))
+
+- **options**: Sync proxy in AppiumOptions.load_capabilities
+  ([#1502](https://github.com/appium/python-client/pull/1502),
+  [`bbf6cb6`](https://github.com/appium/python-client/commit/bbf6cb69b3ff82c4b71ebe815f240b5b12a60198))
+
+### Refactoring
+
+- **options**: Make _PROXY constant module-private
+  ([#1502](https://github.com/appium/python-client/pull/1502),
+  [`bbf6cb6`](https://github.com/appium/python-client/commit/bbf6cb69b3ff82c4b71ebe815f240b5b12a60198))
+
+
 ## v6.8.2 (2026-12-29)
 
 ### Bug Fixes

@@ -14,6 +14,8 @@ from selenium.webdriver.remote.remote_connection import RemoteConnection
 from appium.webdriver import appium_connection
 from appium.webdriver.client_config import AppiumClientConfig
 
+_OPAQUE_SIGNATURE = inspect.signature(lambda *args, **kwargs: None)
+
 
 class _KeywordMixin(RemoteConnection):
     def __init__(self, **kwargs):
@@ -185,16 +187,19 @@ class AppiumConnectionTest(unittest.TestCase):
 
         self.assertEqual(connection.client_config.remote_server_addr, 'http://localhost:4723')
 
-    def test_normalizes_when_instrumentation_hides_signature_before_import(self):
-        def opaque(*args, **kwargs):
-            pass
+    def test_opaque_wrapper_names_constructor_for_duplicate_arguments(self):
+        url = 'http://localhost:4723/'
+        with patch.object(appium_connection, '_CONNECTION_SIGNATURE', _OPAQUE_SIGNATURE):
+            with self.assertRaisesRegex(TypeError, r'AppiumConnection\.__init__\(\).*remote_server_addr'):
+                _KeywordConnection(url, remote_server_addr=url)
+            with self.assertRaisesRegex(TypeError, r'AppiumConnection\.__init__\(\).*keep_alive'):
+                _KeywordConnection(url, False, keep_alive=True)
 
+    def test_normalizes_when_instrumentation_hides_signature_before_import(self):
         url = 'http://localhost:4723/'
         config = ClientConfig(url)
 
-        with patch.object(appium_connection, '_CONNECTION_SIGNATURE', inspect.signature(opaque)):
-            with self.assertRaises(TypeError):
-                _KeywordConnection(url, remote_server_addr=url)
+        with patch.object(appium_connection, '_CONNECTION_SIGNATURE', _OPAQUE_SIGNATURE):
             connection = _KeywordConnection(url, False)
             self.assertFalse(connection.client_config.keep_alive)
             connections = (
@@ -215,8 +220,8 @@ class AppiumConnectionTest(unittest.TestCase):
             self.received = args, kwargs
 
         with (
+            patch.object(appium_connection, '_CONNECTION_SIGNATURE', _OPAQUE_SIGNATURE),
             patch.object(RemoteConnection, '__init__', wrapped),
-            patch.object(appium_connection, '_CONNECTION_SIGNATURE', inspect.signature(RemoteConnection)),
         ):
             connection = appium_connection.AppiumConnection('http://localhost:4723/', *options)
 

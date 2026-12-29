@@ -58,6 +58,11 @@ def _bind_connection_args(*args: Any, **kwargs: Any) -> tuple[tuple[Any, ...], d
 
 def _normalize_wrapped_args(args: tuple[Any, ...], kwargs: dict[str, Any]) -> tuple[tuple[Any, ...], dict[str, Any]]:
     """Handle instrumentation that hid Selenium's signature before Appium was imported."""
+    if args and 'remote_server_addr' in kwargs:
+        raise TypeError("AppiumConnection.__init__() got multiple values for argument 'remote_server_addr'")
+    if len(args) > 1 and 'keep_alive' in kwargs:
+        raise TypeError("AppiumConnection.__init__() got multiple values for argument 'keep_alive'")
+
     _normalize_options(kwargs)
     if not args:
         return (), kwargs
@@ -65,10 +70,11 @@ def _normalize_wrapped_args(args: tuple[Any, ...], kwargs: dict[str, Any]) -> tu
     url, *rest = args
     address = strip_trailing_slash(url) if url else url
     # Preserve keyword forwarding for the legacy (url, keep_alive) form.
-    if not rest:
-        return (), dict(remote_server_addr=address, **kwargs)
-    if len(rest) == 1:
-        return (), dict(remote_server_addr=address, keep_alive=rest[0], **kwargs)
+    if len(rest) <= 1:
+        kwargs['remote_server_addr'] = address
+        if rest:
+            kwargs['keep_alive'] = rest[0]
+        return (), kwargs
 
     # Selenium knows the order of any further positional options.
     values = [_normalize_config(arg) if isinstance(arg, ClientConfig) else arg for arg in rest]

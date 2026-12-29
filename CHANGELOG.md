@@ -2,6 +2,63 @@
 
 <!-- version list -->
 
+## v6.8.3 (2026-12-29)
+
+### Bug Fixes
+
+- **options**: Keep AppiumOptions.proxy in sync with proxy capability
+  ([#1502](https://github.com/appium/python-client/pull/1502),
+  [`bbf6cb6`](https://github.com/appium/python-client/commit/bbf6cb69b3ff82c4b71ebe815f240b5b12a60198))
+
+- **options**: Narrow proxy sync to load_capabilities
+  ([#1502](https://github.com/appium/python-client/pull/1502),
+  [`bbf6cb6`](https://github.com/appium/python-client/commit/bbf6cb69b3ff82c4b71ebe815f240b5b12a60198))
+
+- **options**: Sync proxy in AppiumOptions.load_capabilities
+  ([#1502](https://github.com/appium/python-client/pull/1502),
+  [`bbf6cb6`](https://github.com/appium/python-client/commit/bbf6cb69b3ff82c4b71ebe815f240b5b12a60198))
+
+### Refactoring
+
+- **options**: Make _PROXY constant module-private
+  ([#1502](https://github.com/appium/python-client/pull/1502),
+  [`bbf6cb6`](https://github.com/appium/python-client/commit/bbf6cb69b3ff82c4b71ebe815f240b5b12a60198))
+
+
+## v6.8.2 (2026-12-29)
+
+### Bug Fixes
+
+- **webdriver**: Drop the trailing slash in AppiumConnection too
+  ([#1498](https://github.com/appium/python-client/pull/1498),
+  [`a18e91a`](https://github.com/appium/python-client/commit/a18e91ac35a6f1a2c59bcf02c8fd2003cca65632))
+
+- **webdriver**: Drop the trailing slash of the server URL and of a direct connect path
+  ([#1498](https://github.com/appium/python-client/pull/1498),
+  [`a18e91a`](https://github.com/appium/python-client/commit/a18e91ac35a6f1a2c59bcf02c8fd2003cca65632))
+
+### Documentation
+
+- Mention when AppiumConnection copies the client config
+  ([#1498](https://github.com/appium/python-client/pull/1498),
+  [`a18e91a`](https://github.com/appium/python-client/commit/a18e91ac35a6f1a2c59bcf02c8fd2003cca65632))
+
+
+## v6.8.1 (2026-12-28)
+
+### Bug Fixes
+
+- **options**: Allow clearing JSON and path option capabilities with None
+  ([#1499](https://github.com/appium/python-client/pull/1499),
+  [`e7f0f93`](https://github.com/appium/python-client/commit/e7f0f937b59b71036cb5c32ada2dc73d96861057))
+
+### Continuous Integration
+
+- Point AGENTS.md to the pull request self-review checklist
+  ([#1500](https://github.com/appium/python-client/pull/1500),
+  [`b28caf6`](https://github.com/appium/python-client/commit/b28caf61e81957390f98a9b9a10ac1ead2ac499d))
+
+
 ## v6.8.0 (2026-12-27)
 
 ### Bug Fixes

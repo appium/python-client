@@ -32,7 +32,7 @@ class PermissionsOption(SupportsCapabilities):
         return None if value is None else json.loads(value)
 
     @permissions.setter
-    def permissions(self, value: dict[str, dict[str, str]]) -> None:
+    def permissions(self, value: dict[str, dict[str, str]] | None) -> None:
         """
         Allows setting of permissions for the specified application bundle on
         Simulator only.
@@ -46,4 +46,4 @@ class PermissionsOption(SupportsCapabilities):
         and statuses can be found at https://github.com/wix/AppleSimulatorUtils.
         For example: {"com.apple.mobilecal": {"calendar": "YES"}}
         """
-        self.set_capability(PERMISSIONS, json.dumps(value, ensure_ascii=False))
+        self.set_capability(PERMISSIONS, None if value is None else json.dumps(value, ensure_ascii=False))

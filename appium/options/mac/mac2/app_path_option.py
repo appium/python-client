@@ -31,8 +31,8 @@ class AppPathOption(SupportsCapabilities):
         return self.get_capability(APP_PATH)
 
     @app_path.setter
-    def app_path(self, value: str | PathLike) -> None:
+    def app_path(self, value: str | PathLike | None) -> None:
         """
         Set the path of the application to automate.
         """
-        self.set_capability(APP_PATH, fspath(value))
+        self.set_capability(APP_PATH, None if value is None else fspath(value))

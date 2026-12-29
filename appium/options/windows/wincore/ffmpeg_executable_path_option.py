@@ -31,8 +31,8 @@ class FfmpegExecutablePathOption(SupportsCapabilities):
         return self.get_capability(FFMPEG_EXECUTABLE_PATH)
 
     @ffmpeg_executable_path.setter
-    def ffmpeg_executable_path(self, value: str | PathLike[str]) -> None:
+    def ffmpeg_executable_path(self, value: str | PathLike[str] | None) -> None:
         """
         Set the path to a local FFmpeg binary used by screen recording.
         """
-        self.set_capability(FFMPEG_EXECUTABLE_PATH, fspath(value))
+        self.set_capability(FFMPEG_EXECUTABLE_PATH, None if value is None else fspath(value))

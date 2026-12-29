@@ -31,9 +31,9 @@ class LogFileOption(SupportsCapabilities):
         return self.get_capability(LOG_FILE)
 
     @log_file.setter
-    def log_file(self, value: str | PathLike[str] | bool) -> None:
+    def log_file(self, value: str | PathLike[str] | bool | None) -> None:
         """
         Mirror the driver session log to a file. Pass True for a timestamped default
         path, a directory path ending in a separator, or an explicit file path.
         """
-        self.set_capability(LOG_FILE, value if isinstance(value, bool) else fspath(value))
+        self.set_capability(LOG_FILE, value if value is None or isinstance(value, bool) else fspath(value))

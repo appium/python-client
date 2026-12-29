@@ -36,6 +36,15 @@ def library_version() -> str:
     return appium_version.version
 
 
+def strip_trailing_slash(server_addr: str) -> str:
+    """Return the server address without trailing slashes.
+
+    Selenium appends each command path, such as '/session', straight to the server address.
+    A trailing slash would turn that into '//session', and Appium server answers it with 404.
+    """
+    return server_addr.rstrip('/')
+
+
 def encode_file_to_base64(file_path: str) -> str:
     """Return base64 encoded string for given file"""
     with open(file_path, 'rb') as file:

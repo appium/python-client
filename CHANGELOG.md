@@ -2,6 +2,25 @@
 
 <!-- version list -->
 
+## v6.8.2 (2026-12-29)
+
+### Bug Fixes
+
+- **webdriver**: Drop the trailing slash in AppiumConnection too
+  ([#1498](https://github.com/appium/python-client/pull/1498),
+  [`a18e91a`](https://github.com/appium/python-client/commit/a18e91ac35a6f1a2c59bcf02c8fd2003cca65632))
+
+- **webdriver**: Drop the trailing slash of the server URL and of a direct connect path
+  ([#1498](https://github.com/appium/python-client/pull/1498),
+  [`a18e91a`](https://github.com/appium/python-client/commit/a18e91ac35a6f1a2c59bcf02c8fd2003cca65632))
+
+### Documentation
+
+- Mention when AppiumConnection copies the client config
+  ([#1498](https://github.com/appium/python-client/pull/1498),
+  [`a18e91a`](https://github.com/appium/python-client/commit/a18e91ac35a6f1a2c59bcf02c8fd2003cca65632))
+
+
 ## v6.8.1 (2026-12-28)
 
 ### Bug Fixes

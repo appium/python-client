@@ -19,6 +19,8 @@ runs:
         model: ${{ inputs.model }}
         os_version: ${{ inputs.os-version }}
         wait_for_boot: true
+        settle_timeout_seconds: 60
+        settle_cpu_threshold_percent: 30
         shutdown_after_job: false
     - shell: bash
       run: xcrun --sdk iphonesimulator --show-sdk-version

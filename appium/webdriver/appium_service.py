@@ -24,6 +24,8 @@ from typing import Any
 
 from selenium.webdriver.remote.remote_connection import urllib3
 
+from appium.common.logger import logger
+
 DEFAULT_HOST = '127.0.0.1'
 DEFAULT_PORT = 4723
 STARTUP_TIMEOUT_MS = 60000
@@ -133,8 +135,10 @@ class AppiumService:
             except AppiumStartupError:
                 error_msg = startup_failure_msg
             except BaseException:
-                # An interrupted status check must not leave the server running.
-                self.stop()
+                try:
+                    self.stop()
+                except BaseException:
+                    logger.warning('Failed to stop Appium after a startup error', exc_info=True)
                 raise
         elif not self.is_running:
             error_msg = startup_failure_msg
@@ -190,8 +194,11 @@ class AppiumService:
                     stderr = e.stderr
             return stderr
         except BaseException:
-            # An interrupted wait must not leave a live server without a handle.
             process.kill()
+            try:
+                process.wait(timeout=timeout)
+            except sp.TimeoutExpired:
+                logger.warning('Appium did not exit within %s seconds after kill', timeout)
             raise
         finally:
             self._process = None

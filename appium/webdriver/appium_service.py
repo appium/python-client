@@ -24,6 +24,8 @@ from typing import Any
 
 from selenium.webdriver.remote.remote_connection import urllib3
 
+from appium.common.logger import logger
+
 DEFAULT_HOST = '127.0.0.1'
 DEFAULT_PORT = 4723
 STARTUP_TIMEOUT_MS = 60000
@@ -108,6 +110,7 @@ class AppiumService:
         args: list[str] = [node, main_script]
         if 'args' in kwargs:
             args.extend(kwargs['args'])
+        server_url = _make_server_url(args) if timeout_ms > 0 else None
         self._cmd = args
         self._process = sp.Popen(args=args, stdout=stdout, stderr=stderr, env=env)
         error_msg: str | None = None
@@ -117,8 +120,7 @@ class AppiumService:
             f"provided to 'node' ({node}){npm_arg} and 'main_script' ({main_script}) "
             f'method arguments.'
         )
-        if timeout_ms > 0:
-            server_url = _make_server_url(args)
+        if server_url is not None:
             try:
                 if not is_service_listening(
                     server_url,
@@ -132,6 +134,12 @@ class AppiumService:
                     )
             except AppiumStartupError:
                 error_msg = startup_failure_msg
+            except BaseException:
+                try:
+                    self.stop()
+                except BaseException:
+                    logger.warning('Failed to stop Appium after a startup error', exc_info=True)
+                raise
         elif not self.is_running:
             error_msg = startup_failure_msg
         if error_msg is not None:
@@ -185,6 +193,13 @@ class AppiumService:
                     # Another process might still hold stderr open. Keep the output read so far.
                     stderr = e.stderr
             return stderr
+        except BaseException:
+            process.kill()
+            try:
+                process.wait(timeout=timeout)
+            except sp.TimeoutExpired:
+                logger.warning('Appium did not exit within %s seconds after kill', timeout)
+            raise
         finally:
             self._process = None
             self._cmd = None

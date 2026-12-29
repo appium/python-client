@@ -532,6 +532,61 @@ class TestAppiumService:
 
         connection.request.assert_not_called()
 
+    def test_start_checks_the_port_before_launching_the_server(self, monkeypatch):
+        popen = Mock()
+        monkeypatch.setattr(appium_service.sp, 'Popen', popen)
+
+        with pytest.raises(ValueError):
+            AppiumService().start(node='node', main_script='appium.js', args=['--port=invalid'])
+
+        popen.assert_not_called()
+
+    def test_start_stops_the_server_when_the_status_check_is_interrupted(self, monkeypatch):
+        process = Mock()
+        process.poll.return_value = None
+        process.communicate.return_value = (None, None)
+        monkeypatch.setattr(appium_service.sp, 'Popen', Mock(return_value=process))
+        monkeypatch.setattr(appium_service, 'is_service_listening', Mock(side_effect=KeyboardInterrupt))
+        service = AppiumService()
+
+        with pytest.raises(KeyboardInterrupt):
+            service.start(node='node', main_script='appium.js')
+
+        process.terminate.assert_called_once_with()
+        assert not service.is_running
+
+    @pytest.mark.parametrize('cleanup_error', [KeyboardInterrupt, OSError])
+    def test_start_preserves_the_polling_error_if_cleanup_fails(self, monkeypatch, cleanup_error):
+        original = KeyboardInterrupt()
+        process = Mock()
+        process.poll.return_value = None
+        process.communicate.side_effect = cleanup_error
+        monkeypatch.setattr(appium_service.sp, 'Popen', Mock(return_value=process))
+        monkeypatch.setattr(appium_service, 'is_service_listening', Mock(side_effect=original))
+        service = AppiumService()
+
+        with pytest.raises(KeyboardInterrupt) as exc_info:
+            service.start(node='node', main_script='appium.js')
+
+        assert exc_info.value is original
+        process.assert_has_calls([call.kill(), call.wait(timeout=appium_service.STOP_TIMEOUT_SEC)])
+        assert not service.is_running
+
+    def test_stop_preserves_the_interrupt_if_wait_after_kill_times_out(self, monkeypatch):
+        process = Mock()
+        process.poll.return_value = None
+        process.communicate.side_effect = KeyboardInterrupt
+        process.wait.side_effect = appium_service.sp.TimeoutExpired('appium', 1)
+        monkeypatch.setattr(appium_service.sp, 'Popen', Mock(return_value=process))
+        service = AppiumService()
+        service.start(node='node', main_script='appium.js', timeout_ms=0)
+
+        with pytest.raises(KeyboardInterrupt):
+            service.stop(timeout=1)
+
+        process.assert_has_calls([call.kill(), call.wait(timeout=1)])
+        assert not service.is_running
+
     @pytest.mark.parametrize(
         ('poll_result', 'is_service_listening', 'expected_message'),
         [

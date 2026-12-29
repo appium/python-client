@@ -3,6 +3,7 @@ import ssl
 import threading
 import unittest
 from concurrent.futures import ThreadPoolExecutor
+from typing import get_type_hints
 from unittest.mock import patch
 from urllib import parse
 
@@ -118,21 +119,66 @@ class AppiumConnectionTest(unittest.TestCase):
     def test_connection_exposes_selenium_signature(self):
         self.assertEqual(inspect.signature(appium_connection.AppiumConnection), inspect.signature(RemoteConnection))
 
+    def test_connection_exposes_selenium_type_hints(self):
+        self.assertEqual(get_type_hints(appium_connection.AppiumConnection.__init__), get_type_hints(RemoteConnection.__init__))
+
     def test_rejects_invalid_constructor_arguments(self):
         url = 'http://localhost:4723/'
-        with self.assertRaises(TypeError):
-            appium_connection.AppiumConnection(url, remote_server_addr=url)
-        with self.assertRaises(TypeError):
-            appium_connection.AppiumConnection(url, unknown_option=True)
+        for option in ('remote_server_addr', 'unknown_option'):
+            with self.subTest(option=option), self.assertRaisesRegex(TypeError, rf'AppiumConnection\.__init__\(\).*{option}'):
+                appium_connection.AppiumConnection(url, **{option: url})
 
     def test_forwards_new_selenium_options(self):
-        def init(self, remote_server_addr, *, new_option=False):
-            self.received = (remote_server_addr, new_option)
+        class FutureConnection:
+            def __init__(self, remote_server_addr, *, new_option=False):
+                self.received = (remote_server_addr, new_option)
 
-        with patch.object(RemoteConnection, '__init__', init):
+        with (
+            patch.object(appium_connection, '_CONNECTION_SIGNATURE', inspect.signature(FutureConnection)),
+            patch.object(RemoteConnection, '__init__', FutureConnection.__init__),
+        ):
             connection = appium_connection.AppiumConnection('http://localhost:4723/', new_option=True)
 
         self.assertEqual(connection.received, ('http://localhost:4723', True))
+
+    def test_normalizes_before_forwarding_through_mixin(self):
+        class Mixin(RemoteConnection):
+            def __init__(self, *args, **kwargs):
+                self.called = True
+                super().__init__(*args, **kwargs)
+
+        class Connection(appium_connection.AppiumConnection, Mixin):
+            pass
+
+        url = 'http://localhost:4723/'
+        config = ClientConfig(url)
+        for connection in (Connection(url), Connection(client_config=config)):
+            self.assertTrue(connection.called)
+            self.assertEqual(connection.client_config.remote_server_addr, 'http://localhost:4723')
+        self.assertEqual(config.remote_server_addr, url)
+
+    def test_preserves_keywords_for_forwarding_mixin(self):
+        class Mixin(RemoteConnection):
+            def __init__(self, **kwargs):
+                super().__init__(**kwargs)
+
+        class Connection(appium_connection.AppiumConnection, Mixin):
+            pass
+
+        connection = Connection(remote_server_addr='http://localhost:4723/', keep_alive=False)
+        self.assertEqual(connection.client_config.remote_server_addr, 'http://localhost:4723')
+        self.assertFalse(connection.client_config.keep_alive)
+
+    def test_normalizes_with_instrumented_selenium_constructor(self):
+        original = RemoteConnection.__init__
+
+        def wrapped(self, *args, **kwargs):
+            original(self, *args, **kwargs)
+
+        with patch.object(RemoteConnection, '__init__', wrapped):
+            connection = appium_connection.AppiumConnection(remote_server_addr='http://localhost:4723/')
+
+        self.assertEqual(connection.client_config.remote_server_addr, 'http://localhost:4723')
 
     def test_trailing_slash_is_dropped_for_every_call_form(self):
         url = 'http://127.0.0.1:4723/wd/hub/'

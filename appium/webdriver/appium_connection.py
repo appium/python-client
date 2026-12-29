@@ -26,10 +26,41 @@ from appium.common.helper import library_version, strip_trailing_slash
 if TYPE_CHECKING:
     from urllib.parse import ParseResult
 
+    from selenium.webdriver.remote.client_config import ClientConfig
+
 
 PREFIX_HEADER = 'appium/'
 
 HEADER_IDEMOTENCY_KEY = 'X-Idempotency-Key'
+
+
+# A forwarding mixin or a later wrapper around __init__ may expose only *args and **kwargs.
+_CONNECTION_SIGNATURE = inspect.signature(RemoteConnection)
+
+
+def _bind_connection_args(*args: Any, **kwargs: Any) -> tuple[tuple[Any, ...], dict[str, Any]]:
+    """Bind Selenium options and normalize the endpoint without mutating the caller's config."""
+    try:
+        bound = _CONNECTION_SIGNATURE.bind(*args, **kwargs)
+    except TypeError as exc:
+        raise TypeError(f'AppiumConnection.__init__() {exc}') from None
+
+    address: str | None = bound.arguments.get('remote_server_addr')
+    if address:
+        bound.arguments['remote_server_addr'] = strip_trailing_slash(address)
+    config: ClientConfig | None = bound.arguments.get('client_config')
+    if config:
+        address = strip_trailing_slash(config.remote_server_addr)
+        if address != config.remote_server_addr:
+            config = copy.copy(config)
+            config.remote_server_addr = address
+            bound.arguments['client_config'] = config
+
+    # BoundArguments.args can turn keywords into positional arguments, breaking forwarding mixins.
+    for name in ('remote_server_addr', 'client_config'):
+        if name in kwargs and name in bound.arguments:
+            kwargs[name] = bound.arguments[name]
+    return bound.args[: len(args)], kwargs
 
 
 def _get_new_headers(key: str, headers: dict[str, str]) -> dict[str, str]:
@@ -65,6 +96,10 @@ class AppiumConnection(RemoteConnection):
         the same request multiple times in the Appium server side.
         * https://github.com/appium/appium-base-driver/pull/400
     * Drops the trailing slash of the server address
+
+    If the server address of ``client_config`` ends with a slash, the connection keeps a copy.
+    Later changes to the original, like a new ``token``, do not reach the connection then.
+    Change ``driver.command_executor.client_config`` instead.
     """
 
     user_agent = f'{PREFIX_HEADER}{library_version()} ({RemoteConnection.user_agent})'
@@ -73,23 +108,10 @@ class AppiumConnection(RemoteConnection):
     # Type checkers inherit Selenium's constructor. Expose the same signature at runtime.
     if not TYPE_CHECKING:
 
-        @functools.wraps(RemoteConnection.__init__, assigned=())
+        @functools.wraps(RemoteConnection.__init__, assigned=('__annotations__',))
         def __init__(self, *args, **kwargs) -> None:
-            """If the server address of ``client_config`` ends with a slash, the connection keeps a copy.
-            Later changes to the original, like a new ``token``, do not reach the connection then.
-            Change ``driver.command_executor.client_config`` instead.
-            """
-            init = super().__init__
-            bound = inspect.signature(init).bind(*args, **kwargs)
-            if address := bound.arguments.get('remote_server_addr'):
-                bound.arguments['remote_server_addr'] = strip_trailing_slash(address)
-            if config := bound.arguments.get('client_config'):
-                address = strip_trailing_slash(config.remote_server_addr)
-                if address != config.remote_server_addr:
-                    config = copy.copy(config)
-                    config.remote_server_addr = address
-                    bound.arguments['client_config'] = config
-            init(*bound.args, **bound.kwargs)
+            args, kwargs = _bind_connection_args(*args, **kwargs)
+            super().__init__(*args, **kwargs)
 
     @_classorinstancemethod
     def get_remote_connection_headers(cls, parsed_url: 'ParseResult', keep_alive: bool = True) -> dict[str, Any]:

@@ -2,6 +2,29 @@
 
 <!-- version list -->
 
+## v6.8.4 (2026-12-29)
+
+### Bug Fixes
+
+- Reap the killed service and preserve startup exceptions
+  ([#1496](https://github.com/appium/python-client/pull/1496),
+  [`941919f`](https://github.com/appium/python-client/commit/941919fa0e8ca10bb1563bb4d15f59f2de1a32b4))
+
+- **service**: Clean up the server when startup polling is interrupted
+  ([#1496](https://github.com/appium/python-client/pull/1496),
+  [`941919f`](https://github.com/appium/python-client/commit/941919fa0e8ca10bb1563bb4d15f59f2de1a32b4))
+
+- **service**: Kill the server if cleanup is interrupted
+  ([#1496](https://github.com/appium/python-client/pull/1496),
+  [`941919f`](https://github.com/appium/python-client/commit/941919fa0e8ca10bb1563bb4d15f59f2de1a32b4))
+
+### Continuous Integration
+
+- **ios**: Wait for simulator activity to settle before the first session
+  ([#1496](https://github.com/appium/python-client/pull/1496),
+  [`941919f`](https://github.com/appium/python-client/commit/941919fa0e8ca10bb1563bb4d15f59f2de1a32b4))
+
+
 ## v6.8.3 (2026-12-29)
 
 ### Bug Fixes

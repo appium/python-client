@@ -32,7 +32,7 @@ from .print_page_source_on_find_failure_option import PrintPageSourceOnFindFailu
 APPIUM_PREFIX = 'appium:'
 T = TypeVar('T', bound='AppiumOptions')
 PLATFORM_NAME = 'platformName'
-PROXY = 'proxy'
+_PROXY = 'proxy'
 
 
 class AppiumOptions(
@@ -53,7 +53,7 @@ class AppiumOptions(
             'browserVersion',
             PLATFORM_NAME,
             'pageLoadStrategy',
-            PROXY,
+            _PROXY,
             'setWindowRect',
             'timeouts',
             'unhandledPromptBehavior',
@@ -119,7 +119,7 @@ class AppiumOptions(
     def load_capabilities(self: T, caps: dict[str, Any]) -> T:
         """Sets multiple capabilities"""
         for name, value in caps.items():
-            if name == PROXY:
+            if name == _PROXY:
                 self._load_proxy_capability(value)
             else:
                 self.set_capability(name, value)
@@ -164,7 +164,7 @@ class AppiumOptions(
     def _load_proxy_capability(self, value: Any) -> None:
         if isinstance(value, Proxy):
             capabilities = value.to_capabilities()
-            self.set_capability(PROXY, capabilities)
+            self.set_capability(_PROXY, capabilities)
             self._proxy = value
             return
         if isinstance(value, dict):
@@ -172,10 +172,10 @@ class AppiumOptions(
                 proxy: Proxy | None = Proxy(value)
             except Exception:
                 proxy = None
-            self.set_capability(PROXY, value)
+            self.set_capability(_PROXY, value)
             self._proxy = proxy
             return
-        self.set_capability(PROXY, value)
+        self.set_capability(_PROXY, value)
         self._proxy = None
 
     @classmethod

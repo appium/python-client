@@ -19,6 +19,7 @@ import copy
 from typing import Any, TypeVar
 
 from selenium.webdriver.common.options import BaseOptions
+from selenium.webdriver.common.proxy import Proxy
 
 from .automation_name_option import AutomationNameOption
 from .browser_name_option import BROWSER_NAME, BrowserNameOption
@@ -31,6 +32,7 @@ from .print_page_source_on_find_failure_option import PrintPageSourceOnFindFailu
 APPIUM_PREFIX = 'appium:'
 T = TypeVar('T', bound='AppiumOptions')
 PLATFORM_NAME = 'platformName'
+_PROXY = 'proxy'
 
 
 class AppiumOptions(
@@ -51,7 +53,7 @@ class AppiumOptions(
             'browserVersion',
             PLATFORM_NAME,
             'pageLoadStrategy',
-            'proxy',
+            _PROXY,
             'setWindowRect',
             'timeouts',
             'unhandledPromptBehavior',
@@ -72,7 +74,7 @@ class AppiumOptions(
         # FIXME: https://github.com/SeleniumHQ/selenium/issues/10755
         self._ignore_local_proxy = False
         # Read by the inherited BaseOptions.proxy property
-        self._proxy = None
+        self._proxy: Proxy | None = None  # type: ignore[assignment]
 
     def set_capability(self: T, name: str, value: Any) -> T:  # type: ignore[override]
         w3c_name = name if name in self.W3C_CAPABILITY_NAMES or ':' in name else f'{APPIUM_PREFIX}{name}'
@@ -117,7 +119,10 @@ class AppiumOptions(
     def load_capabilities(self: T, caps: dict[str, Any]) -> T:
         """Sets multiple capabilities"""
         for name, value in caps.items():
-            self.set_capability(name, value)
+            if name == _PROXY:
+                self._load_proxy_capability(value)
+            else:
+                self.set_capability(name, value)
         return self
 
     @staticmethod
@@ -155,6 +160,23 @@ class AppiumOptions(
     @property
     def default_capabilities(self) -> dict:
         return {}
+
+    def _load_proxy_capability(self, value: Any) -> None:
+        if isinstance(value, Proxy):
+            capabilities = value.to_capabilities()
+            self.set_capability(_PROXY, capabilities)
+            self._proxy = value
+            return
+        if isinstance(value, dict):
+            try:
+                proxy: Proxy | None = Proxy(value)
+            except Exception:
+                proxy = None
+            self.set_capability(_PROXY, value)
+            self._proxy = proxy
+            return
+        self.set_capability(_PROXY, value)
+        self._proxy = None
 
     @classmethod
     def _is_bare_appium_name(cls, name: str) -> bool:

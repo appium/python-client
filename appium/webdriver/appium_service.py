@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import contextlib
 import os
 import re
 import shutil
@@ -256,11 +255,7 @@ def is_service_listening(
     # connection retries or Retry-After sleeps consume the startup timeout.
     retries = urllib3.Retry.DEFAULT.new(connect=0, read=0, other=0, respect_retry_after_header=False)
     # An HTTP probe keeps certificate verification, including when it redirects to HTTPS.
-    # An unparsable URL keeps the verified pool, so the request loop handles the parse error.
-    skip_verification = False
-    if not verify_certificate:
-        with contextlib.suppress(urllib3.exceptions.LocationParseError):
-            skip_verification = urllib3.util.parse_url(url).scheme == 'https'
+    skip_verification = not verify_certificate and url.lower().startswith('https://')
     conn = _make_unverified_pool_manager(retries) if skip_verification else urllib3.PoolManager(retries=retries)
     while time.perf_counter() < deadline:
         if custom_validator is not None:
@@ -481,7 +476,7 @@ class _UnverifiedHTTPSConnectionPool(urllib3.HTTPSConnectionPool):
 
 def _make_unverified_pool_manager(retries: urllib3.Retry) -> urllib3.PoolManager:
     manager = urllib3.PoolManager(retries=retries, cert_reqs='CERT_NONE')
-    manager.pool_classes_by_scheme = {'http': urllib3.HTTPConnectionPool, 'https': _UnverifiedHTTPSConnectionPool}
+    manager.pool_classes_by_scheme = {**manager.pool_classes_by_scheme, 'https': _UnverifiedHTTPSConnectionPool}
     return manager
 
 

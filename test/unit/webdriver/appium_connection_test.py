@@ -15,6 +15,16 @@ from appium.webdriver import appium_connection
 from appium.webdriver.client_config import AppiumClientConfig
 
 
+class _KeywordMixin(RemoteConnection):
+    def __init__(self, **kwargs):
+        self.options = kwargs
+        super().__init__(**kwargs)
+
+
+class _KeywordConnection(appium_connection.AppiumConnection, _KeywordMixin):
+    pass
+
+
 class AppiumConnectionTest(unittest.TestCase):
     def tearDown(self):
         appium_connection.AppiumConnection.extra_headers = {}
@@ -158,16 +168,8 @@ class AppiumConnectionTest(unittest.TestCase):
         self.assertEqual(config.remote_server_addr, url)
 
     def test_preserves_keywords_for_forwarding_mixin(self):
-        class Mixin(RemoteConnection):
-            def __init__(self, **kwargs):
-                self.options = kwargs
-                super().__init__(**kwargs)
-
-        class Connection(appium_connection.AppiumConnection, Mixin):
-            pass
-
         url = 'http://localhost:4723/'
-        for connection in (Connection(remote_server_addr=url, keep_alive=False), Connection(url, False)):
+        for connection in (_KeywordConnection(remote_server_addr=url, keep_alive=False), _KeywordConnection(url, False)):
             self.assertEqual(connection.client_config.remote_server_addr, 'http://localhost:4723')
             self.assertFalse(connection.client_config.keep_alive)
             self.assertIn('client_config', connection.options)
@@ -190,20 +192,13 @@ class AppiumConnectionTest(unittest.TestCase):
         url = 'http://localhost:4723/'
         config = ClientConfig(url)
 
-        class Mixin(RemoteConnection):
-            def __init__(self, **kwargs):
-                super().__init__(**kwargs)
-
-        class Connection(appium_connection.AppiumConnection, Mixin):
-            pass
-
         with patch.object(appium_connection, '_CONNECTION_SIGNATURE', inspect.signature(opaque)):
             with self.assertRaises(TypeError):
-                Connection(url, remote_server_addr=url)
-            with self.assertRaises(TypeError):
-                Connection(url, True, False, False, None, None, 'extra')
+                _KeywordConnection(url, remote_server_addr=url)
+            connection = _KeywordConnection(url, False)
+            self.assertFalse(connection.client_config.keep_alive)
             connections = (
-                Connection(url, False),
+                connection,
                 appium_connection.AppiumConnection(url),
                 appium_connection.AppiumConnection(remote_server_addr=url),
                 appium_connection.AppiumConnection(client_config=config),
@@ -212,6 +207,20 @@ class AppiumConnectionTest(unittest.TestCase):
         for connection in connections:
             self.assertEqual(connection.client_config.remote_server_addr, 'http://localhost:4723')
         self.assertEqual(config.remote_server_addr, url)
+
+    def test_opaque_wrapper_forwards_additional_positional_options(self):
+        options = (True, False, False, None, None, 'extra/')
+
+        def wrapped(self, *args, **kwargs):
+            self.received = args, kwargs
+
+        with (
+            patch.object(RemoteConnection, '__init__', wrapped),
+            patch.object(appium_connection, '_CONNECTION_SIGNATURE', inspect.signature(RemoteConnection)),
+        ):
+            connection = appium_connection.AppiumConnection('http://localhost:4723/', *options)
+
+        self.assertEqual(connection.received, (('http://localhost:4723', *options), {}))
 
     def test_trailing_slash_is_dropped_for_every_call_form(self):
         url = 'http://127.0.0.1:4723/wd/hub/'

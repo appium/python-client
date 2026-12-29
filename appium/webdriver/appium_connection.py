@@ -19,14 +19,13 @@ import uuid
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
+from selenium.webdriver.remote.client_config import ClientConfig
 from selenium.webdriver.remote.remote_connection import RemoteConnection
 
 from appium.common.helper import library_version, strip_trailing_slash
 
 if TYPE_CHECKING:
     from urllib.parse import ParseResult
-
-    from selenium.webdriver.remote.client_config import ClientConfig
 
 
 PREFIX_HEADER = 'appium/'
@@ -47,43 +46,50 @@ def _bind_connection_args(*args: Any, **kwargs: Any) -> tuple[tuple[Any, ...], d
 
     parameters = bound.signature.parameters.values()
     if all(p.kind in (p.VAR_POSITIONAL, p.VAR_KEYWORD) for p in parameters):
-        # Only an opaque wrapper installed before import needs the legacy positional order.
-        names = (
-            'remote_server_addr',
-            'keep_alive',
-            'ignore_proxy',
-            'ignore_certificates',
-            'init_args_for_pool_manager',
-            'client_config',
-        )
-        if len(args) > len(names):
-            raise TypeError(f'AppiumConnection.__init__() expected at most {len(names)} positional arguments')
-        for name, value in zip(names, args, strict=False):
-            if name in kwargs:
-                raise TypeError(f"AppiumConnection.__init__() got multiple values for argument '{name}'")
-            kwargs[name] = value
-        _normalize_options(kwargs)
-        return (), kwargs
+        return _normalize_wrapped_args(args, kwargs)
 
     _normalize_options(bound.arguments)
-    # Preserve the keyword forwarding contract for mixins, even for positional callers.
+    # Preserve keyword forwarding for mixins when Selenium accepts named arguments.
     if all(p.kind in (p.POSITIONAL_OR_KEYWORD, p.KEYWORD_ONLY) for p in parameters):
         bound.apply_defaults()
         return (), bound.arguments
     return bound.args, bound.kwargs
 
 
+def _normalize_wrapped_args(args: tuple[Any, ...], kwargs: dict[str, Any]) -> tuple[tuple[Any, ...], dict[str, Any]]:
+    """Handle instrumentation that hid Selenium's signature before Appium was imported."""
+    _normalize_options(kwargs)
+    if not args:
+        return (), kwargs
+
+    url, *rest = args
+    address = strip_trailing_slash(url) if url else url
+    # Preserve keyword forwarding for the legacy (url, keep_alive) form.
+    if not rest:
+        return (), dict(remote_server_addr=address, **kwargs)
+    if len(rest) == 1:
+        return (), dict(remote_server_addr=address, keep_alive=rest[0], **kwargs)
+
+    # Selenium knows the order of any further positional options.
+    values = [_normalize_config(arg) if isinstance(arg, ClientConfig) else arg for arg in rest]
+    return (address, *values), kwargs
+
+
 def _normalize_options(options: dict[str, Any]) -> None:
-    address: str | None = options.get('remote_server_addr')
-    if address:
+    if address := options.get('remote_server_addr'):
         options['remote_server_addr'] = strip_trailing_slash(address)
-    config: ClientConfig | None = options.get('client_config')
-    if config:
-        address = strip_trailing_slash(config.remote_server_addr)
-        if address != config.remote_server_addr:
-            config = copy.copy(config)
-            config.remote_server_addr = address
-            options['client_config'] = config
+    if config := options.get('client_config'):
+        options['client_config'] = _normalize_config(config)
+
+
+def _normalize_config(config: ClientConfig) -> ClientConfig:
+    address = strip_trailing_slash(config.remote_server_addr)
+    if address == config.remote_server_addr:
+        return config
+
+    normalized = copy.copy(config)
+    normalized.remote_server_addr = address
+    return normalized
 
 
 def _get_new_headers(key: str, headers: dict[str, str]) -> dict[str, str]:

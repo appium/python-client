@@ -1,3 +1,4 @@
+import inspect
 import ssl
 import threading
 import unittest
@@ -7,6 +8,7 @@ from urllib import parse
 
 from selenium.webdriver.common.proxy import Proxy, ProxyType
 from selenium.webdriver.remote.client_config import AuthType, ClientConfig
+from selenium.webdriver.remote.remote_connection import RemoteConnection
 
 from appium.webdriver import appium_connection
 from appium.webdriver.client_config import AppiumClientConfig
@@ -112,6 +114,25 @@ class AppiumConnectionTest(unittest.TestCase):
 
         headers = connection.get_remote_connection_headers(parse.urlparse('http://127.0.0.1:4723/session'))
         self.assertTrue(headers.get('User-Agent', '').startswith(appium_connection.PREFIX_HEADER))
+
+    def test_connection_exposes_selenium_signature(self):
+        self.assertEqual(inspect.signature(appium_connection.AppiumConnection), inspect.signature(RemoteConnection))
+
+    def test_rejects_invalid_constructor_arguments(self):
+        url = 'http://localhost:4723/'
+        with self.assertRaises(TypeError):
+            appium_connection.AppiumConnection(url, remote_server_addr=url)
+        with self.assertRaises(TypeError):
+            appium_connection.AppiumConnection(url, unknown_option=True)
+
+    def test_forwards_new_selenium_options(self):
+        def init(self, remote_server_addr, *, new_option=False):
+            self.received = (remote_server_addr, new_option)
+
+        with patch.object(RemoteConnection, '__init__', init):
+            connection = appium_connection.AppiumConnection('http://localhost:4723/', new_option=True)
+
+        self.assertEqual(connection.received, ('http://localhost:4723', True))
 
     def test_trailing_slash_is_dropped_for_every_call_form(self):
         url = 'http://127.0.0.1:4723/wd/hub/'

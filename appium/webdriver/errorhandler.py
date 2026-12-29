@@ -26,6 +26,10 @@ class MobileErrorHandler(errorhandler.ErrorHandler):
     def check_response(self, response: dict[str, Any]) -> None:
         """Handle W3C and HTTP error responses, retaining Appium-specific exception mappings."""
         status = response.get('status')
+        if status == errorhandler.ErrorCode.UNKNOWN_ERROR:
+            payload = response.get('value', '')
+            msg = payload if isinstance(payload, str) and payload else 'Unknown error'
+            raise sel_exceptions.WebDriverException(msg=msg)
         if not isinstance(status, int) or isinstance(status, bool) or status < HTTPStatus.BAD_REQUEST:
             return
 

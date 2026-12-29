@@ -1,8 +1,12 @@
+import ssl
 import threading
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
 from urllib import parse
+
+from selenium.webdriver.common.proxy import Proxy, ProxyType
+from selenium.webdriver.remote.client_config import AuthType, ClientConfig
 
 from appium.webdriver import appium_connection
 from appium.webdriver.client_config import AppiumClientConfig
@@ -108,3 +112,62 @@ class AppiumConnectionTest(unittest.TestCase):
 
         headers = connection.get_remote_connection_headers(parse.urlparse('http://127.0.0.1:4723/session'))
         self.assertTrue(headers.get('User-Agent', '').startswith(appium_connection.PREFIX_HEADER))
+
+    def test_trailing_slash_is_dropped_for_every_call_form(self):
+        url = 'http://127.0.0.1:4723/wd/hub/'
+        pool_args = {'init_args_for_pool_manager': {'retries': False}}
+
+        class CustomConnection(appium_connection.AppiumConnection):
+            def __init__(self, token, server_url):
+                super().__init__(server_url, ignore_proxy=True)
+                self.token = token
+
+        connections = {
+            'keyword': appium_connection.AppiumConnection(remote_server_addr=url),
+            'positional': appium_connection.AppiumConnection(url, False, True, True, pool_args),
+            'config': appium_connection.AppiumConnection(client_config=ClientConfig(url)),
+            'positional config': appium_connection.AppiumConnection(None, True, False, False, None, ClientConfig(url)),
+            'subclass': CustomConnection('token', url),
+        }
+        for name, connection in connections.items():
+            with self.subTest(name):
+                self.assertEqual(connection.client_config.remote_server_addr, 'http://127.0.0.1:4723/wd/hub')
+
+        positional = connections['positional'].client_config
+        self.assertFalse(positional.keep_alive)
+        self.assertTrue(positional.ignore_certificates)
+        self.assertEqual(positional.init_args_for_pool_manager, pool_args)
+        self.assertEqual(connections['subclass'].token, 'token')
+
+    def test_client_config_with_trailing_slash_is_copied_with_its_state(self):
+        # An SSL context cannot be deep copied or pickled
+        ssl_context = ssl.create_default_context()
+        config = AppiumClientConfig(
+            remote_server_addr='https://127.0.0.1:4723',
+            direct_connection=True,
+            keep_alive=False,
+            proxy=Proxy({'proxyType': ProxyType.MANUAL, 'sslProxy': 'http://proxy:8080'}),
+            init_args_for_pool_manager={'init_args_for_pool_manager': {'ssl_context': ssl_context}},
+            timeout=300,
+            ca_certs='/path/to/ca.pem',
+            auth_type=AuthType.BEARER,
+            token='secret',
+            extra_headers={'X-Tenant': 'team-a'},
+        )
+        # The setter keeps the slash, so the connection has to drop it.
+        config.remote_server_addr = 'https://127.0.0.1:4723/'
+        state = dict(vars(config))
+
+        connection = appium_connection.AppiumConnection(client_config=config)
+
+        self.assertEqual(vars(config), state)
+        self.assertIsNot(connection.client_config, config)
+        self.assertIs(type(connection.client_config), AppiumClientConfig)
+        self.assertEqual(vars(connection.client_config), {**state, '_remote_server_addr': 'https://127.0.0.1:4723'})
+        self.assertIs(connection._get_connection_manager().connection_pool_kw['ssl_context'], ssl_context)
+        self.assertEqual(connection._proxy_url, 'http://proxy:8080')
+
+    def test_client_config_without_trailing_slash_is_used_as_is(self):
+        config = ClientConfig(remote_server_addr='http://127.0.0.1:4723')
+
+        self.assertIs(appium_connection.AppiumConnection(client_config=config).client_config, config)

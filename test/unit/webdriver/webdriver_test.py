@@ -20,6 +20,7 @@ import pytest
 import urllib3
 from selenium.common.exceptions import InvalidArgumentException, WebDriverException
 from selenium.webdriver.common.by import By
+from selenium.webdriver.remote.client_config import ClientConfig
 
 from appium import webdriver
 from appium.options.android import UiAutomator2Options
@@ -44,6 +45,10 @@ def register_removed_session_endpoint():
         status=404,
         body=json.dumps({'value': {'error': 'unknown command', 'message': 'Unknown endpoint'}}),
     )
+
+
+class CustomConnectionWithoutInit(AppiumConnection):
+    pass
 
 
 class TestWebDriverWebDriver:
@@ -81,6 +86,44 @@ class TestWebDriverWebDriver:
         assert request_json.get('desiredCapabilities') is None
 
         assert driver.session_id == 'session-id'
+
+    @pytest.mark.parametrize(
+        'get_remote_args',
+        [
+            pytest.param(lambda url: {'command_executor': url}, id='url'),
+            pytest.param(lambda url: {'client_config': AppiumClientConfig(remote_server_addr=url)}, id='appium_client_config'),
+            pytest.param(
+                lambda url: {'command_executor': url, 'client_config': ClientConfig(remote_server_addr=url)},
+                id='selenium_client_config',
+            ),
+            pytest.param(lambda url: {'command_executor': AppiumConnection(remote_server_addr=url)}, id='connection'),
+            pytest.param(
+                lambda url: {'command_executor': CustomConnectionWithoutInit(remote_server_addr=url)}, id='custom_connection'
+            ),
+        ],
+    )
+    @httpretty.activate
+    def test_create_session_server_url_with_trailing_slash(self, get_remote_args):
+        # Selenium appends '/session' straight to the server address. Appium server answers
+        # '//session' with 404, so the client must drop the trailing slash.
+        httpretty.register_uri(
+            httpretty.POST,
+            f'{SERVER_URL_BASE}/session',
+            body='{ "value": {"sessionId": "session-id", "capabilities": {"deviceName": "Android Emulator"}} }',
+        )
+        httpretty.register_uri(
+            httpretty.GET,
+            f'{SERVER_URL_BASE}/session/session-id/contexts',
+            body=json.dumps({'value': ['NATIVE_APP']}),
+        )
+
+        driver = webdriver.Remote(options=UiAutomator2Options(), **get_remote_args(f'{SERVER_URL_BASE}/'))
+
+        assert driver.command_executor.client_config.remote_server_addr == SERVER_URL_BASE
+        assert httpretty.last_request().path == '/session'
+        assert driver.session_id == 'session-id'
+        assert driver.contexts == ['NATIVE_APP']
+        assert httpretty.last_request().path == '/session/session-id/contexts'
 
     @pytest.mark.parametrize('capabilities', [None, {'platformName': 'Android'}])
     @httpretty.activate
@@ -436,7 +479,8 @@ class TestWebDriverWebDriver:
             f'{SERVER_URL_BASE}/session',
             body=json.dumps({'sessionId': 'session-id', 'capabilities': caps}),
         )
-        endpoint = SERVER_URL_BASE if path is None else f'http://localhost2:4800{path}'
+        # A root path must leave no trailing slash. The server does not route '//session/...'.
+        endpoint = SERVER_URL_BASE if path is None else 'http://localhost2:4800'
         httpretty.register_uri(
             httpretty.GET,
             f'{endpoint}/session/session-id/contexts',

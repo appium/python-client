@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v6.8.6 (2026-12-30)
+
+### Bug Fixes
+
+- **service**: Accept an explicit plus sign in attached port values
+  ([#1506](https://github.com/appium/python-client/pull/1506),
+  [`64e8978`](https://github.com/appium/python-client/commit/64e8978b8438995ecc7434004f75845deb5fdb66))
+
+
 ## v6.8.5 (2026-12-30)
 
 ### Bug Fixes

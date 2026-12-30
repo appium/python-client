@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v6.8.7 (2026-12-30)
+
+### Bug Fixes
+
+- **webdriver**: Raise WebDriverException for ErrorCode.UNKNOWN_ERROR in MobileErrorHandler
+  ([#1504](https://github.com/appium/python-client/pull/1504),
+  [`c571ea2`](https://github.com/appium/python-client/commit/c571ea20ee59586a9692f8bf1d3d85374dff46ee))
+
+
 ## v6.8.6 (2026-12-30)
 
 ### Bug Fixes

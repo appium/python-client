@@ -460,33 +460,52 @@ def _extract_node_error(raw_output: bytes | str | None) -> str:
 
 
 def _parse_arg_value(args: list[str], arg_names: set[str], default: str) -> str:
-    for idx, arg in enumerate(args):
-        if arg in arg_names and idx < len(args) - 1:
+    # Match Appium's argparse store action: the last occurrence wins.
+    end = args.index('--') if '--' in args else len(args)
+    for idx in range(end - 1, -1, -1):
+        arg = args[idx]
+        if arg in arg_names and idx < end - 1:
             return args[idx + 1]
         name, separator, value = arg.partition('=')
         if separator and name in arg_names:
             return value
+        # Only accept digits after -p so the base-path alias -pa stays distinct.
+        if '-p' in arg_names and arg.startswith('-p') and arg[2:].isdecimal():
+            return arg[2:]
+        if '-a' in arg_names and arg.startswith('-a') and arg[2:]:
+            return arg[2:]
     return default
 
 
+def _long_option_prefixes(option: str, shortest: str) -> set[str]:
+    # Appium's argparse accepts unambiguous prefixes. Shorter ones can
+    # collide with unrelated options such as --plugin or --allow-insecure.
+    return {option[:end] for end in range(len(shortest), len(option) + 1)}
+
+
+_PORT_ARGS = _long_option_prefixes('--port', '--po') | {'-p'}
+_BASE_PATH_ARGS = _long_option_prefixes('--base-path', '--ba') | {'-pa'}
+_ADDRESS_ARGS = _long_option_prefixes('--address', '--ad') | {'-a'}
+_SSL_CERT_ARGS = _long_option_prefixes('--ssl-cert-path', '--ssl-c')
+_SSL_KEY_ARGS = _long_option_prefixes('--ssl-key-path', '--ssl-k')
+
+
 def _parse_port(args: list[str]) -> int:
-    return int(_parse_arg_value(args, {'--port', '-p'}, str(DEFAULT_PORT)))
+    return int(_parse_arg_value(args, _PORT_ARGS, str(DEFAULT_PORT)))
 
 
 def _parse_base_path(args: list[str]) -> str:
-    return _parse_arg_value(args, {'--base-path', '-pa'}, DEFAULT_BASE_PATH)
+    return _parse_arg_value(args, _BASE_PATH_ARGS, DEFAULT_BASE_PATH)
 
 
 def _parse_host(args: list[str]) -> str:
-    return _parse_arg_value(args, {'--address', '-a'}, DEFAULT_HOST)
+    return _parse_arg_value(args, _ADDRESS_ARGS, DEFAULT_HOST)
 
 
 def _parse_protocol(args: list[str]) -> str:
-    return (
-        'https'
-        if _parse_arg_value(args, {'--ssl-cert-path'}, '') and _parse_arg_value(args, {'--ssl-key-path'}, '')
-        else 'http'
-    )
+    cert = _parse_arg_value(args, _SSL_CERT_ARGS, '')
+    key = _parse_arg_value(args, _SSL_KEY_ARGS, '')
+    return 'https' if cert and key else 'http'
 
 
 def _make_status_path(args: list[str]) -> str:

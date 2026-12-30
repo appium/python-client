@@ -63,6 +63,7 @@ from appium.webdriver.appium_service import _make_server_url
             'http://[::1]:4321/actual/status',
         ),
         (['--port', '1234', '-p4321'], 'http://127.0.0.1:4321/status'),
+        (['--port', '1234', '-p+4321'], 'http://127.0.0.1:4321/status'),
         (['-p1234', '--por=4321', '-pa', '/wd'], 'http://127.0.0.1:4321/wd/status'),
         (['--address=old', '-a127.0.0.1'], 'http://127.0.0.1:4723/status'),
         (['--base-path=/old', '--base', '/new', '--addr=::1'], 'http://[::1]:4723/new/status'),

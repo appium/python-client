@@ -469,8 +469,8 @@ def _parse_arg_value(args: list[str], arg_names: set[str], default: str) -> str:
         name, separator, value = arg.partition('=')
         if separator and name in arg_names:
             return value
-        # Only accept digits after -p so the base-path alias -pa stays distinct.
-        if '-p' in arg_names and arg.startswith('-p') and arg[2:].isdecimal():
+        # Accept an optional leading + while keeping the base-path alias -pa distinct.
+        if '-p' in arg_names and arg.startswith('-p') and arg[2:].removeprefix('+').isdecimal():
             return arg[2:]
         if '-a' in arg_names and arg.startswith('-a') and arg[2:]:
             return arg[2:]

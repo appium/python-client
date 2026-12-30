@@ -2,6 +2,21 @@
 
 <!-- version list -->
 
+## v6.8.5 (2026-12-30)
+
+### Bug Fixes
+
+- **service**: Honor the last occurrence of repeated server options
+  ([#1494](https://github.com/appium/python-client/pull/1494),
+  [`e3e0220`](https://github.com/appium/python-client/commit/e3e02208dc47765aa0eef5bf0fb549ab3d4f63e8))
+
+### Refactoring
+
+- **webdriver**: Follow Selenium's connection constructor signature
+  ([#1503](https://github.com/appium/python-client/pull/1503),
+  [`b8f8fdf`](https://github.com/appium/python-client/commit/b8f8fdf775fc25736646d773ddf4cb48e9b5e951))
+
+
 ## v6.8.4 (2026-12-29)
 
 ### Bug Fixes

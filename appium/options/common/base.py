@@ -77,6 +77,12 @@ class AppiumOptions(
         self._proxy: Proxy | None = None  # type: ignore[assignment]
 
     def set_capability(self: T, name: str, value: Any) -> T:  # type: ignore[override]
+        """Sets a capability value, or removes it when ``value`` is ``None``.
+
+        Setting or clearing a vendor-prefixed capability (``<vendor>:<cap>`` or
+        ``appium:<vendor>:<cap>``) also drops its opposing alias, and setting an
+        ``appium:``-prefixed bare capability drops any bare default entry.
+        """
         w3c_name = name if name in self.W3C_CAPABILITY_NAMES or ':' in name else f'{APPIUM_PREFIX}{name}'
         if w3c_name.startswith(APPIUM_PREFIX):
             # Default capabilities are stored under their bare names, e.g. 'automationName'.
@@ -102,8 +108,9 @@ class AppiumOptions(
 
         Resolution order:
         - Exact key match first.
-        - ``appium:<name>`` also falls back to a bare default capability when ``<name>``
-          is a bare Appium name (not W3C, not legacy-converted, and without ``:``).
+        - ``appium:<name>`` also falls back to ``<name>`` when ``<name>`` is a bare
+          Appium name (not W3C, not legacy-converted, and without ``:``) or a
+          non-Appium vendor-prefixed name (such as ``ms:*``).
         - Standard W3C names are not aliased to their ``appium:`` form.
         - Non-W3C names (including vendor-prefixed names such as ``ms:*``) fall back to
           their ``appium:``-prefixed key.
@@ -112,7 +119,7 @@ class AppiumOptions(
             return self._caps[name]
         if name.startswith(APPIUM_PREFIX):
             bare_name = name[len(APPIUM_PREFIX) :]
-            if self._is_bare_appium_name(bare_name):
+            if self._is_bare_appium_name(bare_name) or self._is_vendor_prefixed_name(bare_name):
                 return self._caps.get(bare_name)
             return None
         if name in self.W3C_CAPABILITY_NAMES:

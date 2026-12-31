@@ -109,7 +109,7 @@ def test_prefixed_legacy_name_does_not_touch_converted_capability(legacy_name, w
     assert options.to_w3c()['capabilities']['alwaysMatch'][w3c_name] == value
 
 
-def test_get_capability_keeps_w3c_and_vendor_names_separate_from_appium_prefix():
+def test_get_capability_resolves_vendor_aliases_and_keeps_w3c_separate():
     options = UiAutomator2Options()
     assert options.get_capability('appium:platformName') is None
 
@@ -120,7 +120,7 @@ def test_get_capability_keeps_w3c_and_vendor_names_separate_from_appium_prefix()
 
     options.set_capability('vendor:flag', True)
     options.set_capability('appium:vendor:other', True)
-    assert options.get_capability('appium:vendor:flag') is None
+    assert options.get_capability('appium:vendor:flag') is True
     assert options.get_capability('vendor:other') is True
 
     win_options = WindowsOptions().load_capabilities({'appium:ms:waitForAppLaunch': 2500})
@@ -157,6 +157,7 @@ def test_vendor_prefixed_setter_replaces_and_clears_appium_prefixed_alias(
     options = options_class().load_capabilities({prefixed: initial})
     setattr(options, attr_name, override)
     assert getattr(options, attr_name) == expected
+    assert options.get_capability(prefixed) == override
     assert prefixed not in options.to_capabilities()
     assert options.to_w3c()['capabilities']['alwaysMatch'][cap_name] == override
 
@@ -184,5 +185,6 @@ def test_double_appium_prefix_and_malformed_colon_names_stay_separate():
     caps = {'appium:customCap': 'kept', 'appium:appium:customCap': 'nested', **malformed}
     options = AppiumOptions().load_capabilities(caps)
     assert options.set_capability('appium:appium:customCap', None).get_capability('appium:customCap') == 'kept'
+    assert options.get_capability('appium:appium:customCap') is None
     options.set_capability('appium:appium:customCap', 'nested').set_capability('appium:customCap', None)
     assert options.to_capabilities() == {'appium:appium:customCap': 'nested', **malformed}

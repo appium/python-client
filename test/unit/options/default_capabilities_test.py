@@ -140,3 +140,49 @@ def test_get_capability_reads_falsy_bare_defaults_and_set_legacy_keys():
     options.set_capability('platform', 'Android')
     assert options.get_capability('platform') == 'Android'
     assert options.get_capability('appium:platform') == 'Android'
+
+
+@pytest.mark.parametrize(
+    ('options_class', 'cap_name', 'attr_name', 'initial', 'override', 'expected'),
+    [
+        (WindowsOptions, 'ms:waitForAppLaunch', 'wait_for_app_launch', 25, 10, timedelta(seconds=10)),
+        (SafariOptions, 'safari:useSimulator', 'use_simulator', True, False, False),
+        (GeckoOptions, 'moz:firefoxOptions', 'firefox_options', {'args': ['-headless']}, {'args': []}, {'args': []}),
+    ],
+)
+def test_vendor_prefixed_setter_replaces_and_clears_appium_prefixed_alias(
+    options_class, cap_name, attr_name, initial, override, expected
+):
+    prefixed = f'appium:{cap_name}'
+    options = options_class().load_capabilities({prefixed: initial})
+    setattr(options, attr_name, override)
+    assert getattr(options, attr_name) == expected
+    assert prefixed not in options.to_capabilities()
+    assert options.to_w3c()['capabilities']['alwaysMatch'][cap_name] == override
+
+    loaded = options_class().load_capabilities({prefixed: initial})
+    setattr(loaded, attr_name, None)
+    assert getattr(loaded, attr_name) is None
+    assert {cap_name, prefixed}.isdisjoint(loaded.to_w3c()['capabilities']['alwaysMatch'])
+
+
+def test_appium_prefixed_vendor_capability_replaces_and_clears_unprefixed_alias():
+    options = SafariOptions()
+    options.use_simulator = True
+    options.load_capabilities({'appium:safari:useSimulator': False})
+    assert options.use_simulator is False
+    assert 'safari:useSimulator' not in options.to_capabilities()
+    assert options.to_w3c()['capabilities']['alwaysMatch']['appium:safari:useSimulator'] is False
+
+    options.set_capability('safari:useSimulator', True).set_capability('appium:safari:useSimulator', None)
+    assert options.use_simulator is None
+    assert {'safari:useSimulator', 'appium:safari:useSimulator'}.isdisjoint(options.to_capabilities())
+
+
+def test_double_appium_prefix_and_malformed_colon_names_stay_separate():
+    malformed = {'appium::emptyVendor': 1, ':emptyVendor': 2, 'appium:emptyCap:': 3, 'emptyCap:': 4}
+    caps = {'appium:customCap': 'kept', 'appium:appium:customCap': 'nested', **malformed}
+    options = AppiumOptions().load_capabilities(caps)
+    assert options.set_capability('appium:appium:customCap', None).get_capability('appium:customCap') == 'kept'
+    options.set_capability('appium:appium:customCap', 'nested').set_capability('appium:customCap', None)
+    assert options.to_capabilities() == {'appium:appium:customCap': 'nested', **malformed}

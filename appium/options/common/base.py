@@ -81,12 +81,15 @@ class AppiumOptions(
         if w3c_name.startswith(APPIUM_PREFIX):
             # Default capabilities are stored under their bare names, e.g. 'automationName'.
             # Drop the bare entry, otherwise get_capability keeps returning the default.
-            # Only a bare name that normalizes back to this capability is an alias of it:
-            # standard W3C names such as 'platformName', and legacy names that as_w3c converts
+            # Vendor-prefixed names (e.g. 'ms:waitForAppLaunch') also alias their
+            # 'appium:'-prefixed form, so drop the counterpart to avoid stale or duplicate keys.
+            # Standard W3C names such as 'platformName', and legacy names that as_w3c converts
             # to W3C names, such as 'platform', are separate capabilities.
             bare_name = w3c_name[len(APPIUM_PREFIX) :]
-            if self._is_bare_appium_name(bare_name):
+            if self._is_bare_appium_name(bare_name) or self._is_vendor_prefixed_name(bare_name):
                 self._caps.pop(bare_name, None)
+        elif self._is_vendor_prefixed_name(w3c_name):
+            self._caps.pop(f'{APPIUM_PREFIX}{w3c_name}', None)
         if value is None:
             if w3c_name in self._caps:
                 del self._caps[w3c_name]
@@ -184,3 +187,11 @@ class AppiumOptions(
         (not a W3C standard name, not a legacy-converted name, and containing no ``:``).
         """
         return name not in cls.W3C_CAPABILITY_NAMES and name not in cls._OSS_W3C_CONVERSION and ':' not in name
+
+    @classmethod
+    def _is_vendor_prefixed_name(cls, name: str) -> bool:
+        """Returns True if ``name`` is a non-Appium vendor-prefixed capability name
+        (``<vendor>:<cap>``, such as ``ms:waitForAppLaunch``).
+        """
+        vendor, sep, cap = name.partition(':')
+        return bool(vendor and sep and cap) and not name.startswith(APPIUM_PREFIX)

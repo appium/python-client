@@ -310,16 +310,33 @@ class WebDriver(
         self._absent_extensions: set[str] = set()
 
         self._extensions = extensions or []
+        try:
+            self._register_extensions()
+        except Exception:
+            if _existing_session is None:
+                try:
+                    super().quit()
+                except Exception:
+                    logger.warning('Failed to quit session after extension registration failed', exc_info=True)
+            raise
+
+    def _register_extensions(self) -> None:
+        # Resolve all extension hooks before publishing methods on WebDriver.
+        pending = []
         for extension in self._extensions:
             instance = extension(self.execute)
             method_name = instance.method_name()
             if hasattr(WebDriver, method_name):
                 logger.debug(f"Overriding the method '{method_name}'")
 
-            # add a new method named 'instance.method_name()' and call it
-            setattr(WebDriver, method_name, getattr(instance, method_name))
+            callback = getattr(instance, method_name)
             method, url_cmd = instance.add_command()
-            self.command_executor.add_command(method_name, method.upper(), url_cmd)
+            pending.append((method_name, callback, method.upper(), url_cmd))
+
+        for method_name, _, method, url_cmd in pending:
+            self.command_executor.add_command(method_name, method, url_cmd)
+        for method_name, callback, _, _ in pending:
+            setattr(WebDriver, method_name, callback)
 
     @classmethod
     def attach_to(

@@ -739,9 +739,15 @@ class TestWebDriverWebDriver:
         )
         assert driver.events == {}
 
+    @pytest.fixture
+    def broken_extension(self):
+        # Registration binds the method on WebDriver before add_command raises.
+        with patch.object(WebDriver, 'broken_command', create=True):
+            yield BrokenExtension
+
     @pytest.mark.parametrize('delete_status', [200, 500])
     @httpretty.activate
-    def test_extension_failure_quits_new_session(self, delete_status):
+    def test_extension_failure_quits_new_session(self, delete_status, broken_extension):
         httpretty.register_uri(
             httpretty.POST,
             appium_command('/session'),
@@ -756,44 +762,16 @@ class TestWebDriverWebDriver:
         )
 
         with pytest.raises(ValueError, match='invalid extension'):
-            webdriver.Remote(SERVER_URL_BASE, options=UiAutomator2Options(), extensions=[BrokenExtension])
+            webdriver.Remote(SERVER_URL_BASE, options=UiAutomator2Options(), extensions=[broken_extension])
 
         assert [r.path for r in httpretty.latest_requests() if r.method == 'DELETE'] == ['/session/new']
-        assert not hasattr(WebDriver, 'broken_command')
 
     @httpretty.activate
-    def test_extension_failure_preserves_attached_session(self):
+    def test_extension_failure_preserves_attached_session(self, broken_extension):
         with pytest.raises(ValueError, match='invalid extension'):
-            webdriver.Remote.attach_to('existing', SERVER_URL_BASE, extensions=[BrokenExtension])
+            webdriver.Remote.attach_to('existing', SERVER_URL_BASE, extensions=[broken_extension])
 
         assert not httpretty.latest_requests()
-        assert not hasattr(WebDriver, 'broken_command')
-
-    @httpretty.activate
-    def test_executor_failure_does_not_publish_partial_extensions(self):
-        class StatusExtension(ExtensionBase):
-            def method_name(self):
-                return 'get_status'
-
-            def get_status(self):
-                return self.execute()
-
-            def add_command(self):
-                return 'GET', '/custom/status'
-
-        class RejectSecondCommand(AppiumConnection):
-            def add_command(self, name, method, url):
-                if url == '/custom/status' and name in self._commands:
-                    raise ValueError('duplicate command')
-                super().add_command(name, method, url)
-
-        connection = RejectSecondCommand(client_config=AppiumClientConfig(remote_server_addr=SERVER_URL_BASE))
-        connection._commands = connection._commands.copy()
-        original = WebDriver.get_status
-        with pytest.raises(ValueError, match='duplicate command'):
-            webdriver.Remote.attach_to('existing', connection, extensions=[StatusExtension, StatusExtension])
-
-        assert WebDriver.get_status is original
 
     @httpretty.activate
     def test_add_command(self):

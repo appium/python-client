@@ -321,22 +321,16 @@ class WebDriver(
             raise
 
     def _register_extensions(self) -> None:
-        # Resolve all extension hooks before publishing methods on WebDriver.
-        pending = []
         for extension in self._extensions:
             instance = extension(self.execute)
             method_name = instance.method_name()
             if hasattr(WebDriver, method_name):
                 logger.debug(f"Overriding the method '{method_name}'")
 
-            callback = getattr(instance, method_name)
+            # add a new method named 'instance.method_name()' and call it
+            setattr(WebDriver, method_name, getattr(instance, method_name))
             method, url_cmd = instance.add_command()
-            pending.append((method_name, callback, method.upper(), url_cmd))
-
-        for method_name, _, method, url_cmd in pending:
-            self.command_executor.add_command(method_name, method, url_cmd)
-        for method_name, callback, _, _ in pending:
-            setattr(WebDriver, method_name, callback)
+            self.command_executor.add_command(method_name, method.upper(), url_cmd)
 
     @classmethod
     def attach_to(

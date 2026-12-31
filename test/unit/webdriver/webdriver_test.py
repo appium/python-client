@@ -51,6 +51,17 @@ class CustomConnectionWithoutInit(AppiumConnection):
     pass
 
 
+class BrokenExtension(ExtensionBase):
+    def method_name(self):
+        return 'broken_command'
+
+    def broken_command(self):
+        return self.execute()
+
+    def add_command(self):
+        raise ValueError('invalid extension')
+
+
 class TestWebDriverWebDriver:
     @httpretty.activate
     def test_create_session(self):
@@ -727,6 +738,40 @@ class TestWebDriverWebDriver:
             body=json.dumps({'value': {'error': 'invalid session id', 'message': 'Session ended'}}),
         )
         assert driver.events == {}
+
+    @pytest.fixture
+    def broken_extension(self):
+        # Registration binds the method on WebDriver before add_command raises.
+        with patch.object(WebDriver, 'broken_command', create=True):
+            yield BrokenExtension
+
+    @pytest.mark.parametrize('delete_status', [200, 500])
+    @httpretty.activate
+    def test_extension_failure_quits_new_session(self, delete_status, broken_extension):
+        httpretty.register_uri(
+            httpretty.POST,
+            appium_command('/session'),
+            body=json.dumps({'value': {'sessionId': 'new', 'capabilities': {}}}),
+        )
+        response = None if delete_status == 200 else {'error': 'unknown error', 'message': 'quit failed'}
+        httpretty.register_uri(
+            httpretty.DELETE,
+            appium_command('/session/new'),
+            status=delete_status,
+            body=json.dumps({'value': response}),
+        )
+
+        with pytest.raises(ValueError, match='invalid extension'):
+            webdriver.Remote(SERVER_URL_BASE, options=UiAutomator2Options(), extensions=[broken_extension])
+
+        assert [r.path for r in httpretty.latest_requests() if r.method == 'DELETE'] == ['/session/new']
+
+    @httpretty.activate
+    def test_extension_failure_preserves_attached_session(self, broken_extension):
+        with pytest.raises(ValueError, match='invalid extension'):
+            webdriver.Remote.attach_to('existing', SERVER_URL_BASE, extensions=[broken_extension])
+
+        assert not httpretty.latest_requests()
 
     @httpretty.activate
     def test_add_command(self):

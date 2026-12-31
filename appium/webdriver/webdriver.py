@@ -310,6 +310,17 @@ class WebDriver(
         self._absent_extensions: set[str] = set()
 
         self._extensions = extensions or []
+        try:
+            self._register_extensions()
+        except Exception:
+            if _existing_session is None:
+                try:
+                    super().quit()
+                except Exception:
+                    logger.warning('Failed to quit session after extension registration failed', exc_info=True)
+            raise
+
+    def _register_extensions(self) -> None:
         for extension in self._extensions:
             instance = extension(self.execute)
             method_name = instance.method_name()

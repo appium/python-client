@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v6.8.8 (2026-12-31)
+
+### Bug Fixes
+
+- **webdriver**: Quit new sessions when extension registration fails
+  ([#1507](https://github.com/appium/python-client/pull/1507),
+  [`37d5f6e`](https://github.com/appium/python-client/commit/37d5f6ef0d0dd6b8a7ac61256e3955a9a49471d0))
+
+
 ## v6.8.7 (2026-12-30)
 
 ### Bug Fixes

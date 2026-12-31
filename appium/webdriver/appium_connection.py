@@ -150,6 +150,12 @@ class AppiumConnection(RemoteConnection):
         def __init__(self, *args, **kwargs) -> None:
             args, kwargs = _bind_connection_args(*args, **kwargs)
             super().__init__(*args, **kwargs)
+            # Detach from Selenium's shared module-level remote_commands dict once at
+            # construction time so concurrent WebDriver instances sharing this connection
+            # do not race when registering per-driver extension commands.
+            if isinstance(getattr(self, '_commands', None), dict):
+                self._commands = dict(self._commands)
+            self._appium_commands_detached = True
 
     @_classorinstancemethod
     def get_remote_connection_headers(cls, parsed_url: 'ParseResult', keep_alive: bool = True) -> dict[str, Any]:

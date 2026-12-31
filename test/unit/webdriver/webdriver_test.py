@@ -13,6 +13,7 @@
 # limitations under the License.
 
 import json
+import threading
 from unittest.mock import patch
 
 import httpretty
@@ -797,6 +798,141 @@ class TestWebDriverWebDriver:
         driver.delete_extensions()
 
     @httpretty.activate
+    def test_extensions_are_isolated_per_driver_instance(self):
+        class CustomURLCommandA(ExtensionBase):
+            def method_name(self):
+                return 'test_command'
+
+            def test_command(self):
+                return self.execute()['value']
+
+            def add_command(self):
+                return 'get', '/session/$sessionId/path/to/custom/a'
+
+        class CustomURLCommandB(ExtensionBase):
+            def method_name(self):
+                return 'test_command'
+
+            def test_command(self):
+                return self.execute()['value']
+
+            def add_command(self):
+                return 'get', '/session/$sessionId/path/to/custom/b'
+
+        httpretty.register_uri(
+            httpretty.POST,
+            f'{SERVER_URL_BASE}/session',
+            responses=[
+                httpretty.Response(body=json.dumps({'value': {'sessionId': 'session-1', 'capabilities': {}}})),
+                httpretty.Response(body=json.dumps({'value': {'sessionId': 'session-2', 'capabilities': {}}})),
+                httpretty.Response(body=json.dumps({'value': {'sessionId': 'session-3', 'capabilities': {}}})),
+            ],
+        )
+        httpretty.register_uri(
+            httpretty.GET,
+            appium_command('/session/session-1/path/to/custom/a'),
+            body=json.dumps({'value': 'from-session-1'}),
+        )
+        httpretty.register_uri(
+            httpretty.GET,
+            appium_command('/session/session-2/path/to/custom/b'),
+            body=json.dumps({'value': 'from-session-2'}),
+        )
+
+        driver1 = webdriver.Remote(SERVER_URL_BASE, options=UiAutomator2Options(), extensions=[CustomURLCommandA])
+        driver2 = webdriver.Remote(SERVER_URL_BASE, options=UiAutomator2Options(), extensions=[CustomURLCommandB])
+        plain_driver = webdriver.Remote(SERVER_URL_BASE, options=UiAutomator2Options())
+
+        assert not hasattr(WebDriver, 'test_command')
+        assert not hasattr(plain_driver, 'test_command')
+        assert 'test_command' not in plain_driver.command_executor._commands
+        assert driver1.test_command() == 'from-session-1'
+        assert driver2.test_command() == 'from-session-2'
+
+        driver1.delete_extensions()
+        assert not hasattr(driver1, 'test_command')
+        assert driver2.test_command() == 'from-session-2'
+
+        # Calling delete_extensions repeatedly is safe and does not raise.
+        driver1.delete_extensions()
+        driver2.delete_extensions()
+        assert not hasattr(driver2, 'test_command')
+
+    @httpretty.activate
+    def test_delete_extensions_restores_overridden_builtin_method(self):
+        class CustomStatusCommand(ExtensionBase):
+            def method_name(self):
+                return 'get_status'
+
+            def get_status(self):
+                return self.execute()['value']
+
+            def add_command(self):
+                return 'get', '/session/$sessionId/custom/status'
+
+        class CustomSettingsCommand(ExtensionBase):
+            def method_name(self):
+                return 'get_settings'
+
+            def get_settings(self):
+                return self.execute()['value']
+
+            def add_command(self):
+                return 'get', '/session/$sessionId/custom/settings'
+
+        httpretty.register_uri(
+            httpretty.POST,
+            f'{SERVER_URL_BASE}/session',
+            responses=[
+                httpretty.Response(body=json.dumps({'value': {'sessionId': 'session-1', 'capabilities': {}}})),
+                httpretty.Response(body=json.dumps({'value': {'sessionId': 'session-2', 'capabilities': {}}})),
+            ],
+        )
+        httpretty.register_uri(
+            httpretty.GET,
+            appium_command('/session/session-1/custom/status'),
+            body=json.dumps({'value': {'custom': True}}),
+        )
+        httpretty.register_uri(
+            httpretty.GET,
+            appium_command('/session/session-1/custom/settings'),
+            body=json.dumps({'value': {'customSetting': 1}}),
+        )
+        httpretty.register_uri(
+            httpretty.GET,
+            appium_command('/status'),
+            body=json.dumps({'value': {'ready': True}}),
+        )
+        httpretty.register_uri(
+            httpretty.GET,
+            appium_command('/session/session-1/appium/settings'),
+            body=json.dumps({'value': {'builtinSetting': 2}}),
+        )
+        httpretty.register_uri(
+            httpretty.GET,
+            appium_command('/session/session-2/appium/settings'),
+            body=json.dumps({'value': {'builtinSetting': 2}}),
+        )
+
+        driver1 = webdriver.Remote(
+            SERVER_URL_BASE,
+            options=UiAutomator2Options(),
+            extensions=[CustomStatusCommand, CustomSettingsCommand],
+        )
+        driver2 = webdriver.Remote(SERVER_URL_BASE, options=UiAutomator2Options())
+
+        assert driver1.get_status() == {'custom': True}
+        assert driver1.get_settings() == {'customSetting': 1}
+        assert driver2.get_status() == {'ready': True}
+        assert driver2.get_settings() == {'builtinSetting': 2}
+
+        driver1.delete_extensions()
+        assert driver1.get_status() == {'ready': True}
+        assert driver1.get_settings() == {'builtinSetting': 2}
+        assert driver2.get_status() == {'ready': True}
+        driver1.delete_extensions()
+
+    @httpretty.activate
     def test_add_command_body(self):
         class CustomURLCommand(ExtensionBase):
             def method_name(self):
@@ -1106,3 +1242,254 @@ class TestSubModuleWebDriver:
 
         assert len(driver_base.command_executor._commands) == len(driver_sub.command_executor._commands)
         assert len(driver_base.command_executor._commands) == len(driver_subsub.command_executor._commands)
+
+    @httpretty.activate
+    def test_extension_rejects_property_override_before_session_start(self):
+        class OrientationOverrideExtension(ExtensionBase):
+            def method_name(self):
+                return 'orientation'
+
+            def orientation(self):
+                return 'CUSTOM'
+
+            def add_command(self):
+                return ('get', '/session/$sessionId/custom_orientation')
+
+        httpretty.register_uri(httpretty.POST, appium_command('/session'), body='{"sessionId": "123", "capabilities": {}}')
+        with pytest.raises(ValueError, match='cannot override property'):
+            webdriver.Remote(
+                SERVER_URL_BASE,
+                options=UiAutomator2Options(),
+                extensions=[OrientationOverrideExtension],
+            )
+        assert len(httpretty.latest_requests()) == 0
+
+    @httpretty.activate
+    def test_extension_rejects_instance_attribute_collision(self):
+        class ValidExtension(ExtensionBase):
+            def method_name(self):
+                return 'valid_ext'
+
+            def valid_ext(self):
+                return self.execute()['value']
+
+            def add_command(self):
+                return ('get', '/session/$sessionId/valid_ext')
+
+        class SessionIdCollisionExtension(ExtensionBase):
+            def method_name(self):
+                return 'session_id'
+
+            def session_id(self):
+                return self.execute()['value']
+
+            def add_command(self):
+                return ('get', '/session/$sessionId/custom_session_id')
+
+        httpretty.register_uri(
+            httpretty.POST,
+            appium_command('/session'),
+            body=json.dumps({'sessionId': 'new-session-123', 'capabilities': {'platformName': 'Android'}}),
+        )
+        httpretty.register_uri(
+            httpretty.DELETE,
+            appium_command('/session/new-session-123'),
+            body='{"value": null}',
+        )
+
+        # Normal constructor cleans up the newly created session before raising.
+        with pytest.raises(ValueError, match='cannot override instance attribute'):
+            webdriver.Remote(
+                SERVER_URL_BASE,
+                options=UiAutomator2Options(),
+                extensions=[ValidExtension, SessionIdCollisionExtension],
+            )
+        delete_requests = [r for r in httpretty.latest_requests() if r.method == 'DELETE']
+        assert len(delete_requests) == 1
+        assert delete_requests[0].path.endswith('/session/new-session-123')
+
+        # attach_to() leaves the pre-existing session running when rejecting.
+        httpretty.reset()
+        with pytest.raises(ValueError, match='cannot override instance attribute'):
+            webdriver.Remote.attach_to(
+                'existing-session',
+                SERVER_URL_BASE,
+                extensions=[ValidExtension, SessionIdCollisionExtension],
+            )
+        assert len(httpretty.latest_requests()) == 0
+
+    @httpretty.activate
+    def test_delete_extensions_preserves_commands_on_shared_connection(self):
+        class PingAExtension(ExtensionBase):
+            def method_name(self):
+                return 'ping'
+
+            def ping(self):
+                return self.execute()['value']
+
+            def add_command(self):
+                return ('get', '/session/$sessionId/a')
+
+        class PingBExtension(ExtensionBase):
+            def method_name(self):
+                return 'ping'
+
+            def ping(self):
+                return self.execute()['value']
+
+            def add_command(self):
+                return ('get', '/session/$sessionId/b')
+
+        httpretty.register_uri(
+            httpretty.GET,
+            appium_command('/session/one/a'),
+            body='{"value": "from-a"}',
+        )
+        httpretty.register_uri(
+            httpretty.GET,
+            appium_command('/session/two/b'),
+            body='{"value": "from-b"}',
+        )
+        httpretty.register_uri(
+            httpretty.DELETE,
+            appium_command('/session/one'),
+            body='{"value": null}',
+        )
+        httpretty.register_uri(
+            httpretty.DELETE,
+            appium_command('/session/two'),
+            body='{"value": null}',
+        )
+        shared_conn = AppiumConnection(client_config=AppiumClientConfig(remote_server_addr=SERVER_URL_BASE))
+        d1 = webdriver.Remote.attach_to('one', shared_conn, extensions=[PingAExtension])
+        d2 = webdriver.Remote.attach_to('two', shared_conn, extensions=[PingBExtension])
+
+        assert d1.ping() == 'from-a'
+        assert d2.ping() == 'from-b'
+
+        d1.delete_extensions()
+        assert not hasattr(d1, 'ping')
+        assert d2.ping() == 'from-b'
+        d2.delete_extensions()
+
+        # quit() also removes per-driver extension keys on a shared connection.
+        base_command_count = len(shared_conn._commands)
+        q1 = webdriver.Remote.attach_to('one', shared_conn, extensions=[PingAExtension])
+        q2 = webdriver.Remote.attach_to('two', shared_conn, extensions=[PingBExtension])
+        assert len(shared_conn._commands) == base_command_count + 2
+        q1.quit()
+        assert len(shared_conn._commands) == base_command_count + 1
+        assert q2.ping() == 'from-b'
+        q2.quit()
+        assert len(shared_conn._commands) == base_command_count
+
+    @httpretty.activate
+    def test_concurrent_extension_initialization_preserves_routes_on_shared_connection(self):
+        a_paused = threading.Event()
+        b_finished = threading.Event()
+
+        class PingAExtension(ExtensionBase):
+            def method_name(self):
+                return 'ping'
+
+            def ping(self):
+                return self.execute()['value']
+
+            def add_command(self):
+                a_paused.set()
+                assert b_finished.wait(timeout=5)
+                return ('get', '/session/$sessionId/a')
+
+        class PingBExtension(ExtensionBase):
+            def method_name(self):
+                return 'ping'
+
+            def ping(self):
+                return self.execute()['value']
+
+            def add_command(self):
+                return ('get', '/session/$sessionId/b')
+
+        httpretty.register_uri(httpretty.GET, appium_command('/session/one/a'), body='{"value": "from-a"}')
+        httpretty.register_uri(httpretty.GET, appium_command('/session/two/b'), body='{"value": "from-b"}')
+
+        shared_conn = AppiumConnection(client_config=AppiumClientConfig(remote_server_addr=SERVER_URL_BASE))
+        holder: dict[str, object] = {}
+
+        def init_a() -> None:
+            try:
+                holder['driver'] = webdriver.Remote.attach_to('one', shared_conn, extensions=[PingAExtension])
+            except Exception as exc:
+                holder['error'] = exc
+
+        thread_a = threading.Thread(target=init_a)
+        thread_a.start()
+        assert a_paused.wait(timeout=5)
+
+        d2 = webdriver.Remote.attach_to('two', shared_conn, extensions=[PingBExtension])
+        assert d2.ping() == 'from-b'
+
+        b_finished.set()
+        thread_a.join(timeout=5)
+        assert 'error' not in holder
+        d1 = holder['driver']
+
+        assert d1.ping() == 'from-a'
+        assert d2.ping() == 'from-b'
+        d1.delete_extensions()
+        d2.delete_extensions()
+
+    @httpretty.activate
+    def test_partial_extension_registration_failure_cleans_up_command_keys(self):
+        class ValidExtension(ExtensionBase):
+            def method_name(self):
+                return 'valid_ext'
+
+            def valid_ext(self):
+                return self.execute()['value']
+
+            def add_command(self):
+                return ('get', '/session/$sessionId/valid_ext')
+
+        class BrokenExtension(ExtensionBase):
+            def method_name(self):
+                return 'broken_ext'
+
+            def broken_ext(self):
+                return self.execute()['value']
+
+            def add_command(self):
+                raise ValueError('broken extension')
+
+        shared_conn = AppiumConnection(client_config=AppiumClientConfig(remote_server_addr=SERVER_URL_BASE))
+        # Seed built-in Appium commands on the shared connection first so we can verify
+        # exact command-table size stability across repeated failed extension attempts.
+        webdriver.Remote.attach_to('seed', shared_conn)
+        base_command_count = len(shared_conn._commands)
+
+        for _ in range(3):
+            with pytest.raises(ValueError, match='broken extension'):
+                webdriver.Remote.attach_to('existing', shared_conn, extensions=[ValidExtension, BrokenExtension])
+            assert len(shared_conn._commands) == base_command_count
+            assert not any(k.startswith('__appium_ext_') for k in shared_conn._commands)
+        assert len(httpretty.latest_requests()) == 0
+
+        httpretty.register_uri(
+            httpretty.POST,
+            appium_command('/session'),
+            body=json.dumps({'sessionId': 'new-partial', 'capabilities': {'platformName': 'Android'}}),
+        )
+        httpretty.register_uri(
+            httpretty.DELETE,
+            appium_command('/session/new-partial'),
+            body='{"value": null}',
+        )
+        with pytest.raises(ValueError, match='broken extension'):
+            webdriver.Remote(
+                shared_conn,
+                options=UiAutomator2Options(),
+                extensions=[ValidExtension, BrokenExtension],
+            )
+        assert len(shared_conn._commands) == base_command_count
+        assert not any(k.startswith('__appium_ext_') for k in shared_conn._commands)
+        assert [r.path for r in httpretty.latest_requests() if r.method == 'DELETE'] == ['/session/new-partial']

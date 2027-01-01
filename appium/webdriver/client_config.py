@@ -12,6 +12,8 @@
 
 from selenium.webdriver.remote.client_config import ClientConfig
 
+from appium.common.helper import strip_trailing_slash
+
 
 class AppiumClientConfig(ClientConfig):
     """ClientConfig class for Appium Python client.
@@ -29,7 +31,7 @@ class AppiumClientConfig(ClientConfig):
             feature.
         """
         self._direct_connection = kwargs.pop('direct_connection', False)
-        super().__init__(remote_server_addr, *args, **kwargs)
+        super().__init__(strip_trailing_slash(remote_server_addr), *args, **kwargs)
 
     @property
     def direct_connection(self) -> bool:

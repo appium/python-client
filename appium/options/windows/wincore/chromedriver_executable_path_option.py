@@ -31,8 +31,8 @@ class ChromedriverExecutablePathOption(SupportsCapabilities):
         return self.get_capability(CHROMEDRIVER_EXECUTABLE_PATH)
 
     @chromedriver_executable_path.setter
-    def chromedriver_executable_path(self, value: str | PathLike[str]) -> None:
+    def chromedriver_executable_path(self, value: str | PathLike[str] | None) -> None:
         """
         Set the path to a local Chromedriver binary to use instead of downloading one.
         """
-        self.set_capability(CHROMEDRIVER_EXECUTABLE_PATH, fspath(value))
+        self.set_capability(CHROMEDRIVER_EXECUTABLE_PATH, None if value is None else fspath(value))

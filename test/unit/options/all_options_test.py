@@ -216,7 +216,14 @@ def test_option_mixin_default_prefix_and_roundtrip(mixin_cls: type, prop_name: s
     assert getattr(reloaded, prop_name) == sample
     assert reloaded.to_capabilities() == caps
 
+    # Setting the property to None clears the capability back to default None
+    setattr(options, prop_name, None)
+    assert getattr(options, prop_name) is None
+    assert expected_wire_key not in options.to_capabilities()
+    assert expected_wire_key not in options.to_w3c()['capabilities']['alwaysMatch']
+
     # Setting capability to None clears it back to default None
+    setattr(options, prop_name, sample)
     options.set_capability(expected_wire_key, None)
     assert getattr(options, prop_name) is None
     assert expected_wire_key not in options.to_capabilities()
@@ -312,6 +319,10 @@ def test_concrete_options_overridden_setters(
     reloaded = options_cls().load_capabilities(options.to_capabilities())
     assert getattr(reloaded, prop_name) == sample_value
 
+    setattr(options, prop_name, None)
+    assert getattr(options, prop_name) is None
+    assert expected_wire_key not in options.to_capabilities()
+
 
 @pytest.mark.parametrize(
     'options_cls',
@@ -356,6 +367,9 @@ def test_special_option_conversions_and_vendor_prefixes():
     assert espresso.espresso_build_config == {'toolsVersions': {'gradle': '8.0'}}
     espresso.espresso_build_config = '/path/to/config.json'
     assert espresso.espresso_build_config == '/path/to/config.json'
+    espresso.espresso_build_config = None
+    assert espresso.espresso_build_config is None
+    assert 'appium:espressoBuildConfig' not in espresso.to_capabilities()
 
     # CommandTimeoutsOption supports dict[str, timedelta], timedelta, and int
     xcui = XCUITestOptions()
@@ -372,6 +386,9 @@ def test_special_option_conversions_and_vendor_prefixes():
     xcui.permissions = {'com.apple.mobilecal': {'calendar': 'YES'}}
     assert xcui.to_capabilities()['appium:permissions'] == '{"com.apple.mobilecal": {"calendar": "YES"}}'
     assert xcui.permissions == {'com.apple.mobilecal': {'calendar': 'YES'}}
+    xcui.permissions = None
+    assert xcui.permissions is None
+    assert 'appium:permissions' not in xcui.to_capabilities()
 
     # Float-second timedelta option
     xcui.wait_for_idle_timeout = 1.5
@@ -383,6 +400,9 @@ def test_special_option_conversions_and_vendor_prefixes():
     mac = Mac2Options()
     mac.app_path = Path('/Applications/Calculator.app')
     assert mac.app_path == str(Path('/Applications/Calculator.app'))
+    mac.app_path = None
+    assert mac.app_path is None
+    assert 'appium:appPath' not in mac.to_capabilities()
 
     # Vendor-prefixed capabilities must not receive an extra appium: prefix
     gecko = GeckoOptions()

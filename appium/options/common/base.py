@@ -19,6 +19,7 @@ import copy
 from typing import Any, TypeVar
 
 from selenium.webdriver.common.options import BaseOptions
+from selenium.webdriver.common.proxy import Proxy
 
 from .automation_name_option import AutomationNameOption
 from .browser_name_option import BROWSER_NAME, BrowserNameOption
@@ -31,6 +32,7 @@ from .print_page_source_on_find_failure_option import PrintPageSourceOnFindFailu
 APPIUM_PREFIX = 'appium:'
 T = TypeVar('T', bound='AppiumOptions')
 PLATFORM_NAME = 'platformName'
+_PROXY = 'proxy'
 
 
 class AppiumOptions(
@@ -51,7 +53,7 @@ class AppiumOptions(
             'browserVersion',
             PLATFORM_NAME,
             'pageLoadStrategy',
-            'proxy',
+            _PROXY,
             'setWindowRect',
             'timeouts',
             'unhandledPromptBehavior',
@@ -72,19 +74,28 @@ class AppiumOptions(
         # FIXME: https://github.com/SeleniumHQ/selenium/issues/10755
         self._ignore_local_proxy = False
         # Read by the inherited BaseOptions.proxy property
-        self._proxy = None
+        self._proxy: Proxy | None = None  # type: ignore[assignment]
 
     def set_capability(self: T, name: str, value: Any) -> T:  # type: ignore[override]
+        """Sets a capability value, or removes it when ``value`` is ``None``.
+
+        Setting or clearing a vendor-prefixed capability (``<vendor>:<cap>`` or
+        ``appium:<vendor>:<cap>``) also drops its opposing alias, and setting an
+        ``appium:``-prefixed bare capability drops any bare default entry.
+        """
         w3c_name = name if name in self.W3C_CAPABILITY_NAMES or ':' in name else f'{APPIUM_PREFIX}{name}'
         if w3c_name.startswith(APPIUM_PREFIX):
             # Default capabilities are stored under their bare names, e.g. 'automationName'.
             # Drop the bare entry, otherwise get_capability keeps returning the default.
-            # Only a bare name that normalizes back to this capability is an alias of it:
-            # standard W3C names such as 'platformName', and legacy names that as_w3c converts
+            # Vendor-prefixed names (e.g. 'ms:waitForAppLaunch') also alias their
+            # 'appium:'-prefixed form, so drop the counterpart to avoid stale or duplicate keys.
+            # Standard W3C names such as 'platformName', and legacy names that as_w3c converts
             # to W3C names, such as 'platform', are separate capabilities.
             bare_name = w3c_name[len(APPIUM_PREFIX) :]
-            if self._is_bare_appium_name(bare_name):
+            if self._is_bare_appium_name(bare_name) or self._is_vendor_prefixed_name(bare_name):
                 self._caps.pop(bare_name, None)
+        elif self._is_vendor_prefixed_name(w3c_name):
+            self._caps.pop(f'{APPIUM_PREFIX}{w3c_name}', None)
         if value is None:
             if w3c_name in self._caps:
                 del self._caps[w3c_name]
@@ -97,8 +108,9 @@ class AppiumOptions(
 
         Resolution order:
         - Exact key match first.
-        - ``appium:<name>`` also falls back to a bare default capability when ``<name>``
-          is a bare Appium name (not W3C, not legacy-converted, and without ``:``).
+        - ``appium:<name>`` also falls back to ``<name>`` when ``<name>`` is a bare
+          Appium name (not W3C, not legacy-converted, and without ``:``) or a
+          non-Appium vendor-prefixed name (such as ``ms:*``).
         - Standard W3C names are not aliased to their ``appium:`` form.
         - Non-W3C names (including vendor-prefixed names such as ``ms:*``) fall back to
           their ``appium:``-prefixed key.
@@ -107,7 +119,7 @@ class AppiumOptions(
             return self._caps[name]
         if name.startswith(APPIUM_PREFIX):
             bare_name = name[len(APPIUM_PREFIX) :]
-            if self._is_bare_appium_name(bare_name):
+            if self._is_bare_appium_name(bare_name) or self._is_vendor_prefixed_name(bare_name):
                 return self._caps.get(bare_name)
             return None
         if name in self.W3C_CAPABILITY_NAMES:
@@ -117,7 +129,10 @@ class AppiumOptions(
     def load_capabilities(self: T, caps: dict[str, Any]) -> T:
         """Sets multiple capabilities"""
         for name, value in caps.items():
-            self.set_capability(name, value)
+            if name == _PROXY:
+                self._load_proxy_capability(value)
+            else:
+                self.set_capability(name, value)
         return self
 
     @staticmethod
@@ -156,9 +171,34 @@ class AppiumOptions(
     def default_capabilities(self) -> dict:
         return {}
 
+    def _load_proxy_capability(self, value: Any) -> None:
+        if isinstance(value, Proxy):
+            capabilities = value.to_capabilities()
+            self.set_capability(_PROXY, capabilities)
+            self._proxy = value
+            return
+        if isinstance(value, dict):
+            try:
+                proxy: Proxy | None = Proxy(value)
+            except Exception:
+                proxy = None
+            self.set_capability(_PROXY, value)
+            self._proxy = proxy
+            return
+        self.set_capability(_PROXY, value)
+        self._proxy = None
+
     @classmethod
     def _is_bare_appium_name(cls, name: str) -> bool:
         """Returns True if ``name`` is a bare Appium capability name
         (not a W3C standard name, not a legacy-converted name, and containing no ``:``).
         """
         return name not in cls.W3C_CAPABILITY_NAMES and name not in cls._OSS_W3C_CONVERSION and ':' not in name
+
+    @classmethod
+    def _is_vendor_prefixed_name(cls, name: str) -> bool:
+        """Returns True if ``name`` is a non-Appium vendor-prefixed capability name
+        (``<vendor>:<cap>``, such as ``ms:waitForAppLaunch``).
+        """
+        vendor, sep, cap = name.partition(':')
+        return bool(vendor and sep and cap) and not name.startswith(APPIUM_PREFIX)

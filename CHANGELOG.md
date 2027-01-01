@@ -2,6 +2,141 @@
 
 <!-- version list -->
 
+## v6.8.9 (2027-01-01)
+
+### Bug Fixes
+
+- **options**: Drop conflicting vendor-prefixed aliases in AppiumOptions.set_capability
+  ([#1508](https://github.com/appium/python-client/pull/1508),
+  [`ba1e5a9`](https://github.com/appium/python-client/commit/ba1e5a9c6bca09be2dfbd3d96ca6e4a81a28544c))
+
+- **options**: Resolve vendor-prefixed aliases symmetrically in get_capability
+  ([#1508](https://github.com/appium/python-client/pull/1508),
+  [`ba1e5a9`](https://github.com/appium/python-client/commit/ba1e5a9c6bca09be2dfbd3d96ca6e4a81a28544c))
+
+
+## v6.8.8 (2026-12-31)
+
+### Bug Fixes
+
+- **webdriver**: Quit new sessions when extension registration fails
+  ([#1507](https://github.com/appium/python-client/pull/1507),
+  [`37d5f6e`](https://github.com/appium/python-client/commit/37d5f6ef0d0dd6b8a7ac61256e3955a9a49471d0))
+
+
+## v6.8.7 (2026-12-30)
+
+### Bug Fixes
+
+- **webdriver**: Raise WebDriverException for ErrorCode.UNKNOWN_ERROR in MobileErrorHandler
+  ([#1504](https://github.com/appium/python-client/pull/1504),
+  [`c571ea2`](https://github.com/appium/python-client/commit/c571ea20ee59586a9692f8bf1d3d85374dff46ee))
+
+
+## v6.8.6 (2026-12-30)
+
+### Bug Fixes
+
+- **service**: Accept an explicit plus sign in attached port values
+  ([#1506](https://github.com/appium/python-client/pull/1506),
+  [`64e8978`](https://github.com/appium/python-client/commit/64e8978b8438995ecc7434004f75845deb5fdb66))
+
+
+## v6.8.5 (2026-12-30)
+
+### Bug Fixes
+
+- **service**: Honor the last occurrence of repeated server options
+  ([#1494](https://github.com/appium/python-client/pull/1494),
+  [`e3e0220`](https://github.com/appium/python-client/commit/e3e02208dc47765aa0eef5bf0fb549ab3d4f63e8))
+
+### Refactoring
+
+- **webdriver**: Follow Selenium's connection constructor signature
+  ([#1503](https://github.com/appium/python-client/pull/1503),
+  [`b8f8fdf`](https://github.com/appium/python-client/commit/b8f8fdf775fc25736646d773ddf4cb48e9b5e951))
+
+
+## v6.8.4 (2026-12-29)
+
+### Bug Fixes
+
+- Reap the killed service and preserve startup exceptions
+  ([#1496](https://github.com/appium/python-client/pull/1496),
+  [`941919f`](https://github.com/appium/python-client/commit/941919fa0e8ca10bb1563bb4d15f59f2de1a32b4))
+
+- **service**: Clean up the server when startup polling is interrupted
+  ([#1496](https://github.com/appium/python-client/pull/1496),
+  [`941919f`](https://github.com/appium/python-client/commit/941919fa0e8ca10bb1563bb4d15f59f2de1a32b4))
+
+- **service**: Kill the server if cleanup is interrupted
+  ([#1496](https://github.com/appium/python-client/pull/1496),
+  [`941919f`](https://github.com/appium/python-client/commit/941919fa0e8ca10bb1563bb4d15f59f2de1a32b4))
+
+### Continuous Integration
+
+- **ios**: Wait for simulator activity to settle before the first session
+  ([#1496](https://github.com/appium/python-client/pull/1496),
+  [`941919f`](https://github.com/appium/python-client/commit/941919fa0e8ca10bb1563bb4d15f59f2de1a32b4))
+
+
+## v6.8.3 (2026-12-29)
+
+### Bug Fixes
+
+- **options**: Keep AppiumOptions.proxy in sync with proxy capability
+  ([#1502](https://github.com/appium/python-client/pull/1502),
+  [`bbf6cb6`](https://github.com/appium/python-client/commit/bbf6cb69b3ff82c4b71ebe815f240b5b12a60198))
+
+- **options**: Narrow proxy sync to load_capabilities
+  ([#1502](https://github.com/appium/python-client/pull/1502),
+  [`bbf6cb6`](https://github.com/appium/python-client/commit/bbf6cb69b3ff82c4b71ebe815f240b5b12a60198))
+
+- **options**: Sync proxy in AppiumOptions.load_capabilities
+  ([#1502](https://github.com/appium/python-client/pull/1502),
+  [`bbf6cb6`](https://github.com/appium/python-client/commit/bbf6cb69b3ff82c4b71ebe815f240b5b12a60198))
+
+### Refactoring
+
+- **options**: Make _PROXY constant module-private
+  ([#1502](https://github.com/appium/python-client/pull/1502),
+  [`bbf6cb6`](https://github.com/appium/python-client/commit/bbf6cb69b3ff82c4b71ebe815f240b5b12a60198))
+
+
+## v6.8.2 (2026-12-29)
+
+### Bug Fixes
+
+- **webdriver**: Drop the trailing slash in AppiumConnection too
+  ([#1498](https://github.com/appium/python-client/pull/1498),
+  [`a18e91a`](https://github.com/appium/python-client/commit/a18e91ac35a6f1a2c59bcf02c8fd2003cca65632))
+
+- **webdriver**: Drop the trailing slash of the server URL and of a direct connect path
+  ([#1498](https://github.com/appium/python-client/pull/1498),
+  [`a18e91a`](https://github.com/appium/python-client/commit/a18e91ac35a6f1a2c59bcf02c8fd2003cca65632))
+
+### Documentation
+
+- Mention when AppiumConnection copies the client config
+  ([#1498](https://github.com/appium/python-client/pull/1498),
+  [`a18e91a`](https://github.com/appium/python-client/commit/a18e91ac35a6f1a2c59bcf02c8fd2003cca65632))
+
+
+## v6.8.1 (2026-12-28)
+
+### Bug Fixes
+
+- **options**: Allow clearing JSON and path option capabilities with None
+  ([#1499](https://github.com/appium/python-client/pull/1499),
+  [`e7f0f93`](https://github.com/appium/python-client/commit/e7f0f937b59b71036cb5c32ada2dc73d96861057))
+
+### Continuous Integration
+
+- Point AGENTS.md to the pull request self-review checklist
+  ([#1500](https://github.com/appium/python-client/pull/1500),
+  [`b28caf6`](https://github.com/appium/python-client/commit/b28caf61e81957390f98a9b9a10ac1ead2ac499d))
+
+
 ## v6.8.0 (2026-12-27)
 
 ### Bug Fixes

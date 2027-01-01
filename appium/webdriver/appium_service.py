@@ -24,6 +24,8 @@ from typing import Any
 
 from selenium.webdriver.remote.remote_connection import urllib3
 
+from appium.common.logger import logger
+
 DEFAULT_HOST = '127.0.0.1'
 DEFAULT_PORT = 4723
 STARTUP_TIMEOUT_MS = 60000
@@ -108,6 +110,7 @@ class AppiumService:
         args: list[str] = [node, main_script]
         if 'args' in kwargs:
             args.extend(kwargs['args'])
+        server_url = _make_server_url(args) if timeout_ms > 0 else None
         self._cmd = args
         self._process = sp.Popen(args=args, stdout=stdout, stderr=stderr, env=env)
         error_msg: str | None = None
@@ -117,8 +120,7 @@ class AppiumService:
             f"provided to 'node' ({node}){npm_arg} and 'main_script' ({main_script}) "
             f'method arguments.'
         )
-        if timeout_ms > 0:
-            server_url = _make_server_url(args)
+        if server_url is not None:
             try:
                 if not is_service_listening(
                     server_url,
@@ -133,6 +135,12 @@ class AppiumService:
                     )
             except AppiumStartupError:
                 error_msg = startup_failure_msg
+            except BaseException:
+                try:
+                    self.stop()
+                except BaseException:
+                    logger.warning('Failed to stop Appium after a startup error', exc_info=True)
+                raise
         elif not self.is_running:
             error_msg = startup_failure_msg
         if error_msg is not None:
@@ -186,6 +194,13 @@ class AppiumService:
                     # Another process might still hold stderr open. Keep the output read so far.
                     stderr = e.stderr
             return stderr
+        except BaseException:
+            process.kill()
+            try:
+                process.wait(timeout=timeout)
+            except sp.TimeoutExpired:
+                logger.warning('Appium did not exit within %s seconds after kill', timeout)
+            raise
         finally:
             self._process = None
             self._cmd = None
@@ -481,33 +496,52 @@ def _make_unverified_pool_manager(retries: urllib3.Retry) -> urllib3.PoolManager
 
 
 def _parse_arg_value(args: list[str], arg_names: set[str], default: str) -> str:
-    for idx, arg in enumerate(args):
-        if arg in arg_names and idx < len(args) - 1:
+    # Match Appium's argparse store action: the last occurrence wins.
+    end = args.index('--') if '--' in args else len(args)
+    for idx in range(end - 1, -1, -1):
+        arg = args[idx]
+        if arg in arg_names and idx < end - 1:
             return args[idx + 1]
         name, separator, value = arg.partition('=')
         if separator and name in arg_names:
             return value
+        # Accept an optional leading + while keeping the base-path alias -pa distinct.
+        if '-p' in arg_names and arg.startswith('-p') and arg[2:].removeprefix('+').isdecimal():
+            return arg[2:]
+        if '-a' in arg_names and arg.startswith('-a') and arg[2:]:
+            return arg[2:]
     return default
 
 
+def _long_option_prefixes(option: str, shortest: str) -> set[str]:
+    # Appium's argparse accepts unambiguous prefixes. Shorter ones can
+    # collide with unrelated options such as --plugin or --allow-insecure.
+    return {option[:end] for end in range(len(shortest), len(option) + 1)}
+
+
+_PORT_ARGS = _long_option_prefixes('--port', '--po') | {'-p'}
+_BASE_PATH_ARGS = _long_option_prefixes('--base-path', '--ba') | {'-pa'}
+_ADDRESS_ARGS = _long_option_prefixes('--address', '--ad') | {'-a'}
+_SSL_CERT_ARGS = _long_option_prefixes('--ssl-cert-path', '--ssl-c')
+_SSL_KEY_ARGS = _long_option_prefixes('--ssl-key-path', '--ssl-k')
+
+
 def _parse_port(args: list[str]) -> int:
-    return int(_parse_arg_value(args, {'--port', '-p'}, str(DEFAULT_PORT)))
+    return int(_parse_arg_value(args, _PORT_ARGS, str(DEFAULT_PORT)))
 
 
 def _parse_base_path(args: list[str]) -> str:
-    return _parse_arg_value(args, {'--base-path', '-pa'}, DEFAULT_BASE_PATH)
+    return _parse_arg_value(args, _BASE_PATH_ARGS, DEFAULT_BASE_PATH)
 
 
 def _parse_host(args: list[str]) -> str:
-    return _parse_arg_value(args, {'--address', '-a'}, DEFAULT_HOST)
+    return _parse_arg_value(args, _ADDRESS_ARGS, DEFAULT_HOST)
 
 
 def _parse_protocol(args: list[str]) -> str:
-    return (
-        'https'
-        if _parse_arg_value(args, {'--ssl-cert-path'}, '') and _parse_arg_value(args, {'--ssl-key-path'}, '')
-        else 'http'
-    )
+    cert = _parse_arg_value(args, _SSL_CERT_ARGS, '')
+    key = _parse_arg_value(args, _SSL_KEY_ARGS, '')
+    return 'https' if cert and key else 'http'
 
 
 def _make_status_path(args: list[str]) -> str:

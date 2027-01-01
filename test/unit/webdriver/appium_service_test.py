@@ -588,6 +588,31 @@ class TestAppiumService:
         assert not service.is_running
 
     @pytest.mark.parametrize(
+        'url',
+        ['http://127.0.0.1:70000/status', 'http://localhost:4723:4723/status'],
+    )
+    def test_is_service_listening_returns_false_for_unparsable_url(self, url):
+        assert is_service_listening(url, timeout=0.2) is False
+        assert is_service_listening(url, timeout=0.2, verify_certificate=False) is False
+
+    def test_start_with_unparsable_status_url_raises_service_error(self, monkeypatch):
+        process = Mock()
+        process.poll.return_value = None
+        process.communicate.return_value = (b'', b'')
+        monkeypatch.setattr(appium_service.sp, 'Popen', Mock(return_value=process))
+
+        with pytest.raises(AppiumServiceError, match='Appium server has started but is not listening'):
+            AppiumService().start(
+                node='node',
+                npm='npm',
+                main_script='appium.js',
+                args=['--port', '70000'],
+                timeout_ms=200,
+            )
+
+        process.terminate.assert_called()
+
+    @pytest.mark.parametrize(
         ('poll_result', 'is_service_listening', 'expected_message'),
         [
             (None, Mock(return_value=False), 'Appium server has started but is not listening'),

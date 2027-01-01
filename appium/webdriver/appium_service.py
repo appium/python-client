@@ -126,6 +126,7 @@ class AppiumService:
                     server_url,
                     timeout=timeout_ms / 1000,
                     custom_validator=self._assert_is_running,
+                    verify_certificate=False,
                 ):
                     error_msg = (
                         f'Appium server has started but is not listening on {server_url} '
@@ -232,6 +233,7 @@ class AppiumService:
                 _make_server_url(self._cmd),
                 timeout=STATE_CHECK_INTERVAL_MS / 100.0,  # 5 seconds
                 custom_validator=self._assert_is_running,
+                verify_certificate=False,
             )
         except AppiumStartupError:
             return False
@@ -241,7 +243,13 @@ class AppiumService:
             raise AppiumStartupError()
 
 
-def is_service_listening(url: str, timeout: float = 5, custom_validator: Callable[[], None] | None = None) -> bool:
+def is_service_listening(
+    url: str,
+    timeout: float = 5,
+    custom_validator: Callable[[], None] | None = None,
+    *,
+    verify_certificate: bool = True,
+) -> bool:
     """
     Check if the service is running
 
@@ -249,6 +257,9 @@ def is_service_listening(url: str, timeout: float = 5, custom_validator: Callabl
         url: Full server url
         timeout: Timeout in float seconds
         custom_validator: Custom callable method to be executed upon each validation loop before the timeout happens
+        verify_certificate: Whether to verify the server certificate for HTTPS urls. Set it to False to detect
+            a local server that uses a self-signed certificate. Certificate verification is skipped only
+            when the initial url is HTTPS.
 
     Returns:
         True only if a successful status response is received before the deadline.
@@ -258,15 +269,18 @@ def is_service_listening(url: str, timeout: float = 5, custom_validator: Callabl
     # The polling loop handles retries. Keep redirect handling, but don't let
     # connection retries or Retry-After sleeps consume the startup timeout.
     retries = urllib3.Retry.DEFAULT.new(connect=0, read=0, other=0, respect_retry_after_header=False)
-    conn = urllib3.PoolManager(retries=retries)
+    # An HTTP probe keeps certificate verification, including when it redirects to HTTPS.
+    skip_verification = not verify_certificate and url.lower().startswith('https://')
+    conn = _make_unverified_pool_manager(retries) if skip_verification else urllib3.PoolManager(retries=retries)
     while time.perf_counter() < deadline:
         if custom_validator is not None:
             custom_validator()
         remaining = deadline - time.perf_counter()
         if remaining <= 0:
             break
+        request_timeout = min(1.0, remaining)
         try:
-            resp = conn.request('GET', url, timeout=urllib3.Timeout(total=min(1.0, remaining)))
+            resp = conn.request('GET', url, timeout=urllib3.Timeout(total=request_timeout))
             if resp.status < HTTP_STATUS_ERROR:
                 return time.perf_counter() < deadline
         except urllib3.exceptions.HTTPError:
@@ -457,6 +471,28 @@ def _extract_node_error(raw_output: bytes | str | None) -> str:
     text = raw_output.decode('utf-8', errors='replace') if isinstance(raw_output, bytes) else str(raw_output)
     lines = [line.strip() for line in text.splitlines() if line.strip()]
     return next((line for line in lines if re.match(r'^[A-Za-z]*Error(?: \[\w+\])?:', line)), lines[0] if lines else '')
+
+
+class _UnverifiedHTTPSConnection(urllib3.connection.HTTPSConnection):
+    """HTTPS connection that skips the certificate verification without a warning.
+
+    urllib3 emits InsecureRequestWarning unless the connection is marked as verified, and
+    hiding the warning would change the warning filters of the whole process.
+    """
+
+    def connect(self) -> None:
+        super().connect()
+        self.is_verified = True
+
+
+class _UnverifiedHTTPSConnectionPool(urllib3.HTTPSConnectionPool):
+    ConnectionCls = _UnverifiedHTTPSConnection
+
+
+def _make_unverified_pool_manager(retries: urllib3.Retry) -> urllib3.PoolManager:
+    manager = urllib3.PoolManager(retries=retries, cert_reqs='CERT_NONE')
+    manager.pool_classes_by_scheme = {**manager.pool_classes_by_scheme, 'https': _UnverifiedHTTPSConnectionPool}
+    return manager
 
 
 def _parse_arg_value(args: list[str], arg_names: set[str], default: str) -> str:

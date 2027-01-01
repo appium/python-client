@@ -138,7 +138,10 @@ class AppiumOptions(
     @staticmethod
     def as_w3c(capabilities: dict) -> dict:
         """
-        Formats given capabilities to a valid W3C session request object
+        Formats given capabilities to a valid W3C session request object.
+
+        When both a canonical W3C or ``appium:``-prefixed key and its legacy or bare
+        alias are present, the canonical key takes precedence regardless of key order.
 
         Args:
             capabilities: Capabilities mapping
@@ -153,7 +156,12 @@ class AppiumOptions(
                 return key
             return key if ':' in key else f'{APPIUM_PREFIX}{key}'
 
-        processed_caps = {process_key(k): v for k, v in copy.deepcopy(capabilities).items()}
+        copied = copy.deepcopy(capabilities)
+        processed_caps: dict[str, Any] = {}
+        for k, v in copied.items():
+            w3c_key = process_key(k)
+            if w3c_key == k or w3c_key not in copied:
+                processed_caps[w3c_key] = v
         return {'capabilities': {'firstMatch': [{}], 'alwaysMatch': processed_caps}}
 
     def to_w3c(self) -> dict:

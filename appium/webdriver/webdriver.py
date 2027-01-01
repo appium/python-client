@@ -355,13 +355,7 @@ class WebDriver(
                     logger.warning('Failed to quit session after extension registration failed', exc_info=True)
             raise
 
-    def _register_extensions(self, extension_instances: list[tuple[ExtensionBase, str]] | None = None) -> None:
-        if extension_instances is None:
-            extension_instances = []
-            for extension in self._extensions:
-                instance = extension(self.execute)
-                extension_instances.append((instance, instance.method_name()))
-
+    def _register_extensions(self, extension_instances: list[tuple[ExtensionBase, str]]) -> None:
         for _, method_name in extension_instances:
             if method_name in self.__dict__:
                 raise ValueError(
@@ -382,8 +376,8 @@ class WebDriver(
             self._extension_method_names.append(method_name)
             command_key = f'__appium_ext_{id(self)}_{method_name}'
             method, url_cmd = instance.add_command()
-            self.command_executor.add_command(command_key, method.upper(), url_cmd)
             self._extension_command_keys[method_name] = command_key
+            self.command_executor.add_command(command_key, method.upper(), url_cmd)
 
     @classmethod
     def attach_to(

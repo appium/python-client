@@ -1414,6 +1414,7 @@ class TestSubModuleWebDriver:
         httpretty.register_uri(httpretty.GET, appium_command('/session/two/b'), body='{"value": "from-b"}')
 
         shared_conn = AppiumConnection(client_config=AppiumClientConfig(remote_server_addr=SERVER_URL_BASE))
+        commands = shared_conn._commands
         holder: dict[str, object] = {}
 
         def init_a() -> None:
@@ -1436,6 +1437,7 @@ class TestSubModuleWebDriver:
 
         assert d1.ping() == 'from-a'
         assert d2.ping() == 'from-b'
+        assert shared_conn._commands is commands
         d1.delete_extensions()
         d2.delete_extensions()
 
@@ -1473,6 +1475,21 @@ class TestSubModuleWebDriver:
             assert len(shared_conn._commands) == base_command_count
             assert not any(k.startswith('__appium_ext_') for k in shared_conn._commands)
         assert len(httpretty.latest_requests()) == 0
+
+        class FailingAfterInsertConnection(AppiumConnection):
+            def add_command(self, name: str, method: str, url: str) -> None:
+                super().add_command(name, method, url)
+                if name.startswith('__appium_ext_'):
+                    raise RuntimeError('post-insert failure')
+
+        failing_conn = FailingAfterInsertConnection(client_config=AppiumClientConfig(remote_server_addr=SERVER_URL_BASE))
+        webdriver.Remote.attach_to('seed-post-insert', failing_conn)
+        failing_base_count = len(failing_conn._commands)
+        for _ in range(3):
+            with pytest.raises(RuntimeError, match='post-insert failure'):
+                webdriver.Remote.attach_to('existing', failing_conn, extensions=[ValidExtension])
+            assert len(failing_conn._commands) == failing_base_count
+            assert not any(k.startswith('__appium_ext_') for k in failing_conn._commands)
 
         httpretty.register_uri(
             httpretty.POST,

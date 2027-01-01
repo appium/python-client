@@ -16,6 +16,7 @@
 # under the License.
 
 import copy
+from collections.abc import Callable
 from typing import Any, TypeVar
 
 from selenium.webdriver.common.options import BaseOptions
@@ -133,12 +134,7 @@ class AppiumOptions(
         the non-``None`` ``appium:``-prefixed key takes precedence regardless of
         key order.
         """
-        selected: dict[str, tuple[str, Any]] = {}
-        for name, value in caps.items():
-            w3c_name = self._normalize_capability_name(name)
-            if (w3c_name == name or caps.get(w3c_name) is None) and (value is not None or w3c_name not in selected):
-                selected[w3c_name] = (name, value)
-        for name, value in selected.values():
+        for name, value in self._resolve_canonical_capabilities(caps, self._normalize_capability_name).values():
             if name == _PROXY:
                 self._load_proxy_capability(value)
             else:
@@ -165,11 +161,9 @@ class AppiumOptions(
             return AppiumOptions._normalize_capability_name(AppiumOptions._OSS_W3C_CONVERSION.get(k, k))
 
         copied = copy.deepcopy(capabilities)
-        processed_caps: dict[str, Any] = {}
-        for k, v in copied.items():
-            w3c_key = process_key(k)
-            if (w3c_key == k or copied.get(w3c_key) is None) and (v is not None or w3c_key not in processed_caps):
-                processed_caps[w3c_key] = v
+        processed_caps = {
+            w3c_key: value for w3c_key, (_, value) in AppiumOptions._resolve_canonical_capabilities(copied, process_key).items()
+        }
         return {'capabilities': {'firstMatch': [{}], 'alwaysMatch': processed_caps}}
 
     def to_w3c(self) -> dict:
@@ -203,6 +197,17 @@ class AppiumOptions(
             return
         self.set_capability(_PROXY, value)
         self._proxy = None
+
+    @staticmethod
+    def _resolve_canonical_capabilities(
+        caps: dict[str, Any], normalize_key: Callable[[str], str]
+    ) -> dict[str, tuple[str, Any]]:
+        selected: dict[str, tuple[str, Any]] = {}
+        for name, value in caps.items():
+            w3c_name = normalize_key(name)
+            if (w3c_name == name or caps.get(w3c_name) is None) and (value is not None or w3c_name not in selected):
+                selected[w3c_name] = (name, value)
+        return selected
 
     @classmethod
     def _normalize_capability_name(cls, name: str) -> str:

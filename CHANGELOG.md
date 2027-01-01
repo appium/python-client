@@ -2,6 +2,19 @@
 
 <!-- version list -->
 
+## v6.8.9 (2027-01-01)
+
+### Bug Fixes
+
+- **options**: Drop conflicting vendor-prefixed aliases in AppiumOptions.set_capability
+  ([#1508](https://github.com/appium/python-client/pull/1508),
+  [`ba1e5a9`](https://github.com/appium/python-client/commit/ba1e5a9c6bca09be2dfbd3d96ca6e4a81a28544c))
+
+- **options**: Resolve vendor-prefixed aliases symmetrically in get_capability
+  ([#1508](https://github.com/appium/python-client/pull/1508),
+  [`ba1e5a9`](https://github.com/appium/python-client/commit/ba1e5a9c6bca09be2dfbd3d96ca6e4a81a28544c))
+
+
 ## v6.8.8 (2026-12-31)
 
 ### Bug Fixes

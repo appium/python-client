@@ -191,22 +191,50 @@ def test_double_appium_prefix_and_malformed_colon_names_stay_separate():
 
 
 @pytest.mark.parametrize(
-    ('canonical_key', 'alias_key', 'canonical_value', 'alias_value'),
+    ('canonical_key', 'alias_key', 'canonical_value', 'alias_value', 'expected_value'),
     [
-        ('platformName', 'platform', 'iOS', 'Android'),
-        ('browserVersion', 'version', '120', '119'),
-        ('acceptInsecureCerts', 'acceptSslCerts', True, False),
-        ('appium:automationName', 'automationName', 'XCUITest', 'UIAutomator2'),
-        ('appium:noReset', 'noReset', False, True),
-        ('appium:customCap', 'customCap', None, 'fallback'),
+        ('platformName', 'platform', 'iOS', 'Android', 'iOS'),
+        ('browserVersion', 'version', '120', '119', '120'),
+        ('acceptInsecureCerts', 'acceptSslCerts', True, False, True),
+        ('appium:automationName', 'automationName', 'XCUITest', 'UIAutomator2', 'XCUITest'),
+        ('appium:noReset', 'noReset', False, True, False),
+        ('appium:udid', 'udid', None, 'abc', 'abc'),
+        ('platformName', 'platform', None, 'Android', 'Android'),
+        ('appium:udid', 'udid', None, None, None),
     ],
 )
-def test_as_w3c_prefers_canonical_key_over_alias(canonical_key, alias_key, canonical_value, alias_value):
+def test_as_w3c_prefers_non_none_canonical_key_over_alias(
+    canonical_key, alias_key, canonical_value, alias_value, expected_value
+):
     canonical_first = AppiumOptions.as_w3c({canonical_key: canonical_value, alias_key: alias_value})
     alias_first = AppiumOptions.as_w3c({alias_key: alias_value, canonical_key: canonical_value})
 
-    assert canonical_first['capabilities']['alwaysMatch'] == {canonical_key: canonical_value}
-    assert alias_first['capabilities']['alwaysMatch'] == {canonical_key: canonical_value}
+    assert canonical_first['capabilities']['alwaysMatch'] == {canonical_key: expected_value}
+    assert alias_first['capabilities']['alwaysMatch'] == {canonical_key: expected_value}
+
+
+@pytest.mark.parametrize(
+    ('canonical_value', 'alias_value', 'expected'),
+    [
+        (False, True, {'appium:noReset': False}),
+        (None, 'abc', {'appium:noReset': 'abc'}),
+        (None, None, {}),
+    ],
+)
+def test_load_capabilities_matches_as_w3c_canonical_precedence(canonical_value, alias_value, expected):
+    canonical_first = (
+        AppiumOptions()
+        .load_capabilities({'appium:noReset': 'old'})
+        .load_capabilities({'appium:noReset': canonical_value, 'noReset': alias_value})
+    )
+    alias_first = (
+        AppiumOptions()
+        .load_capabilities({'appium:noReset': 'old'})
+        .load_capabilities({'noReset': alias_value, 'appium:noReset': canonical_value})
+    )
+
+    assert canonical_first.to_capabilities() == expected
+    assert alias_first.to_capabilities() == expected
 
 
 def test_as_w3c_converts_uncontested_aliases_and_keeps_distinct_keys():

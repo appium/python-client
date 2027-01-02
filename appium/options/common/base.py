@@ -130,11 +130,17 @@ class AppiumOptions(
     def load_capabilities(self: T, caps: dict[str, Any]) -> T:
         """Sets multiple capabilities.
 
-        When both an ``appium:``-prefixed key and its bare alias are present,
-        the non-``None`` ``appium:``-prefixed key takes precedence regardless of
-        key order.
+        When both an ``appium:``-prefixed key and its bare or vendor-prefixed alias
+        are present, the non-``None`` ``appium:``-prefixed key takes precedence
+        regardless of key order.
         """
-        for name, value in self._resolve_canonical_capabilities(caps, self._normalize_capability_name).values():
+
+        def canonical_key(name: str) -> str:
+            if self._is_vendor_prefixed_name(name):
+                return f'{APPIUM_PREFIX}{name}'
+            return self._normalize_capability_name(name)
+
+        for name, value in self._resolve_canonical_capabilities(caps, canonical_key).values():
             if name == _PROXY:
                 self._load_proxy_capability(value)
             else:

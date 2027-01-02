@@ -214,23 +214,29 @@ def test_as_w3c_prefers_non_none_canonical_key_over_alias(
 
 
 @pytest.mark.parametrize(
-    ('canonical_value', 'alias_value', 'expected'),
+    ('canonical_key', 'alias_key', 'canonical_value', 'alias_value', 'expected'),
     [
-        (False, True, {'appium:noReset': False}),
-        (None, 'abc', {'appium:noReset': 'abc'}),
-        (None, None, {}),
+        ('appium:noReset', 'noReset', False, True, {'appium:noReset': False}),
+        ('appium:noReset', 'noReset', None, 'abc', {'appium:noReset': 'abc'}),
+        ('appium:noReset', 'noReset', None, None, {}),
+        ('appium:ms:c', 'ms:c', 'a', 'b', {'appium:ms:c': 'a'}),
+        ('appium:ms:c', 'ms:c', 'a', None, {'appium:ms:c': 'a'}),
+        ('appium:ms:c', 'ms:c', None, 'b', {'ms:c': 'b'}),
+        ('appium:ms:c', 'ms:c', None, None, {}),
     ],
 )
-def test_load_capabilities_matches_as_w3c_canonical_precedence(canonical_value, alias_value, expected):
+def test_load_capabilities_matches_as_w3c_canonical_precedence(
+    canonical_key, alias_key, canonical_value, alias_value, expected
+):
     canonical_first = (
         AppiumOptions()
-        .load_capabilities({'appium:noReset': 'old'})
-        .load_capabilities({'appium:noReset': canonical_value, 'noReset': alias_value})
+        .load_capabilities({canonical_key: 'old'})
+        .load_capabilities({canonical_key: canonical_value, alias_key: alias_value})
     )
     alias_first = (
         AppiumOptions()
-        .load_capabilities({'appium:noReset': 'old'})
-        .load_capabilities({'noReset': alias_value, 'appium:noReset': canonical_value})
+        .load_capabilities({canonical_key: 'old'})
+        .load_capabilities({alias_key: alias_value, canonical_key: canonical_value})
     )
 
     assert canonical_first.to_capabilities() == expected

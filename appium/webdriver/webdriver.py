@@ -235,6 +235,61 @@ def _get_direct_connect_value(caps: dict[str, Any], key: str) -> Any:
     return None
 
 
+_ASCII_CONTROL_UPPER = 0x20
+_ASCII_DEL = 0x7F
+_MAX_PORT = 65535
+
+
+def _has_control_or_whitespace(value: str) -> bool:
+    return any(ch.isspace() or ord(ch) < _ASCII_CONTROL_UPPER or ord(ch) == _ASCII_DEL for ch in value)
+
+
+def _normalize_direct_connect_protocol(protocol: Any) -> str | None:
+    if not isinstance(protocol, str):
+        return None
+    normalized = protocol.strip().lower()
+    return normalized if normalized in ('http', 'https') else None
+
+
+def _normalize_direct_connect_host(host: Any) -> str | None:
+    if not isinstance(host, str) or not host or _has_control_or_whitespace(host):
+        return None
+    if any(ch in host for ch in '/?#@'):
+        return None
+    bare = host[1:-1] if host.startswith('[') and host.endswith(']') else host
+    if not bare:
+        return None
+    if host.startswith('[') or host.endswith(']'):
+        try:
+            IPv6Address(bare)
+        except AddressValueError:
+            return None
+        return host
+    return _format_url_host(host)
+
+
+def _normalize_direct_connect_port(port: Any) -> int | None:
+    if isinstance(port, bool):
+        return None
+    if isinstance(port, int):
+        parsed = port
+    elif isinstance(port, str) and port.isascii() and port.isdecimal():
+        parsed = int(port)
+    else:
+        return None
+    return parsed if 1 <= parsed <= _MAX_PORT else None
+
+
+def _normalize_direct_connect_path(path: Any) -> str | None:
+    if not isinstance(path, str) or _has_control_or_whitespace(path):
+        return None
+    if '?' in path or '#' in path:
+        return None
+    if path and not path.startswith('/'):
+        return f'/{path}'
+    return path
+
+
 class WebDriver(
     Remote,
     ActionHelpers,
@@ -299,25 +354,24 @@ class WebDriver(
         if type(self.error_handler) is ErrorHandler:
             self.error_handler = MobileErrorHandler()
 
-        effective_client_config = self.command_executor.client_config
-        if (
-            isinstance(effective_client_config, AppiumClientConfig)
-            and effective_client_config.direct_connection
-            and (_existing_session is None or self.caps)
-        ):
-            self._update_command_executor(keep_alive=effective_client_config.keep_alive)
-
         self._absent_extensions: set[str] = set()
-
         self._extensions = extensions or []
+        effective_client_config = self.command_executor.client_config
         try:
+            if (
+                isinstance(effective_client_config, AppiumClientConfig)
+                and effective_client_config.direct_connection
+                and (_existing_session is None or self.caps)
+            ):
+                self._update_command_executor(keep_alive=effective_client_config.keep_alive)
+
             self._register_extensions()
         except Exception:
             if _existing_session is None:
                 try:
                     super().quit()
                 except Exception:
-                    logger.warning('Failed to quit session after extension registration failed', exc_info=True)
+                    logger.warning('Failed to quit session after initialization failed', exc_info=True)
             raise
 
     def _register_extensions(self) -> None:
@@ -390,10 +444,15 @@ class WebDriver(
             logger.debug(f'Direct connect capabilities from server were:\n{details} ')
             return
 
-        protocol = values[direct_protocol]
-        hostname = _format_url_host(values[direct_host])
-        port = values[direct_port]
-        path = values[direct_path]
+        protocol = _normalize_direct_connect_protocol(values[direct_protocol])
+        hostname = _normalize_direct_connect_host(values[direct_host])
+        port = _normalize_direct_connect_port(values[direct_port])
+        path = _normalize_direct_connect_path(values[direct_path])
+        if protocol is None or hostname is None or port is None or path is None:
+            details = ' '.join(f"{key}: '{values[key]}'" for key in keys)
+            logger.warning(f'Ignoring invalid direct connect capabilities from server:\n{details}')
+            return
+
         # The path can be a bare '/'.
         executor = strip_trailing_slash(f'{protocol}://{hostname}:{port}{path}')
 

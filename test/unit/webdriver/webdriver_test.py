@@ -519,6 +519,10 @@ class TestWebDriverWebDriver:
             {'directConnectHost': 'localhost2?x=1'},
             {'directConnectHost': '[not-ipv6]'},
             {'directConnectHost': 'localhost 2'},
+            {'directConnectHost': 'localhost:4723'},
+            {'directConnectHost': 'a[b'},
+            {'directConnectHost': 'a]b'},
+            {'directConnectHost': r'evil.com\.internal.example'},
             {'directConnectPort': 0},
             {'directConnectPort': -1},
             {'directConnectPort': 70000},
@@ -549,6 +553,59 @@ class TestWebDriverWebDriver:
         )
         assert driver.command_executor.client_config.remote_server_addr == SERVER_URL_BASE
         assert 'Ignoring invalid direct connect capabilities' in caplog.text
+
+    @httpretty.activate
+    def test_direct_connect_escapes_invalid_log_values(self, caplog):
+        malicious_host = 'x\nERROR:root:forged entry\x1b[2J'
+        httpretty.register_uri(
+            httpretty.POST,
+            f'{SERVER_URL_BASE}/session',
+            body=json.dumps(
+                {
+                    'sessionId': 'session-id',
+                    'capabilities': {
+                        'directConnectProtocol': 'http',
+                        'directConnectHost': malicious_host,
+                        'directConnectPort': 4800,
+                        'directConnectPath': '/wd/hub',
+                    },
+                }
+            ),
+        )
+        driver = webdriver.Remote(
+            options=UiAutomator2Options(),
+            client_config=AppiumClientConfig(remote_server_addr=SERVER_URL_BASE, direct_connection=True),
+        )
+        assert driver.command_executor.client_config.remote_server_addr == SERVER_URL_BASE
+        assert repr(malicious_host) in caplog.text
+        assert '\x1b[2J' not in caplog.text
+
+    @pytest.mark.parametrize('failing_step', ['get_proxy_url', '_get_connection_manager'])
+    def test_direct_connect_executor_update_is_atomic_on_error(self, failing_step):
+        config = AppiumClientConfig(remote_server_addr='http://grid:4444', keep_alive=True)
+        connection = AppiumConnection(client_config=config)
+        old_pool = connection._conn
+        old_proxy_url = connection._proxy_url
+        driver = WebDriver.__new__(WebDriver)
+        driver.command_executor = connection
+        driver.caps = {
+            'directConnectProtocol': 'https',
+            'directConnectHost': 'node',
+            'directConnectPort': 4723,
+            'directConnectPath': '',
+        }
+        target = AppiumClientConfig if failing_step == 'get_proxy_url' else connection
+        with (
+            patch.object(old_pool, 'clear', wraps=old_pool.clear) as clear,
+            patch.object(target, failing_step, side_effect=RuntimeError('proxy boom')),
+            pytest.raises(RuntimeError, match='proxy boom'),
+        ):
+            driver._update_command_executor(True)
+        clear.assert_not_called()
+        assert connection._client_config is config
+        assert connection._proxy_url == old_proxy_url
+        assert connection._conn is old_pool
+        connection.close()
 
     @httpretty.activate
     def test_direct_connect_failure_quits_new_session(self):

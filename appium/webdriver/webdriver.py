@@ -13,6 +13,7 @@
 # limitations under the License.
 
 import copy
+import re
 from collections.abc import Callable, Generator
 from ipaddress import AddressValueError, IPv6Address
 from typing import TYPE_CHECKING, Any
@@ -238,6 +239,15 @@ def _get_direct_connect_value(caps: dict[str, Any], key: str) -> Any:
 _ASCII_CONTROL_UPPER = 0x20
 _ASCII_DEL = 0x7F
 _MAX_PORT = 65535
+_VALID_HOSTNAME_RE = re.compile(r'^[A-Za-z0-9._-]+$')
+_MAX_DIRECT_CONNECT_LOG_VALUE_LEN = 128
+
+
+def _format_direct_connect_log_value(val: Any) -> str:
+    rendered = repr(val)
+    if len(rendered) > _MAX_DIRECT_CONNECT_LOG_VALUE_LEN:
+        return f'{rendered[:_MAX_DIRECT_CONNECT_LOG_VALUE_LEN]}...'
+    return rendered
 
 
 def _has_control_or_whitespace(value: str) -> bool:
@@ -252,9 +262,12 @@ def _normalize_direct_connect_protocol(protocol: Any) -> str | None:
 
 
 def _normalize_direct_connect_host(host: Any) -> str | None:
-    if not isinstance(host, str) or not host or _has_control_or_whitespace(host):
-        return None
-    if any(ch in host for ch in '/?#@'):
+    if (
+        not isinstance(host, str)
+        or not host
+        or _has_control_or_whitespace(host)
+        or any(ch in host for ch in '/?#@')
+    ):
         return None
     bare = host[1:-1] if host.startswith('[') and host.endswith(']') else host
     if not bare:
@@ -265,6 +278,11 @@ def _normalize_direct_connect_host(host: Any) -> str | None:
         except AddressValueError:
             return None
         return host
+    try:
+        IPv6Address(host)
+    except AddressValueError:
+        if not _VALID_HOSTNAME_RE.fullmatch(host):
+            return None
     return _format_url_host(host)
 
 
@@ -449,7 +467,7 @@ class WebDriver(
         port = _normalize_direct_connect_port(values[direct_port])
         path = _normalize_direct_connect_path(values[direct_path])
         if protocol is None or hostname is None or port is None or path is None:
-            details = ' '.join(f"{key}: '{values[key]}'" for key in keys)
+            details = ' '.join(f'{key}: {_format_direct_connect_log_value(values[key])}' for key in keys)
             logger.warning(f'Ignoring invalid direct connect capabilities from server:\n{details}')
             return
 
@@ -466,13 +484,31 @@ class WebDriver(
         client_config = copy.copy(self.command_executor.client_config)
         client_config.remote_server_addr = executor
         client_config.keep_alive = keep_alive
-        if hasattr(self.command_executor, '_conn'):
-            self.command_executor._conn.clear()
-        self.command_executor._client_config = client_config
+        executor_obj = self.command_executor
+        prev_client_config = executor_obj._client_config
+        has_prev_proxy_url = hasattr(executor_obj, '_proxy_url')
+        prev_proxy_url = getattr(executor_obj, '_proxy_url', None)
+        old_conn = getattr(executor_obj, '_conn', None)
+
         # Proxy selection (including no_proxy) can change with the endpoint.
-        self.command_executor._proxy_url = client_config.get_proxy_url()
+        # Compute proxy URL and connection manager before clearing the existing pool.
+        new_proxy_url = client_config.get_proxy_url()
+        executor_obj._client_config = client_config
+        executor_obj._proxy_url = new_proxy_url
+        try:
+            new_conn = executor_obj._get_connection_manager() if keep_alive else None
+        except Exception:
+            executor_obj._client_config = prev_client_config
+            if has_prev_proxy_url:
+                executor_obj._proxy_url = prev_proxy_url
+            elif hasattr(executor_obj, '_proxy_url'):
+                delattr(executor_obj, '_proxy_url')
+            raise
+
+        if old_conn is not None:
+            old_conn.clear()
         if keep_alive:
-            self.command_executor._conn = self.command_executor._get_connection_manager()
+            executor_obj._conn = new_conn
 
     # https://github.com/SeleniumHQ/selenium/blob/06fdf2966df6bca47c0ae45e8201cd30db9b9a49/py/selenium/webdriver/remote/webdriver.py#L277
     # noinspection PyAttributeOutsideInit

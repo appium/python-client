@@ -16,6 +16,7 @@
 # under the License.
 
 import copy
+from collections.abc import Callable
 from typing import Any, TypeVar
 
 from selenium.webdriver.common.options import BaseOptions
@@ -83,7 +84,7 @@ class AppiumOptions(
         ``appium:<vendor>:<cap>``) also drops its opposing alias, and setting an
         ``appium:``-prefixed bare capability drops any bare default entry.
         """
-        w3c_name = name if name in self.W3C_CAPABILITY_NAMES or ':' in name else f'{APPIUM_PREFIX}{name}'
+        w3c_name = self._normalize_capability_name(name)
         if w3c_name.startswith(APPIUM_PREFIX):
             # Default capabilities are stored under their bare names, e.g. 'automationName'.
             # Drop the bare entry, otherwise get_capability keeps returning the default.
@@ -127,8 +128,19 @@ class AppiumOptions(
         return self._caps.get(f'{APPIUM_PREFIX}{name}')
 
     def load_capabilities(self: T, caps: dict[str, Any]) -> T:
-        """Sets multiple capabilities"""
-        for name, value in caps.items():
+        """Sets multiple capabilities.
+
+        When both an ``appium:``-prefixed key and its bare or vendor-prefixed alias
+        are present, the non-``None`` ``appium:``-prefixed key takes precedence
+        regardless of key order.
+        """
+
+        def canonical_key(name: str) -> str:
+            if self._is_vendor_prefixed_name(name):
+                return f'{APPIUM_PREFIX}{name}'
+            return self._normalize_capability_name(name)
+
+        for name, value in self._resolve_canonical_capabilities(caps, canonical_key).values():
             if name == _PROXY:
                 self._load_proxy_capability(value)
             else:
@@ -138,7 +150,11 @@ class AppiumOptions(
     @staticmethod
     def as_w3c(capabilities: dict) -> dict:
         """
-        Formats given capabilities to a valid W3C session request object
+        Formats given capabilities to a valid W3C session request object.
+
+        When both a canonical W3C or ``appium:``-prefixed key and its legacy or bare
+        alias are present, the non-``None`` canonical key takes precedence regardless of
+        key order.
 
         Args:
             capabilities: Capabilities mapping
@@ -148,12 +164,12 @@ class AppiumOptions(
         """
 
         def process_key(k: str) -> str:
-            key = AppiumOptions._OSS_W3C_CONVERSION.get(k, k)
-            if key in AppiumOptions.W3C_CAPABILITY_NAMES:
-                return key
-            return key if ':' in key else f'{APPIUM_PREFIX}{key}'
+            return AppiumOptions._normalize_capability_name(AppiumOptions._OSS_W3C_CONVERSION.get(k, k))
 
-        processed_caps = {process_key(k): v for k, v in copy.deepcopy(capabilities).items()}
+        copied = copy.deepcopy(capabilities)
+        processed_caps = {
+            w3c_key: value for w3c_key, (_, value) in AppiumOptions._resolve_canonical_capabilities(copied, process_key).items()
+        }
         return {'capabilities': {'firstMatch': [{}], 'alwaysMatch': processed_caps}}
 
     def to_w3c(self) -> dict:
@@ -187,6 +203,21 @@ class AppiumOptions(
             return
         self.set_capability(_PROXY, value)
         self._proxy = None
+
+    @staticmethod
+    def _resolve_canonical_capabilities(
+        caps: dict[str, Any], normalize_key: Callable[[str], str]
+    ) -> dict[str, tuple[str, Any]]:
+        selected: dict[str, tuple[str, Any]] = {}
+        for name, value in caps.items():
+            w3c_name = normalize_key(name)
+            if (w3c_name == name or caps.get(w3c_name) is None) and (value is not None or w3c_name not in selected):
+                selected[w3c_name] = (name, value)
+        return selected
+
+    @classmethod
+    def _normalize_capability_name(cls, name: str) -> str:
+        return name if name in cls.W3C_CAPABILITY_NAMES or ':' in name else f'{APPIUM_PREFIX}{name}'
 
     @classmethod
     def _is_bare_appium_name(cls, name: str) -> bool:

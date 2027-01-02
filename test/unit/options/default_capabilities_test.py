@@ -188,3 +188,69 @@ def test_double_appium_prefix_and_malformed_colon_names_stay_separate():
     assert options.get_capability('appium:appium:customCap') is None
     options.set_capability('appium:appium:customCap', 'nested').set_capability('appium:customCap', None)
     assert options.to_capabilities() == {'appium:appium:customCap': 'nested', **malformed}
+
+
+@pytest.mark.parametrize(
+    ('canonical_key', 'alias_key', 'canonical_value', 'alias_value', 'expected_value'),
+    [
+        ('platformName', 'platform', 'iOS', 'Android', 'iOS'),
+        ('browserVersion', 'version', '120', '119', '120'),
+        ('acceptInsecureCerts', 'acceptSslCerts', True, False, True),
+        ('appium:automationName', 'automationName', 'XCUITest', 'UIAutomator2', 'XCUITest'),
+        ('appium:noReset', 'noReset', False, True, False),
+        ('appium:udid', 'udid', None, 'abc', 'abc'),
+        ('platformName', 'platform', None, 'Android', 'Android'),
+        ('appium:udid', 'udid', None, None, None),
+    ],
+)
+def test_as_w3c_prefers_non_none_canonical_key_over_alias(
+    canonical_key, alias_key, canonical_value, alias_value, expected_value
+):
+    canonical_first = AppiumOptions.as_w3c({canonical_key: canonical_value, alias_key: alias_value})
+    alias_first = AppiumOptions.as_w3c({alias_key: alias_value, canonical_key: canonical_value})
+
+    assert canonical_first['capabilities']['alwaysMatch'] == {canonical_key: expected_value}
+    assert alias_first['capabilities']['alwaysMatch'] == {canonical_key: expected_value}
+
+
+@pytest.mark.parametrize(
+    ('canonical_key', 'alias_key', 'canonical_value', 'alias_value', 'expected'),
+    [
+        ('appium:noReset', 'noReset', False, True, {'appium:noReset': False}),
+        ('appium:noReset', 'noReset', None, 'abc', {'appium:noReset': 'abc'}),
+        ('appium:noReset', 'noReset', None, None, {}),
+        ('appium:ms:c', 'ms:c', 'a', 'b', {'appium:ms:c': 'a'}),
+        ('appium:ms:c', 'ms:c', 'a', None, {'appium:ms:c': 'a'}),
+        ('appium:ms:c', 'ms:c', None, 'b', {'ms:c': 'b'}),
+        ('appium:ms:c', 'ms:c', None, None, {}),
+    ],
+)
+def test_load_capabilities_matches_as_w3c_canonical_precedence(
+    canonical_key, alias_key, canonical_value, alias_value, expected
+):
+    canonical_first = (
+        AppiumOptions()
+        .load_capabilities({canonical_key: 'old'})
+        .load_capabilities({canonical_key: canonical_value, alias_key: alias_value})
+    )
+    alias_first = (
+        AppiumOptions()
+        .load_capabilities({canonical_key: 'old'})
+        .load_capabilities({alias_key: alias_value, canonical_key: canonical_value})
+    )
+
+    assert canonical_first.to_capabilities() == expected
+    assert alias_first.to_capabilities() == expected
+
+
+def test_as_w3c_converts_uncontested_aliases_and_keeps_distinct_keys():
+    nested = {'args': ['-headless']}
+    raw = {'platform': 'Android', 'automationName': 'UIAutomator2', 'moz:firefoxOptions': nested}
+    always_match = AppiumOptions.as_w3c(raw)['capabilities']['alwaysMatch']
+    nested['args'].append('--extra')
+
+    assert always_match == {
+        'platformName': 'Android',
+        'appium:automationName': 'UIAutomator2',
+        'moz:firefoxOptions': {'args': ['-headless']},
+    }
